@@ -56,3 +56,17 @@ def test_dates_in_every_common_format():
 ])
 def test_value_must_be_readable_from_the_quote(field, value, quote, ok):
     assert supports(field, value, quote) is ok
+
+
+@pytest.mark.parametrize("quote, names", [
+    ("Insured: Harbor Roofing", ()),                       # a name line, from a loss run
+    ("Named insured: Lone Star Roofing LLC", ()),
+    ("Harbor Roofing", ["Harbor Roofing"]),                 # the name the same document gives
+])
+def test_a_business_name_is_not_evidence_of_what_the_business_does(quote, names):
+    assert not supports("industry_category", "roofing", quote, names)
+
+
+def test_the_operations_still_count_next_to_the_name():
+    quote = "Named insured: Harbor Roofing\nDescription of operations: roof repair and replacement business"
+    assert supports("industry_category", "roofing", quote, ["Harbor Roofing"])

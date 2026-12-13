@@ -150,8 +150,22 @@ def _state_in(value: str, quote: str) -> bool:
     return US_STATES[value].lower() in quote.lower()     # "Texas"
 
 
-def supports(field: str, value, quote: str) -> bool:
-    """Can code read this value out of the quote?"""
+NAME_LINE = re.compile(r"^\s*(named insured|insured|business name|business|company|applicant|account)\s*:.*$",
+                       re.IGNORECASE | re.MULTILINE)
+
+
+def without_names(quote: str, names=()) -> str:
+    """The quote minus what only names the business: "Harbor Roofing" says what it's called, not what it does."""
+    text = NAME_LINE.sub(" ", quote)
+    for name in names:
+        if name:
+            text = re.sub(re.escape(str(name)), " ", text, flags=re.IGNORECASE)
+    return text
+
+
+def supports(field: str, value, quote: str, names=()) -> bool:
+    """Can code read this value out of the quote? `names` are the business's names in the same
+    document: they never count as evidence of what the business does."""
     q = quote.lower()
     if isinstance(value, bool):
         about = any(k in q for k in KEYWORDS.get(field, [])) or not KEYWORDS.get(field)
@@ -167,6 +181,7 @@ def supports(field: str, value, quote: str) -> bool:
     if field == "industry_category":
         if value == "other":
             return True
+        q = without_names(quote, names).lower()
         return any(w in q for w in INDUSTRY_WORDS.get(value, []))
     if field == "effective_date":
         return value in dates_in(quote)

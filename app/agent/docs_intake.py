@@ -167,6 +167,7 @@ def check(doc_id: str, doc: ParsedDocument, extraction: DocExtraction) -> Checke
     def drop(field, value, quote, reason):
         out.dropped.append(Dropped(field=field, value=value, quote=quote[:300], document_name=name, reason=reason))
 
+    names = [str(f.value) for f in extraction.facts if f.field == "business_name" and f.value]
     for fact in extraction.facts:
         if fact.field not in DOC_FIELDS:
             continue
@@ -180,7 +181,7 @@ def check(doc_id: str, doc: ParsedDocument, extraction: DocExtraction) -> Checke
             drop(fact.field, value, fact.quote, "quote not found in the document")
             continue
         quoted = doc.text[span[0]:span[1]]
-        if not citations.supports(fact.field, value, quoted):
+        if not citations.supports(fact.field, value, quoted, names):
             drop(fact.field, value, quoted, "the quote doesn't state this value")
             continue
         if fact.field == "prior_claims_3yr" and doc.kind == "loss_run":
