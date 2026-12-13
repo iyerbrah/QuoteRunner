@@ -1,7 +1,8 @@
 """
 All settings in one place. Secrets and anything that changes between
-laptop and server come from environment variables (or the .env file);
-the price table lives here in code.
+laptop and server come from environment variables (or the .env file).
+The model, its price and its reasoning setting are pinned here in code:
+the eval reports are only meaningful for the model the site really runs.
 """
 
 import os
@@ -12,62 +13,64 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")  # does nothing if there is no .env file
 
-# --- Provider and keys -------------------------------------------------------
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")  # "openai" or "openrouter"
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-# --- Which model each role uses ----------------------------------------------
-# Each provider has its own model setting, so switching LLM_PROVIDER is the only
-# change needed. AGENT_MODEL / CUSTOMER_SIM_MODEL override it for one role.
-OPENAI_MODEL = os.getenv("OPENAI_MODEL") or "gpt-5.4-mini"
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL") or "nvidia/nemotron-3.5-super-vl:free"
-PROVIDER_MODEL = OPENROUTER_MODEL if LLM_PROVIDER == "openrouter" else OPENAI_MODEL
+# --- The one production model ------------------------------------------------
+# Pinned in code, not in .env, so the site can't quietly drift from the model
+# the committed eval reports were measured on (tests/test_model_pin.py checks).
+# Chosen as the cheapest model that passed every hard bar of the bake-off:
+# evals/reports/model-selection.json.
+PRODUCTION_MODEL = "gpt-6-luna"
+# How much the model "thinks" before answering: none, low, medium, high.
+# gpt-6-luna only calls functions on Chat Completions with reasoning "none".
+PRODUCTION_REASONING = "none"
 
-# "agent" talks to real customers; "customer_sim" plays a customer in the evals.
-MODELS = {
-    "agent": os.getenv("AGENT_MODEL") or PROVIDER_MODEL,
-    "customer_sim": os.getenv("CUSTOMER_SIM_MODEL") or PROVIDER_MODEL,
-}
-
-# How hard reasoning models (like gpt-5.4-mini) "think" before answering:
-# minimal, low, medium or high. Thinking is billed as output tokens and adds
-# latency, so we keep it low. Set REASONING_EFFORT= (empty) to not send it.
-REASONING_EFFORT = os.getenv("REASONING_EFFORT", "low") or None
+# "agent" serves brokers and owners; "customer_sim" plays an owner in the evals.
+# Only the eval runners change these (their --model flag), for the bake-off.
+MODELS = {"agent": PRODUCTION_MODEL, "customer_sim": PRODUCTION_MODEL}
+REASONING_EFFORT = PRODUCTION_REASONING
 
 # --- Prices in USD per 1 million tokens --------------------------------------
 # Every model in MODELS must be listed here, or chat() refuses to call it
 # (without a price we can't enforce the spend caps).
-# gpt-5-nano is OpenAI's cheapest model with tool calling.
-# Source: OpenAI list price, checked 2026-11-09 (gpt-5.4-mini: 2026-10-25).
-# OpenRouter names the same model "openai/gpt-5-nano".
-# nvidia/nemotron-3.5-super-vl:free is OpenRouter's free tier (rate-limited, $0),
-# checked 2026-11-10. Free models may log prompts to improve the model.
+# Sources: developers.openai.com/api/docs/pricing (Standard tier), read 2026-12-13;
+# gpt-5.4-mini from OpenAI's launch post. gpt-5-nano is kept for the old reports;
+# it is no longer offered.
 PRICES = {
-    "gpt-5-nano": {"input": 0.05, "output": 0.40},
+    "gpt-6-luna": {"input": 0.10, "output": 0.50},
+    "gpt-5.4-nano": {"input": 0.20, "output": 1.25},
     "gpt-5.4-mini": {"input": 0.75, "output": 4.50},
-    "openai/gpt-5-nano": {"input": 0.05, "output": 0.40},
-    "nvidia/nemotron-3.5-super-vl:free": {"input": 0.0, "output": 0.0},
+    "gpt-5-nano": {"input": 0.05, "output": 0.40},
 }
 
 # --- Spend caps in USD --------------------------------------------------------
-SESSION_COST_CAP_USD = float(os.getenv("SESSION_COST_CAP_USD", "0.05"))
+SUBMISSION_COST_CAP_USD = float(os.getenv("SUBMISSION_COST_CAP_USD", os.getenv("SESSION_COST_CAP_USD", "0.05")))
+SESSION_COST_CAP_USD = SUBMISSION_COST_CAP_USD   # one name per cost bucket; kept for the chat code
 DAILY_COST_CAP_USD = float(os.getenv("DAILY_COST_CAP_USD", "2.00"))
+EVAL_COST_CAP_USD = float(os.getenv("EVAL_COST_CAP_USD", "20.00"))  # all eval runs together
 
 # --- Web limits ---------------------------------------------------------------
-MAX_MESSAGES_PER_SESSION = int(os.getenv("MAX_MESSAGES_PER_SESSION", "40"))  # customer messages
+MAX_MESSAGES_PER_SESSION = int(os.getenv("MAX_MESSAGES_PER_SESSION", "40"))  # owner messages
 MAX_MESSAGE_CHARS = 1000
-RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))         # per IP
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))         # per IP, and per workspace
+MAX_UPLOAD_FILES = 3
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+UPLOAD_RETENTION_DAYS = 7
 
 # --- Carrier portals -----------------------------------------------------------
 # Where the submission agent finds the (fictional) carrier portals. They live in
-# this same app, so by default it calls itself over HTTP like any other website.
+# this same app, so by default it calls itself like any other website.
 PORTAL_BASE_URL = os.getenv("PORTAL_BASE_URL", "http://127.0.0.1:8000")
+# Demo logins for the fictional portals. Not secrets: they only open forms in this app.
+PORTAL_PASSWORD = os.getenv("PORTAL_PASSWORD", "demo-broker")
+PORTAL_PARALLEL = int(os.getenv("PORTAL_PARALLEL", "2"))  # browsers at once (1 vCPU server)
 
 # --- Link previews ------------------------------------------------------------
-# The site's public address. Open Graph tags need absolute URLs for the page and
-# its preview image, so shared links show a proper card.
 SITE_URL = os.getenv("SITE_URL", "https://quoterunner.ramiyer.tech").rstrip("/")
 
 # --- Storage ------------------------------------------------------------------
+# Production: Postgres, e.g. postgresql+psycopg://quoterunner:...@127.0.0.1:5432/quoterunner
+# Without DATABASE_URL (laptop, tests): a SQLite file at DB_PATH.
+DATABASE_URL = os.getenv("DATABASE_URL") or None
 DB_PATH = Path(os.getenv("DB_PATH", ROOT / "data" / "quoterunner.db"))
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", ROOT / "data" / "uploads"))

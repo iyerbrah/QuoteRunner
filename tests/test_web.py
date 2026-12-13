@@ -19,7 +19,6 @@ def fresh_app(tmp_path, monkeypatch):
     """Each test: its own empty database and an empty rate limiter."""
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setattr(db, "_engine", None)
-    main._recent_requests.clear()
 
 
 client = TestClient(main.app)
