@@ -26,7 +26,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ValidationError
 
 from app import llm
-from app.agent.questions import (BASE_QUESTIONS, INDUSTRY_QUESTIONS, PRIORITY,
+from app.agent.questions import (ACORD_QUESTIONS, BASE_QUESTIONS, INDUSTRY_QUESTIONS, MONEY_FIELDS, PRIORITY,
                                  Question, applicable_industry_questions,
                                  industry_categories, next_question, validate_answer)
 from app.agent.rules import recommend_coverage, risk_flags
@@ -84,6 +84,8 @@ def all_fields() -> list[str]:
 def find_question(field: str) -> Optional[Question]:
     if field in BASE_QUESTIONS:
         return BASE_QUESTIONS[field]
+    if field in ACORD_QUESTIONS:
+        return ACORD_QUESTIONS[field]
     return next((q for qs in INDUSTRY_QUESTIONS.values() for q in qs if q.field == field), None)
 
 
@@ -96,7 +98,12 @@ def belongs_to_business(field: str, answers: dict) -> bool:
 def validate_field(field: str, value, answers: dict):
     """Check one value in code. Raises ValueError if it's invalid."""
     if field in BASE_FIELD_GROUP:
+        if isinstance(value, str) and field in ("num_employees", "annual_revenue_usd", "num_vehicles",
+                                                "prior_claims_3yr", "years_in_business"):
+            value = value.replace(",", "").replace("$", "").strip()
         return validate_base_field(field, value)
+    if field in ACORD_QUESTIONS:
+        return validate_answer(ACORD_QUESTIONS[field], value)
     question = next(q for q in INDUSTRY_QUESTIONS[answers["industry_category"]] if q.field == field)
     return validate_answer(question, value)
 
@@ -356,7 +363,7 @@ def label(field: str) -> str:
 def format_value(field: str, value) -> str:
     if isinstance(value, bool):
         return "Yes" if value else "No"
-    if field == "annual_revenue_usd":
+    if field in MONEY_FIELDS and isinstance(value, int):
         return f"${value:,}"
     if field == "state":
         return f"{US_STATES[value]} ({value})"  # "Oregon (OR)": customers recognise the name

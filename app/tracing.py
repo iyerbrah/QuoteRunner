@@ -22,7 +22,8 @@ submission_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("s
 def run_in_context(fn: Callable) -> Callable:
     """Wrap fn so it runs with the caller's trace and submission ids, even in another thread."""
     ctx = contextvars.copy_context()
-    return lambda *args, **kwargs: ctx.run(fn, *args, **kwargs)
+    # A context can be entered by one thread at a time, so each call gets its own copy.
+    return lambda *args, **kwargs: ctx.copy().run(fn, *args, **kwargs)
 
 
 def log_portal_step(carrier: str, step: str, started: float, attempts: int = 1,
