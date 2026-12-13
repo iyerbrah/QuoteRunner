@@ -180,8 +180,10 @@ Transforms:
   {{"<our value>": "<one of the form's options>", ...}}. If none of the form's options fits
   one of our values, leave that value out.
 Forms often name the same fact differently ("Headcount" and "Employees", "Named insured"
-and "Business name", "Losses" and "Claims"): map those. A form field about a fact we
-don't collect gets source null.
+and "Business name", "Losses" and "Claims"): map those. Mind the units: a form field of type
+"number" whose words don't mention dollars holds a count (prior losses = how many claims),
+never a dollar amount; dollar amounts go in "money" fields or fields that say dollars.
+A form field about a fact we don't collect gets source null.
 
 Application fields:
 {ours}"""
