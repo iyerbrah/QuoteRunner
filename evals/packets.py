@@ -413,6 +413,13 @@ def build_packet(persona: Persona) -> Packet:
                     rendered[filename].setdefault("roofing_work_type", []).append(work)
                     quotes[filename].setdefault("roofing_work_type", []).append(line)
 
+    # And the other way round: "Work is commercial roofing." also states the industry.
+    for filename, lines in quotes.items():
+        for line in lines.get("roofing_work_type", []):
+            if line.startswith("Work is ") and line.endswith(" roofing."):
+                rendered[filename].setdefault("industry_category", []).append(line[len("Work is "):-1])
+                quotes[filename].setdefault("industry_category", []).append(line)
+
     in_documents = set()
     for fields in rendered.values():
         in_documents |= {f for f in fields if f in truth}

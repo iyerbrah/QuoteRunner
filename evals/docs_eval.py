@@ -62,7 +62,9 @@ def citation_supported(packet: Packet, field: str, source: Source, doc_text: str
     """Does the cited span contain the exact text the generator wrote for this fact in this file?"""
     span = squash(doc_text[source.start:source.end])
     written = packet.rendered.get(source.document_name, {})
-    expected = written.get("description", []) if field == "industry_category" else written.get(field, [])
+    expected = written.get(field, [])
+    if field == "industry_category":     # the description, or a sentence the generator wrote that names it
+        expected = written.get("description", []) + expected
     return any(squash(str(text)) in span for text in expected)
 
 
