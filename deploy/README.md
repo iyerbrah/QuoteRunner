@@ -45,6 +45,12 @@ sudo venv/bin/python -m playwright install-deps chromium   # Chromium's system l
 venv/bin/python -m playwright install chromium             # the browser itself, as ram
 ```
 
+Check that the browser starts (prints `ok`):
+
+```bash
+venv/bin/python -c "from playwright.sync_api import sync_playwright as p; b = p().start().chromium.launch(); print('ok')"
+```
+
 **4b. Postgres.** Skip the first line if `systemctl is-active postgresql` already says `active`.
 Pick a long random password and keep it only in `.env`.
 
@@ -82,7 +88,7 @@ IP from Cloudflare's `CF-Connecting-IP` header, trusted only from Cloudflare's a
 applies to every site on the server, which is right when Cloudflare is in front of all of them.
 
 ```bash
-sudo cp deploy/nginx-cloudflare-realip.conf /etc/nginx/conf.d/cloudflare-realip.conf
+sudo cp deploy/nginx-cloudflare-realip.conf /etc/nginx/conf.d/cloudflare-realip.conf   # already there on the current VPS
 sudo cp deploy/nginx-quoterunner.conf /etc/nginx/sites-available/quoterunner
 sudo ln -s /etc/nginx/sites-available/quoterunner /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
