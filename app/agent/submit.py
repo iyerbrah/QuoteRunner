@@ -263,6 +263,12 @@ def check_mapping(maps: list[FieldMap], fields: list[PortalField]) -> dict[str, 
                 if field.type != "select":
                     continue
                 m.option_map = _orient(m.option_map, ours[m.source].get("values", []), field.options)
+                if m.source == "industry_category" and "other" in m.option_map:
+                    # "other" only says the business isn't one we ask follow-ups for: it may go to a
+                    # catch-all option, never to a specific class ("Service business") nobody stated.
+                    option = m.option_map["other"].lower()
+                    if "other" not in option and "general" not in option:
+                        del m.option_map["other"]
                 if not m.option_map:
                     continue
         kept[m.portal_field] = m

@@ -106,6 +106,19 @@ def test_dollars_never_go_in_a_count_box_and_counts_never_in_a_money_box():
     assert set(submit.check_mapping(right, list(lakeside.values()))) == {"prior_losses", "revenue"}
 
 
+def test_other_goes_only_to_a_catch_all_option():
+    """Quotes run 9: two samples sent Prairie 'Service business' for businesses that are only
+    'other' to us. A specific class nobody stated is an invented value."""
+    prairie = list(CARRIERS["prairie"].fields)
+    m = [FieldMap(portal_field="category", source="industry_category", transform="choice",
+                  option_map={"restaurant": "Restaurant", "other": "Service business"})]
+    assert submit.check_mapping(m, prairie)["category"].option_map == {"restaurant": "Restaurant"}
+    lakeside = list(CARRIERS["lakeside"].fields)
+    m = [FieldMap(portal_field="business_type", source="industry_category", transform="choice",
+                  option_map={"daycare": "Daycare", "other": "Other"})]
+    assert submit.check_mapping(m, lakeside)["business_type"].option_map == {"daycare": "Daycare", "other": "Other"}
+
+
 def test_every_reference_mapping_passes_the_code_checks():
     for slug in CARRIERS:
         fields = CARRIERS[slug].fields
