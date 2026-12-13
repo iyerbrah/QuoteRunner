@@ -160,14 +160,15 @@ def source_for(doc_id: str, doc: ParsedDocument, span: tuple[int, int]) -> Sourc
                   document_kind=KIND_LABELS[doc.kind], page=page, start=start, end=end, quote=doc.text[start:end])
 
 
-def check(doc_id: str, doc: ParsedDocument, extraction: DocExtraction) -> CheckedDocument:
+def check(doc_id: str, doc: ParsedDocument, extraction: DocExtraction, names=()) -> CheckedDocument:
+    """`names`: the business names offered in any of the submission's documents."""
     out = CheckedDocument()
     name = f"{KIND_LABELS[doc.kind]} ({doc.filename})"
 
     def drop(field, value, quote, reason):
         out.dropped.append(Dropped(field=field, value=value, quote=quote[:300], document_name=name, reason=reason))
 
-    names = [str(f.value) for f in extraction.facts if f.field == "business_name" and f.value]
+    names = list(names) + [str(f.value) for f in extraction.facts if f.field == "business_name" and f.value]
     for fact in extraction.facts:
         if fact.field not in DOC_FIELDS:
             continue
@@ -305,6 +306,7 @@ def extract_packet(documents: list[tuple[str, ParsedDocument]], session_id: Opti
     docs = [doc for _, doc in documents]
     with ThreadPoolExecutor(max_workers=max(1, min(4, len(docs)))) as pool:
         extractions = list(pool.map(tracing.run_in_context(lambda d: ask_model(d, session_id)), docs))
-    checked = [(doc, check(doc_id, doc, ext)) for (doc_id, doc), ext in zip(documents, extractions)]
+    names = {str(f.value) for ext in extractions for f in ext.facts if f.field == "business_name" and f.value}
+    checked = [(doc, check(doc_id, doc, ext, sorted(names))) for (doc_id, doc), ext in zip(documents, extractions)]
     merge(state, checked, today=today)
     return state

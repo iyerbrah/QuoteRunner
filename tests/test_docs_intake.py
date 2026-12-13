@@ -93,3 +93,15 @@ def test_a_loss_run_count_is_never_read_only_computed(monkeypatch):
         return reply
     state = run(packet, monkeypatch, reader=with_a_wrong_total)
     assert state.answers["prior_claims_3yr"] == packet.truth["prior_claims_3yr"]
+
+
+def test_a_name_from_another_document_is_not_a_source_for_the_operations():
+    """A loss run that prints only the insured's name can't be the source of the industry or
+    description, even when the name was read from the email, not from the loss run itself."""
+    from app.agent.docs_intake import DocExtraction, Fact, check
+    doc = parse("loss-run.txt", b"LOSS RUN REPORT\nPioneer Roofing Co\nNo losses reported.")
+    ext = DocExtraction(facts=[Fact(field="industry_category", value="roofing", quote="Pioneer Roofing Co"),
+                               Fact(field="description", value="Pioneer Roofing Co", quote="Pioneer Roofing Co")])
+    out = check("d1", doc, ext, names=["Pioneer Roofing Co"])
+    assert out.facts == [] and {d.field for d in out.dropped} == {"industry_category", "description"}
+    assert {f for f, _, _ in check("d1", doc, ext).facts} == {"industry_category", "description"}  # without the name

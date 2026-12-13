@@ -70,3 +70,10 @@ def test_a_business_name_is_not_evidence_of_what_the_business_does(quote, names)
 def test_the_operations_still_count_next_to_the_name():
     quote = "Named insured: Harbor Roofing\nDescription of operations: roof repair and replacement business"
     assert supports("industry_category", "roofing", quote, ["Harbor Roofing"])
+
+
+def test_a_business_name_is_not_a_description_either():
+    assert not supports("description", "Pioneer Roofing Co", "Pioneer Roofing Co", ["Pioneer Roofing Co"])
+    assert not supports("description", "Pioneer Roofing Co", "Insured: Pioneer Roofing Co")
+    assert supports("description", "roof repair and replacement business",
+                    "Description of operations: roof repair and replacement business", ["Pioneer Roofing Co"])

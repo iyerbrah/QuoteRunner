@@ -191,7 +191,7 @@ def supports(field: str, value, quote: str, names=()) -> bool:
         return value in q
     if field == "description":
         words = _words(value)
-        said = set(_words(quote))
+        said = set(_words(without_names(quote, names)))
         return bool(words) and 2 * sum(w in said for w in words) >= len(words)
     if field == "fein":
         return re.sub(r"\D", "", value) in re.sub(r"\D", "", quote)
