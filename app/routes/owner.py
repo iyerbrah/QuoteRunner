@@ -4,7 +4,6 @@ The owner chat: the intake agent talking to a business owner.
   GET  /                                     the chat page (replaced by the broker desk in this rebuild)
   POST /api/chat                             an owner message in; reply + form state out
   GET  /api/sessions/{id}/application.json   the finished application (once done)
-  POST /api/sessions/{id}/quotes             submit it to the carriers, get quotes back
   GET  /how-it-works                         how the agent works, with the latest eval numbers
 """
 
@@ -18,9 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session
 
 from app import config, eval_reports
-from app.agent import submit
-from app.agent.intake import (GREETING, IntakeState, belongs_to_business, build_submission,
-                              format_value, handle_message, label, new_state, validate_field)
+from app.agent.intake import (GREETING, IntakeState, build_submission, format_value, handle_message, label,
+                              new_state)
 from app.agent.questions import PRIORITY, applicable_industry_questions
 from app.agent.rules import recommend_coverage, risk_flags
 from app.db import ChatSession, get_engine, utc_now
@@ -150,54 +148,5 @@ def download_application(session_id: str):
         return error(409, "The application isn't finished yet.")
     return Response(build_submission(state).model_dump_json(indent=2), media_type="application/json",
                     headers={"Content-Disposition": 'attachment; filename="application.json"'})
-
-
-class QuotesRequest(BaseModel):
-    # Facts a carrier asked for that the customer has now looked up, e.g.
-    # {"annual_revenue_usd": "900000"}. Checked by the same validation as the chat.
-    answers: dict[str, str] = {}
-
-
-def clean_number(text: str) -> str:
-    return text.replace(",", "").replace("$", "").strip()
-
-
-@router.post("/api/sessions/{session_id}/quotes")
-def get_quotes(session_id: str, request: Request, body: Optional[QuotesRequest] = None):
-    """The submission agent: take the finished application to every carrier portal."""
-    if rate_limited(request):
-        return error(429, "You're sending requests too quickly. Please wait a minute and try again.")
-    with Session(get_engine()) as db:
-        row = db.get(ChatSession, session_id)
-        if row is None:
-            return error(404, "This conversation has expired. Please start over.")
-        state = IntakeState.model_validate_json(row.state_json)
-        if state.status != "done":
-            return error(409, "Finish and approve the application first.")
-        for field, text in (body.answers if body else {}).items():
-            if not belongs_to_business(field, state.answers):
-                return error(422, "That isn't a question on this application.")
-            try:
-                try:
-                    state.answers[field] = validate_field(field, text, state.answers)
-                except ValueError:  # "900,000" or "$900000" for a number
-                    state.answers[field] = validate_field(field, clean_number(text), state.answers)
-            except ValueError:
-                return error(422, f"That doesn't look like a valid {label(field).lower()}. Try again.")
-            state.unknown = [f for f in state.unknown if f != field]
-        try:
-            results = submit.get_quotes(state, session_id=session_id)
-        except BudgetExceeded as e:
-            log.warning("Budget exceeded for quotes in session %s: %s", session_id, e)
-            return error(503, "This demo has reached its spending limit for now. Please try again later.")
-        except Exception:
-            log.exception("Quotes failed for session %s", session_id)
-            return error(502, "Couldn't reach the carriers just now. Please try again.")
-        state.quotes = [r.model_dump() for r in results]
-        row.state_json = state.model_dump_json()
-        row.updated_at = utc_now()
-        db.add(row)
-        db.commit()
-    return {"quotes": state.quotes, "form": form_view(state)}  # the form may have new answers
 
 

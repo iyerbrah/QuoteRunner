@@ -74,6 +74,20 @@ class EvalConversation(SQLModel, table=True):
     transcript_json: str
 
 
+class PortalDraft(SQLModel, table=True):
+    """A carrier portal's login session and the quote being filled in (the carrier's side)."""
+
+    __tablename__ = "portal_drafts"
+
+    id: str = Field(primary_key=True)          # the session cookie's value
+    carrier: str
+    created_at: datetime = Field(default_factory=utc_now)
+    data_json: str = "{}"                       # clean values from the pages saved so far
+    pages_done: int = 0
+    expired: bool = False                       # logged out by the portal (a hazard)
+    hazards_done_json: str = "[]"               # hazards already shown in this draft's life
+
+
 class PortalSubmission(SQLModel, table=True):
     """What a carrier portal received, and what it answered (the carrier's side)."""
 
@@ -84,9 +98,10 @@ class PortalSubmission(SQLModel, table=True):
     carrier: str
     reference: str = Field(index=True)
     received_json: str
-    status: str                    # quoted, declined or invalid
+    status: str                    # quoted or declined
     premium: Optional[int] = None
     reason: str = ""
+    decision_json: str = "{}"      # the full decision: limits, deductible, exclusions, condition
 
 
 class PortalMapping(SQLModel, table=True):

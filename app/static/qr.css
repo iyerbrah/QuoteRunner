@@ -229,3 +229,10 @@ pre.diagram { font: 400 12.5px/1.5 var(--mono); background: var(--card); border:
   .top, .foot, .actions, .nav, .skip { display: none !important; }
   body { background: #fff; }
 }
+
+/* Carriers on the review page */
+table.carriers td { vertical-align: top; }
+table.carriers td:first-child { width: 56px; text-align: center; }
+table.carriers input[type=checkbox] { width: 18px; height: 18px; }
+.carrier-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; }
+.carrier-actions input { width: 7em; display: inline-block; }

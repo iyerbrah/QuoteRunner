@@ -1,0 +1,42 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ page.title }} · {{ carrier.name }}{% endblock %}
+{% block header_right %}<a href="/portals/{{ carrier.slug }}/logout">Sign out</a>{% endblock %}
+{% block main %}
+<ol class="steps" aria-label="Steps">
+  {% for p in carrier.pages %}<li class="{{ 'now' if p.number == page.number else ('done' if p.number < page.number else '') }}">{{ p.number }}. {{ p.title }}</li>{% endfor %}
+  <li>Review</li>
+</ol>
+<form class="panel" method="post" action="/portals/{{ carrier.slug }}/quote/{{ page.number }}" novalidate id="portal-form">
+  <h2>{{ page.title }}</h2>
+  {% if errors %}<p class="alert" role="alert">Please fix the highlighted fields.</p>{% endif %}
+  {% for f in fields %}
+  {% set err = errors.get(f.name) %}
+  <div class="row" {% if f.show_if %}data-show-field="{{ f.show_if[0] }}" data-show-values='{{ f.show_if[1] | tojson }}'{% endif %}>
+    {% if f.type == "checkbox" %}
+      <label><input type="checkbox" id="f-{{ f.name }}" name="{{ f.name }}" value="yes" {% if f.required %}required{% endif %}>{{ f.label }}</label>
+    {% else %}
+    <label for="f-{{ f.name }}">{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+    {% if f.hint %}<small id="h-{{ f.name }}">{{ f.hint }}</small>{% endif %}
+    {% set v = values.get(f.name, "") %}
+    {% if f.type in ("select", "yes_no") %}
+      <select id="f-{{ f.name }}" name="{{ f.name }}" {% if f.required %}required{% endif %} {% if f.hint %}aria-describedby="h-{{ f.name }}"{% endif %} {% if err %}aria-invalid="true"{% endif %}>
+        <option value=""></option>
+        {% for o in f.options %}<option value="{{ o }}" {% if v == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input id="f-{{ f.name }}" name="{{ f.name }}" value="{{ v }}"
+        type="{{ 'date' if f.type == 'date' and not f.pattern else ('number' if f.type == 'number' else 'text') }}"
+        {% if f.type == "number" %}min="0" step="1"{% endif %}
+        {% if f.type == "money" %}inputmode="numeric" data-money{% endif %}
+        {% if f.pattern %}data-pattern="{{ f.pattern }}" data-pattern-error="{{ f.pattern_error }}"{% endif %}
+        {% if f.type == "date" and f.pattern %}placeholder="MM/DD/YYYY"{% endif %}
+        {% if f.required %}required{% endif %} {% if f.hint %}aria-describedby="h-{{ f.name }}"{% endif %} {% if err %}aria-invalid="true"{% endif %}>
+    {% endif %}
+    {% endif %}
+    <p class="error" id="e-{{ f.name }}" {% if not err %}hidden{% endif %}>{{ err or "" }}</p>
+  </div>
+  {% endfor %}
+  <button type="submit">{{ "Continue" if page.number < carrier.pages | length else "Review" }}</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="/static/portal.js"></script>{% endblock %}

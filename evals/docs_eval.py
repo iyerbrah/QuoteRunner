@@ -213,7 +213,8 @@ def run_packet(packet: Packet, persona, run_tag: str) -> dict:
     return {"packet_id": packet.id, "category": packet.category, "email_style": packet.email_style,
             "documents": [name for name, _ in packet.documents], "injected_conflicts": packet.conflicts,
             "extraction": extraction, "gapfill": gapfill, "error": error,
-            "answers": state.answers if state else {}, "owner_chat": chat_messages}
+            "answers": state.answers if state else {}, "unknown": state.unknown if state else [],
+            "owner_chat": chat_messages}
 
 
 # ---------------------------------------------------------------------------

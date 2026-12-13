@@ -7,7 +7,9 @@ The broker desk: submissions from documents, reviewed and approved by a broker.
   GET  /api/submissions/{id}                   the same, as JSON (the page refreshes from it)
   POST /api/submissions/{id}/fields/{field}    broker edits a value, or marks it unknown
   POST /api/submissions/{id}/conflicts/{field} broker picks one of the documents' values
-  POST /api/submissions/{id}/approve           the approval gate
+  POST /api/submissions/{id}/approve           the approval gate; appetite picks the carriers
+  POST /api/submissions/{id}/carriers          broker changes the carriers or the retry deductible
+  POST /api/submissions/{id}/submit            submit to the chosen carriers (in the background)
   GET  /owner/{token}                          the owner's gap-fill chat (a link the broker sends)
   POST /api/owner/{token}/messages             an owner message in, a reply out
 
@@ -18,7 +20,9 @@ The owner link works without the cookie: the token is the key.
 import json
 import logging
 import secrets
+import threading
 import uuid
+from datetime import timedelta, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
@@ -27,7 +31,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
 from app import config, tracing
-from app.agent import owner_chat
+from app.agent import appetite, owner_chat, submit_browser
 from app.agent.docs_intake import extract_packet, validate_any
 from app.agent.documents import KIND_LABELS, DocumentError, ParsedDocument, parse
 from app.agent.intake import find_question, format_value, label
@@ -35,7 +39,8 @@ from app.agent.questions import (ACORD_QUESTIONS, BROKER_REQUIRED, PRIORITY,
                                  applicable_industry_questions, industry_categories)
 from app.agent.schema import US_STATES
 from app.agent.workflow import (SENT_STATUSES, Source, SubmissionState, applicable_fields, approval_blockers,
-                                derived_status, log_event, set_answer)
+                                derived_status, log_event, set_answer, submit_allowed)
+from app.carriers import CARRIERS
 from app.db import BrokerSubmission, Document, Event, get_engine, utc_now
 from app.llm import BudgetExceeded
 from app.web import HERE, error, not_found, rate_limited, templates, workspace_id
@@ -71,7 +76,19 @@ def load(db: Session, request: Request, submission_id: str) -> Optional[BrokerSu
         return None
     request.state.submission_id = submission_id   # ties the request's trace to the submission
     tracing.submission_id.set(submission_id)
+    if row.status == "submitting" and utc_now() - _aware(row.updated_at) > STALE_AFTER:
+        # The run was cut off (a restart): say so instead of spinning forever.
+        row.status = "error"
+        log_event(db, row.id, "agent", "submission interrupted", new="error",
+                  detail="The submission run stopped before finishing. Submit again.")
+        db.add(row)
+        db.commit()
+        db.refresh(row)
     return row
+
+
+def _aware(at):
+    return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
 
 
 def state_of(row: BrokerSubmission) -> SubmissionState:
@@ -151,6 +168,9 @@ def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Do
                     "incurred": f"${c.incurred_usd:,}"} for c in state.claims],
         "dropped": [d.model_dump() for d in state.dropped],
         "blockers": blockers,
+        "carriers": carriers_view(state),
+        "retry_deductible_max": state.retry_deductible_max,
+        "can_submit": submit_allowed(state, row.status) and row.status != "submitting",
         "counts": {"conflicts": len(state.conflicts),
                    "gaps": sum(f["status"] == "gap" for s in sections for f in s["fields"]),
                    "cited": sum(f["status"] == "filled" for s in sections for f in s["fields"])},
@@ -163,6 +183,14 @@ def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Do
                     "field": label(e.field) if e.field else None, "old": e.old, "new": e.new,
                     "detail": e.detail} for e in events],
     }
+
+
+def carriers_view(state: SubmissionState) -> list[dict]:
+    quotes = {q["carrier"]: q for q in state.quotes}
+    return [{"slug": slug, "name": c.name, "kind": c.kind, "guide": c.appetite_summary,
+             "decision": state.appetite.get(slug, {}).get("decision"),
+             "reasons": state.appetite.get(slug, {}).get("reasons", []),
+             "chosen": slug in state.carriers, "result": quotes.get(slug)} for slug, c in CARRIERS.items()]
 
 
 def events_of(db: Session, submission_id: str) -> list[Event]:
@@ -397,6 +425,12 @@ def approve(submission_id: str, request: Request):
         state.timing["approved"] = utc_now().isoformat()
         log_event(db, row.id, "broker", "approved",
                   detail=f"{len(state.answers)} values, {len(state.unknown)} marked unknown")
+        # Appetite: which carriers' published guides fit this application (code, no LLM).
+        matches = appetite.match(state.answers)
+        state.appetite = {m.carrier: {"decision": m.decision, "reasons": m.reasons} for m in matches}
+        state.carriers = appetite.default_selection(matches)
+        log_event(db, row.id, "agent", "matched appetite",
+                  detail="; ".join(f"{CARRIERS[m.carrier].name}: {m.decision}" for m in matches))
         save(db, row, state)
         db.commit()
         return submission_view(row, state, documents_of(db, row.id), events_of(db, row.id))
@@ -463,3 +497,132 @@ def owner_message(token: str, body: OwnerMessage, request: Request):
         db.commit()
     return {"reply": answer, "done": state.owner_done}
 
+
+
+# ---------------------------------------------------------------------------
+# Carriers: the broker's choice, then the submission agent
+# ---------------------------------------------------------------------------
+class CarrierChoice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    carriers: list[str]
+    retry_deductible_max: Optional[int] = Field(None, ge=0, le=100_000)
+
+
+@router.post("/api/submissions/{submission_id}/carriers")
+def choose_carriers(submission_id: str, body: CarrierChoice, request: Request):
+    """The broker overrides appetite: adds a skipped carrier, drops one, or sets the retry limit."""
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        state = state_of(row)
+        if not submit_allowed(state, row.status) or row.status == "submitting":
+            return error(409, "Approve the application before choosing carriers.")
+        unknown = [c for c in body.carriers if c not in CARRIERS]
+        if unknown:
+            return error(422, f"No such carrier: {unknown[0]}.")
+        current = state.answers.get("deductible") or 0
+        if body.retry_deductible_max is not None and body.retry_deductible_max < current:
+            return error(422, f"The retry limit can't be below the requested deductible (${current:,}).")
+        before, chosen = set(state.carriers), [c for c in CARRIERS if c in body.carriers]
+        for slug in chosen:
+            if slug not in before:
+                note = f"appetite said {state.appetite.get(slug, {}).get('decision', 'nothing')}"
+                log_event(db, row.id, "broker", "added carrier", detail=f"{CARRIERS[slug].name} ({note})")
+        for slug in before - set(chosen):
+            log_event(db, row.id, "broker", "removed carrier", detail=CARRIERS[slug].name)
+        if body.retry_deductible_max != state.retry_deductible_max:
+            log_event(db, row.id, "broker", "set retry limit", field="deductible",
+                      old=state.retry_deductible_max, new=body.retry_deductible_max)
+        state.carriers, state.retry_deductible_max = chosen, body.retry_deductible_max
+        save(db, row, state)
+        db.commit()
+        return submission_view(row, state, documents_of(db, row.id), events_of(db, row.id))
+
+
+# How pages are fetched: headless Chromium. Tests swap in the HTTP driver.
+make_driver = submit_browser.default_driver
+STALE_AFTER = timedelta(minutes=15)    # a run older than this was cut off (e.g. a restart)
+
+
+def final_status(results: list[dict]) -> str:
+    statuses = [r["status"] for r in results]
+    if "quoted" in statuses:
+        return "partial" if "error" in statuses else "quoted"
+    return "error" if statuses and all(s == "error" for s in statuses) else "declined"
+
+
+def run_submission(submission_id: str) -> None:
+    """The background job: submit to each chosen carrier, saving each result as it arrives."""
+    with Session(get_engine()) as db:
+        row = db.get(BrokerSubmission, submission_id)
+        state = state_of(row)
+    lock = threading.Lock()
+
+    def saved(result):
+        with lock, Session(get_engine()) as db:
+            row = db.get(BrokerSubmission, submission_id)
+            current = state_of(row)
+            current.quotes = [q for q in current.quotes if q["carrier"] != result.carrier] + [result.model_dump()]
+            detail = {"quoted": f"${result.premium:,}" if result.premium else "",
+                      "declined": result.reason, "needs_info": result.reason,
+                      "not_offered": result.reason, "error": result.reason}.get(result.status, "")
+            if result.retried:
+                detail += f" · {result.retried}"
+            log_event(db, row.id, "agent", f"{CARRIERS[result.carrier].name}: {result.status.replace('_', ' ')}",
+                      detail=detail[:500])
+            save(db, row, current)
+            db.commit()
+
+    try:
+        submit_browser.submit_all(state.carriers, state.answers, make_driver,
+                                  retry_deductible_max=state.retry_deductible_max,
+                                  session_id=llm_session(submission_id), on_result=saved)
+        failure = None
+    except BudgetExceeded:
+        failure = "The demo's daily spending limit was reached. Try again tomorrow."
+    except Exception as e:     # e.g. the browser didn't start
+        log.exception("Submission %s failed", submission_id)
+        failure = f"The submission agent stopped ({type(e).__name__})."
+    with Session(get_engine()) as db:
+        row = db.get(BrokerSubmission, submission_id)
+        state = state_of(row)
+        row.status = "error" if failure else final_status(state.quotes)
+        state.timing["submitted"] = utc_now().isoformat()
+        log_event(db, row.id, "agent", "submission finished", new=row.status, detail=failure or "")
+        save(db, row, state)
+        db.commit()
+
+
+@router.post("/api/submissions/{submission_id}/submit")
+def submit_to_carriers(submission_id: str, request: Request):
+    """Send the approved application to the chosen carriers. Returns at once; the page polls."""
+    if rate_limited(request):
+        return error(429, "You're submitting too quickly. Please wait a minute and try again.")
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        state = state_of(row)
+        if not submit_allowed(state, row.status):        # the approval gate, enforced here
+            return error(409, "A broker has to approve the application first.")
+        if row.status == "submitting":
+            return error(409, "Already submitting.")
+        if not state.carriers:
+            return error(422, "Choose at least one carrier.")
+        row.status = "submitting"
+        state.quotes = [q for q in state.quotes if q["carrier"] not in state.carriers]
+        state.timing["submit_started"] = utc_now().isoformat()
+        log_event(db, row.id, "broker", "submitted",
+                  detail=", ".join(CARRIERS[c].name for c in state.carriers))
+        save(db, row, state)
+        db.commit()
+        row_id = row.id
+    job = tracing.run_in_context(lambda: run_submission(row_id))
+    if config.SUBMIT_IN_BACKGROUND:
+        threading.Thread(target=job, daemon=True, name=f"submit-{row_id}").start()
+    else:
+        job()
+    with Session(get_engine()) as db:
+        row = db.get(BrokerSubmission, row_id)
+        return submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))

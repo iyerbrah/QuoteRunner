@@ -65,6 +65,14 @@ PORTAL_BASE_URL = os.getenv("PORTAL_BASE_URL", "http://127.0.0.1:8000")
 # Demo logins for the fictional portals. Not secrets: they only open forms in this app.
 PORTAL_PASSWORD = os.getenv("PORTAL_PASSWORD", "demo-broker")
 PORTAL_PARALLEL = int(os.getenv("PORTAL_PARALLEL", "2"))  # browsers at once (1 vCPU server)
+# The portals' deliberate problems (an expiring login, a flaky page, a slow page):
+# on in production and the evals; unit tests turn them off where they're not the point.
+PORTAL_HAZARDS = os.getenv("PORTAL_HAZARDS", "on") == "on"
+QUOTE_VALID_DAYS = 30
+# Submissions run in a background thread while the page polls; tests run them inline.
+SUBMIT_IN_BACKGROUND = True
+PORTAL_AGENCY_CODE = "QR-DEMO"            # the demo agency the agent signs in as
+PORTAL_TIMEOUT_MS = int(os.getenv("PORTAL_TIMEOUT_MS", "15000"))
 
 # --- Link previews ------------------------------------------------------------
 SITE_URL = os.getenv("SITE_URL", "https://quoterunner.ramiyer.tech").rstrip("/")

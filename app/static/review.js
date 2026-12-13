@@ -96,4 +96,36 @@
   });
 
   document.getElementById("approve")?.addEventListener("click", () => post("/approve"));
+
+  // Carriers: save the broker's picks and retry limit, then submit. While the agent
+  // works, refresh every few seconds until the run finishes.
+  const carrierForm = document.getElementById("carrier-form");
+  carrierForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const carriers = [...carrierForm.querySelectorAll("input[name=carrier]:checked")].map((c) => c.value);
+    const raw = carrierForm.elements.retry_deductible_max.value.replace(/[$,\s]/g, "");
+    const body = { carriers, retry_deductible_max: raw === "" ? null : Number(raw) };
+    document.getElementById("submit-carriers").disabled = true;
+    const res = await fetch(`/api/submissions/${id}/carriers`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      failed.textContent = data.error || "Couldn't save the carriers.";
+      failed.hidden = false;
+      document.getElementById("submit-carriers").disabled = false;
+      return;
+    }
+    post("/submit");
+  });
+  if (document.getElementById("carriers")?.dataset.status === "submitting") {
+    const shown = document.querySelectorAll("#carriers td.result .badge:not([data-s=submitting])").length;
+    const timer = setInterval(async () => {
+      const res = await fetch(`/api/submissions/${id}`);
+      const data = await res.json().catch(() => ({}));
+      const done = (data.carriers || []).filter((c) => c.result).length;
+      // Show each carrier's result as it arrives, and stop when the run is over.
+      if ((data.status && data.status !== "submitting") || done > shown) { clearInterval(timer); location.reload(); }
+    }, 2500);
+  }
 })();

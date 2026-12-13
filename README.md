@@ -184,7 +184,7 @@ Its own tests break the agent on purpose (revenue not converted to thousands, a 
 | [`app/agent/questions.py`](app/agent/questions.py), [`app/agent/schema.py`](app/agent/schema.py) | The question order and industry follow-ups, and the ACORD 125-style application validated by Pydantic |
 | [`app/agent/rules.py`](app/agent/rules.py) | Coverage suggestions and hard-to-place flags, as plain rules |
 | [`app/agent/submit.py`](app/agent/submit.py) | The submission agent: read a form, consensus mapping, fill, submit, read the result |
-| [`app/carriers.py`](app/carriers.py) | The three fictional carriers: their forms, appetite and pricing |
+| [`app/carriers.py`](app/carriers/) | The three fictional carriers: their forms, appetite and pricing |
 | [`app/llm.py`](app/llm.py), [`app/config.py`](app/config.py) | The only LLM client: cost per call, spend caps, the call log; models, prices and limits |
 | [`app/main.py`](app/main.py), [`app/templates/`](app/templates/), [`app/static/`](app/static/) | Routes, pages and the chat UI |
 | [`evals/`](evals/) | Personas, the simulated customer, both evals, the reference mappings, the PR check and every saved report |

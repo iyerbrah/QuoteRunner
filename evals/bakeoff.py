@@ -6,8 +6,13 @@ model, so every candidate faces the same customer) on three smoke sets:
 
   docs     E1 extraction + E2 gap-fill on the first 10 packets
   chat     the original chat eval on the first 10 personas
-  portals  the candidate learns the 3 carrier portal mappings from scratch,
-           then the chat run's finished applications are submitted
+  portals  the candidate learns the carrier portal mappings from scratch,
+           then the docs run's approved applications are submitted
+           (over HTTP: the browser adds nothing to what the model does)
+
+The committed model-selection.json was measured at commit 6e4bd67, on the
+first version of the portals (3 carriers, one page each). The pinned model is
+re-checked on the final 5 multi-page portals by the full E5 run.
 
 A candidate passes only if it meets every hard bar (below). The cheapest
 candidate that passes is the one to pin in app/config.py. Results are saved
@@ -23,11 +28,9 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi.testclient import TestClient
 from sqlmodel import Session, delete, func, select
 
 from app import config, llm
-from app.agent import submit
 from app.db import LLMCall, PortalMapping, get_engine, utc_now
 from evals import docs_eval, quotes
 from evals.packets import build_packets
@@ -79,9 +82,11 @@ def run_candidate(model: str, reasoning: str) -> dict:
     with Session(get_engine()) as db:           # learn the portal mappings from scratch
         db.exec(delete(PortalMapping))
         db.commit()
-    submit.portal_client = lambda: TestClient(__import__("app.main", fromlist=["app"]).app)
-    rows, _ = quotes.replay(chat, session_id=f"eval-bakeoff-portals-{int(time.time())}", verbose=False)
-    portals = quotes.summarize(rows, sum(c["result"]["completed"] for c in chat["conversations"]))
+    applications = quotes.applications_from_report(docs)
+    with quotes.drivers("http") as make_driver:
+        rows, _ = quotes.replay(applications, make_driver, session_id=f"eval-bakeoff-portals-{int(time.time())}",
+                                verbose=False)
+    portals = quotes.summarize(rows, len(applications))
     portals["mapping_accuracy"] = quotes.mapping_accuracy()
     with Session(get_engine()) as db:           # don't leave a candidate's mapping in the cache
         db.exec(delete(PortalMapping))

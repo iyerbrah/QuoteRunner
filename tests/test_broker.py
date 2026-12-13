@@ -5,16 +5,22 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import llm
+from app import config, llm
+from app.agent.submit_browser import HttpDriver
 from app.main import app
 from app.routes import broker
 from evals.packets import SAMPLE_PACKETS, build_packets
 from evals.reference_docs import ReferenceDocReader
+from fakes import FakeLLM
 
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(llm, "chat", ReferenceDocReader(build_packets()))
+    # Documents: the reference reader. Portal field mapping: the reference mapping.
+    monkeypatch.setattr(llm, "chat", ReferenceDocReader(build_packets(), fallback=FakeLLM()))
+    monkeypatch.setattr(config, "SUBMIT_IN_BACKGROUND", False)
+    monkeypatch.setattr(broker, "make_driver", lambda: HttpDriver(TestClient(app)))
+    monkeypatch.setattr("app.routes.portals.time.sleep", lambda s: None)
     return TestClient(app)
 
 
@@ -87,7 +93,7 @@ def test_approval_is_refused_until_conflicts_and_gaps_are_settled(client):
     assert view["blockers"] == [] and view["status"] == "ready_for_review"
     view = client.post(f"/api/submissions/{sid}/approve").json()
     assert view["status"] == "approved"
-    assert view["events"][0]["action"] == "approved"
+    assert [e["action"] for e in view["events"][:2]] == ["matched appetite", "approved"]
 
 
 def test_a_broker_edit_is_validated_and_audited_and_withdraws_approval(client):
@@ -141,3 +147,79 @@ def test_uploads_are_checked(client):
     packet = build_packets(SAMPLE_PACKETS["daycare"][0])[-1]
     res = client.post("/api/submissions", files=[("files", (n, d, "application/octet-stream")) for n, d in packet.documents])
     assert res.status_code == 200
+
+
+def approved(client, sample):
+    view = create(client, sample)
+    sid = view["id"]
+    for name, f in [(r["field"], r) for sec in view["sections"] for r in sec["fields"]]:
+        if f["status"] == "conflict":
+            client.post(f"/api/submissions/{sid}/conflicts/{name}", json={"choice": 0})
+        elif f["status"] == "gap":
+            client.post(f"/api/submissions/{sid}/fields/{name}", json={"unknown": True})
+    view = client.post(f"/api/submissions/{sid}/approve")
+    assert view.status_code == 200, view.text
+    return view.json()
+
+
+def carrier(view, slug):
+    return next(c for c in view["carriers"] if c["slug"] == slug)
+
+
+def test_nothing_reaches_a_carrier_before_approval(client):
+    view = create(client, "restaurant")
+    res = client.post(f"/api/submissions/{view['id']}/submit")
+    assert res.status_code == 409 and "approve" in res.json()["error"]
+    assert client.post(f"/api/submissions/{view['id']}/carriers", json={"carriers": ["granite"]}).status_code == 409
+
+
+def test_approval_picks_carriers_by_appetite(client):
+    view = approved(client, "daycare")
+    assert carrier(view, "ridgeline")["decision"] == "skip" and not carrier(view, "ridgeline")["chosen"]
+    assert all(c["chosen"] == (c["decision"] == "send") for c in view["carriers"])
+    assert all(c["reasons"] for c in view["carriers"] if c["decision"] == "skip")
+
+
+def test_the_broker_can_override_appetite_and_it_is_audited(client):
+    view = approved(client, "restaurant")
+    sid = view["id"]
+    view = client.post(f"/api/submissions/{sid}/carriers",
+                       json={"carriers": ["harborline", "ridgeline"], "retry_deductible_max": 2500}).json()
+    assert [c["slug"] for c in view["carriers"] if c["chosen"]] == ["harborline", "ridgeline"]
+    actions = [e["action"] for e in view["events"]]
+    assert "added carrier" in actions and "set retry limit" in actions
+    bad = client.post(f"/api/submissions/{sid}/carriers", json={"carriers": ["nope"]})
+    assert bad.status_code == 422
+
+
+def test_submitting_brings_back_quotes_and_records_each_one(client):
+    view = approved(client, "restaurant")
+    sid = view["id"]
+    chosen = [c["slug"] for c in view["carriers"] if c["chosen"]]
+    view = client.post(f"/api/submissions/{sid}/submit").json()
+    assert view["status"] in ("quoted", "declined", "partial")
+    results = {c["slug"]: c["result"] for c in view["carriers"] if c["result"]}
+    assert set(results) == set(chosen)
+    for slug, r in results.items():
+        assert r["status"] in ("quoted", "declined", "needs_info", "not_offered"), (slug, r)
+        assert all(r["sources"][k] for k in r["sent"])     # every value sent has an application source
+    actions = [e["action"] for e in view["events"]]
+    assert actions[0] == "submission finished" and "submitted" in actions
+    # Editing after submission is not allowed: the page shows results, not edit links.
+    assert client.post(f"/api/submissions/{sid}/submit").status_code in (200, 409)
+
+
+def test_a_run_cut_off_by_a_restart_is_marked_as_an_error(client, monkeypatch):
+    from datetime import timedelta
+
+    from sqlmodel import Session
+
+    from app.db import BrokerSubmission, get_engine, utc_now
+    view = approved(client, "restaurant")
+    with Session(get_engine()) as db:
+        row = db.get(BrokerSubmission, view["id"])
+        row.status, row.updated_at = "submitting", utc_now() - timedelta(hours=1)
+        db.add(row)
+        db.commit()
+    view = client.get(f"/api/submissions/{view['id']}").json()
+    assert view["status"] == "error" and view["events"][0]["action"] == "submission interrupted"

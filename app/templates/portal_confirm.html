@@ -1,0 +1,16 @@
+{% extends "portal_base.html" %}
+{% block title %}Review · {{ carrier.name }}{% endblock %}
+{% block header_right %}<a href="/portals/{{ carrier.slug }}/logout">Sign out</a>{% endblock %}
+{% block main %}
+<form class="panel" method="post" action="/portals/{{ carrier.slug }}/quote/confirm">
+  <h2>Review and submit</h2>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  <dl>
+    {% for f in fields %}<dt>{{ f.label }}</dt><dd>{{ values[f.name] }}</dd>{% endfor %}
+  </dl>
+  <div class="row" style="margin-top:16px">
+    <label><input type="checkbox" id="f-attest" name="attest" value="yes" required>I confirm this information is accurate to the best of my knowledge.</label>
+  </div>
+  <button type="submit">Submit for quote</button>
+</form>
+{% endblock %}
