@@ -21,6 +21,8 @@
         <span class="muted">{{ s.counts.cited }} values with a source · {{ s.counts.conflicts }} conflict{{ "s" if s.counts.conflicts != 1 }} · {{ s.counts.gaps }} gap{{ "s" if s.counts.gaps != 1 }}</span></p>
     </div>
     <div class="actions">
+      <a class="btn ghost sm" href="/submissions/{{ s.id }}/application.pdf">Application PDF</a>
+      {% if s.quoted %}<a class="btn ghost sm" href="/submissions/{{ s.id }}/compare">Compare {{ s.quoted }} quote{{ "s" if s.quoted != 1 }}</a>{% endif %}
       {% if s.approved %}
       <span class="notice ok">Approved by the broker.</span>
       {% else %}
@@ -85,6 +87,15 @@
           </tbody>
         </table>
       </div>
+      {% set m = s.metrics %}
+      {% if m.end_to_end_minutes is not none %}
+      <div class="metrics" style="margin-top:12px">
+        <div class="stat"><div class="n">{{ m.end_to_end_minutes }}</div><div class="s">minutes, documents in to quotes back</div></div>
+        <div class="stat"><div class="n">{{ m.agent_minutes }}</div><div class="s">of them the agent working</div></div>
+        <div class="stat"><div class="n">{{ m.quotes }}/{{ m.carriers_sent }}</div><div class="s">carriers that received it quoted</div></div>
+        <div class="stat"><div class="n">${{ "%.4f" | format(m.cost_usd) }}</div><div class="s">model cost for this submission</div></div>
+      </div>
+      {% endif %}
       <div class="carrier-actions">
         <label for="retry-max">If a carrier asks for a higher deductible, allow up to $
           <input id="retry-max" name="retry_deductible_max" inputmode="numeric" value="{{ s.retry_deductible_max if s.retry_deductible_max is not none else '' }}"

@@ -73,6 +73,8 @@ QUOTE_VALID_DAYS = 30
 SUBMIT_IN_BACKGROUND = True
 PORTAL_AGENCY_CODE = "QR-DEMO"            # the demo agency the agent signs in as
 PORTAL_TIMEOUT_MS = int(os.getenv("PORTAL_TIMEOUT_MS", "15000"))
+# Optional: a Chromium to use instead of Playwright's own download (e.g. one already on the machine).
+CHROMIUM_PATH = os.getenv("CHROMIUM_PATH") or None
 
 # --- Link previews ------------------------------------------------------------
 SITE_URL = os.getenv("SITE_URL", "https://quoterunner.ramiyer.tech").rstrip("/")

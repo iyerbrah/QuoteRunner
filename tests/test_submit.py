@@ -36,15 +36,28 @@ def test_reads_a_portal_page_like_any_website():
     assert "Roofing contractor" in next(f for f in fields if f.name == "business_class").options
 
 
-def test_reads_which_fields_a_page_shows_only_for_some_answers():
+def page2_for(business_class):
     client = TestClient(main.app)
     client.post("/portals/granite/login", data={"agency_code": "A", "password": config.PORTAL_PASSWORD})
     page1 = {"insured_name": "A", "mailing_address": "1 Main", "risk_state": "TX",
-             "business_class": "Restaurant", "yrs_in_business": "3"}
+             "business_class": business_class, "yrs_in_business": "3"}
     client.post("/portals/granite/quote/1", data=page1)
-    fields = {f.name: f for f in submit.read_form(client.get("/portals/granite/quote/2").text)}
-    assert fields["max_height_ft"].show_if == ("business_class", ["Roofing contractor"])
-    assert fields["full_time_employees"].show_if is None
+    return {f.name: f for f in submit.read_form(client.get("/portals/granite/quote/2").text)}
+
+
+def test_a_page_shows_fields_that_depend_on_an_earlier_answer_only_when_they_apply():
+    assert "max_height_ft" in page2_for("Roofing contractor")
+    assert "max_height_ft" not in page2_for("Restaurant")
+
+
+def test_reads_which_fields_depend_on_an_answer_on_the_same_page():
+    client = TestClient(main.app)
+    client.post("/portals/ridgeline/login", data={"agency_code": "A", "password": config.PORTAL_PASSWORD})
+    client.post("/portals/ridgeline/quote/1", data={"firm_name": "A", "fein": "12-3456789", "state": "TX",
+                                                    "trade": "Commercial roofing", "years_experience": "4"})
+    fields = {f.name: f for f in submit.read_form(client.get("/portals/ridgeline/quote/2").text)}
+    assert fields["subs_pct"].show_if == ("subs_used", ["yes"])
+    assert fields["crew_size"].show_if is None
 
 
 @pytest.mark.parametrize("field, fmt", [

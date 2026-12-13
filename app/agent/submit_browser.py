@@ -315,7 +315,7 @@ class PlaywrightDriver(Driver):
         from playwright.sync_api import TimeoutError as PlaywrightTimeout
         from playwright.sync_api import sync_playwright
         self.playwright = sync_playwright().start()
-        self.browser = self.playwright.chromium.launch(headless=True)
+        self.browser = self.playwright.chromium.launch(headless=True, executable_path=config.CHROMIUM_PATH)
         self.context = self.browser.new_context(base_url=base_url or config.PORTAL_BASE_URL)
         self.context.set_default_timeout(config.PORTAL_TIMEOUT_MS)
         self.page = self.context.new_page()

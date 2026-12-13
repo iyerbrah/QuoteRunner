@@ -236,3 +236,15 @@ table.carriers td:first-child { width: 56px; text-align: center; }
 table.carriers input[type=checkbox] { width: 18px; height: 18px; }
 .carrier-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; }
 .carrier-actions input { width: 7em; display: inline-block; }
+table.compare td.differs { background: var(--warn-bg); }
+table.compare th[scope=row] { text-align: left; font-weight: 400; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.metrics .stat { margin: 0; }
+
+/* Numbered steps (How it works) */
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 14px 0 0; display: grid; gap: 0; max-width: 82ch; }
+.steps li { counter-increment: step; position: relative; padding: 16px 0 16px 52px; border-top: 1px solid var(--line); }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 16px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font: 500 14px/1 var(--mono); color: var(--accent); background: var(--accent-bg); }
+.steps h3 { font-size: 18px; }
+.steps p { margin-top: 6px; color: var(--ink-2); }

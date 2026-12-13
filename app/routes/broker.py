@@ -1,7 +1,7 @@
 """
 The broker desk: submissions from documents, reviewed and approved by a broker.
 
-  GET  /queue                                  the broker's submissions, samples and upload
+  GET  /  (and /queue)                         the broker desk: samples, upload, submissions, numbers
   POST /api/submissions                        a sample or up to 3 files in -> a cited application
   GET  /submissions/{id}                       review: every value with its source, conflicts, gaps, audit trail
   GET  /api/submissions/{id}                   the same, as JSON (the page refreshes from it)
@@ -10,6 +10,8 @@ The broker desk: submissions from documents, reviewed and approved by a broker.
   POST /api/submissions/{id}/approve           the approval gate; appetite picks the carriers
   POST /api/submissions/{id}/carriers          broker changes the carriers or the retry deductible
   POST /api/submissions/{id}/submit            submit to the chosen carriers (in the background)
+  GET  /submissions/{id}/application.pdf       the ACORD 125-style application
+  GET  /submissions/{id}/compare               the quotes side by side (also .csv and .pdf)
   GET  /owner/{token}                          the owner's gap-fill chat (a link the broker sends)
   POST /api/owner/{token}/messages             an owner message in, a reply out
 
@@ -26,12 +28,12 @@ from datetime import timedelta, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
-from app import config, tracing
-from app.agent import appetite, owner_chat, submit_browser
+from app import config, llm, tracing
+from app.agent import appetite, outputs, owner_chat, submit_browser
 from app.agent.docs_intake import extract_packet, validate_any
 from app.agent.documents import KIND_LABELS, DocumentError, ParsedDocument, parse
 from app.agent.intake import find_question, format_value, label
@@ -171,6 +173,8 @@ def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Do
         "carriers": carriers_view(state),
         "retry_deductible_max": state.retry_deductible_max,
         "can_submit": submit_allowed(state, row.status) and row.status != "submitting",
+        "metrics": outputs.submission_metrics(state, llm.session_cost(llm_session(row.id))),
+        "quoted": sum(q["status"] == "quoted" for q in state.quotes),
         "counts": {"conflicts": len(state.conflicts),
                    "gaps": sum(f["status"] == "gap" for s in sections for f in s["fields"]),
                    "cited": sum(f["status"] == "filled" for s in sections for f in s["fields"])},
@@ -201,14 +205,27 @@ def events_of(db: Session, submission_id: str) -> list[Event]:
 # ---------------------------------------------------------------------------
 # Pages
 # ---------------------------------------------------------------------------
+BASELINE = HERE.parent / "evals" / "reports" / "manual-baseline.json"
+
+
+def manual_baseline() -> Optional[dict]:
+    """The measured time to do a submission by hand (recorded by a person, see the README)."""
+    return json.loads(BASELINE.read_text()) if BASELINE.is_file() else None
+
+
+@router.get("/", response_class=HTMLResponse)
 @router.get("/queue", response_class=HTMLResponse)
 def queue(request: Request):
+    """The broker desk: samples, upload, this workspace's submissions and its numbers."""
     with Session(get_engine()) as db:
         rows = list(db.exec(select(BrokerSubmission).where(BrokerSubmission.workspace_id == workspace_id(request))
                             .order_by(BrokerSubmission.created_at.desc())))
+    per = [outputs.submission_metrics(state_of(r), llm.session_cost(llm_session(r.id))) for r in rows]
+    baseline = manual_baseline()
     return templates.TemplateResponse(request, "queue.html", {
-        "active": "queue", "rows": rows, "samples": SAMPLES, "max_files": config.MAX_UPLOAD_FILES,
-        "max_mb": config.MAX_UPLOAD_BYTES // (1024 * 1024)})
+        "active": "queue", "home": request.url.path == "/", "rows": list(zip(rows, per)), "samples": SAMPLES,
+        "max_files": config.MAX_UPLOAD_FILES, "max_mb": config.MAX_UPLOAD_BYTES // (1024 * 1024),
+        "desk": outputs.desk_metrics(per, baseline), "baseline": baseline})
 
 
 @router.get("/submissions/{submission_id}", response_class=HTMLResponse)
@@ -626,3 +643,61 @@ def submit_to_carriers(submission_id: str, request: Request):
     with Session(get_engine()) as db:
         row = db.get(BrokerSubmission, row_id)
         return submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+
+
+# ---------------------------------------------------------------------------
+# Outputs: the application PDF and the quote comparison
+# ---------------------------------------------------------------------------
+def pdf_sections(state: SubmissionState) -> list[tuple[str, list[str]]]:
+    shown = set(applicable_fields(state.answers)) | set(ACORD_QUESTIONS)
+    out = []
+    for title, fields in SECTIONS:
+        if fields is None:
+            fields = [q.field for q in applicable_industry_questions(state.answers)]
+        out.append((title, [f for f in fields if f in shown]))
+    return out
+
+
+def safe_name(name: str) -> str:
+    return "".join(ch if ch.isalnum() else "-" for ch in name).strip("-").lower()[:60] or "submission"
+
+
+@router.get("/submissions/{submission_id}/application.pdf")
+def application_pdf(submission_id: str, request: Request):
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return not_found(request, "No such submission in this workspace.")
+        state = state_of(row)
+    body = outputs.application_pdf(row.name, pdf_sections(state), state, state.timing.get("approved"))
+    return Response(body, media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="{safe_name(row.name)}-application.pdf"'})
+
+
+@router.get("/submissions/{submission_id}/compare", response_class=HTMLResponse)
+def compare_page(submission_id: str, request: Request):
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return not_found(request, "No such submission in this workspace.")
+        state = state_of(row)
+    return templates.TemplateResponse(request, "compare.html", {
+        "active": "queue", "s": {"id": row.id, "name": row.name, "status": row.status},
+        "c": outputs.comparison(state)})
+
+
+@router.get("/submissions/{submission_id}/compare.{kind}")
+def compare_download(submission_id: str, kind: str, request: Request):
+    if kind not in ("csv", "pdf"):
+        return not_found(request, "No such download.")
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return not_found(request, "No such submission in this workspace.")
+        state = state_of(row)
+    name = f"{safe_name(row.name)}-quotes.{kind}"
+    if kind == "csv":
+        return Response(outputs.comparison_csv(state), media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+    return Response(outputs.comparison_pdf(row.name, state), media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{name}"'})

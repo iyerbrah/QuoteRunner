@@ -11,7 +11,7 @@
   {% if errors %}<p class="alert" role="alert">Please fix the highlighted fields.</p>{% endif %}
   {% for f in fields %}
   {% set err = errors.get(f.name) %}
-  <div class="row" {% if f.show_if %}data-show-field="{{ f.show_if[0] }}" data-show-values='{{ f.show_if[1] | tojson }}'{% endif %}>
+  <div class="row" {% if f.show_if and f.show_if[0] in on_page %}data-show-field="{{ f.show_if[0] }}" data-show-values='{{ f.show_if[1] | tojson }}'{% endif %}>
     {% if f.type == "checkbox" %}
       <label><input type="checkbox" id="f-{{ f.name }}" name="{{ f.name }}" value="yes" {% if f.required %}required{% endif %}>{{ f.label }}</label>
     {% else %}

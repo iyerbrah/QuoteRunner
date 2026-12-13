@@ -1,11 +1,13 @@
-{% extends "base.html" %}
+{% extends "layout.html" %}
 {% block title %}Not found · QuoteRunner{% endblock %}
-{% block hero %}
-<div class="page-hero">
-  <h1>Nothing here</h1>
-  <p class="lede">{{ message }}</p>
-</div>
-{% endblock %}
 {% block content %}
-<div class="page"><p><a href="/evals">Go to the eval results</a> or <a href="/">try the agent</a>.</p></div>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Nothing here</h1>
+      <p>{{ message }}</p>
+      <p><a href="/">Go to the broker desk</a> or <a href="/evals">see the eval results</a>.</p>
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Quotes for {{ s.name }} · QuoteRunner{% endblock %}
+{% macro money(v) %}{% if v is not none %}${{ "{:,}".format(v) }}{% else %}–{% endif %}{% endmacro %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a href="/queue">Broker desk</a> / <a href="/submissions/{{ s.id }}">{{ s.name }}</a> / quotes</p>
+      <h1>Quote comparison</h1>
+      <p>Requested: <strong>{{ money(c.requested.limit_per_occurrence) }} / {{ money(c.requested.limit_aggregate) }}</strong>
+        with a <strong>{{ money(c.requested.deductible) }}</strong> deductible. Cells that differ from the request are marked.
+        Shown as each carrier returned it; QuoteRunner doesn't pick one.</p>
+    </div>
+    <div class="actions">
+      <a class="btn ghost sm" href="/submissions/{{ s.id }}/compare.csv">CSV</a>
+      <a class="btn ghost sm" href="/submissions/{{ s.id }}/compare.pdf">PDF</a>
+    </div>
+  </div>
+  {% if c.rows %}
+  <div class="table-wrap block">
+    <table class="compare">
+      <thead><tr><th scope="col">Carrier</th><th scope="col" class="num">Annual premium</th><th scope="col" class="num">Each occurrence</th>
+        <th scope="col" class="num">Aggregate</th><th scope="col" class="num">Deductible</th><th scope="col">Exclusions and notes</th><th scope="col">Valid until</th></tr></thead>
+      <tbody>
+        {% for r in c.rows %}
+        <tr>
+          <th scope="row"><strong>{{ r.carrier }}</strong><div><span class="badge" data-s="{{ r.status }}">{{ r.status | replace("_", " ") }}</span></div>
+            {% if r.reference %}<div class="mono muted" style="font-size:12px">{{ r.reference }}</div>{% endif %}</th>
+          {% if r.status == "quoted" %}
+          <td class="num"><strong>{{ money(r.premium) }}</strong></td>
+          {% for k in ("limit_per_occurrence", "limit_aggregate", "deductible") %}
+          <td class="num {% if r.flags[k] %}differs{% endif %}">{{ money(r[k]) }}{% if r.flags[k] %}<div class="muted" style="font-size:12px">{{ r.flags[k] }} than asked</div>{% endif %}</td>
+          {% endfor %}
+          <td>{% for e in r.exclusions %}<div>Excludes: {{ e }}</div>{% endfor %}
+            {% for n in r.notes %}<div class="muted">{{ n }}</div>{% endfor %}
+            {% if r.retried %}<div class="muted">{{ r.retried }}</div>{% endif %}
+            {% if not r.exclusions and not r.notes and not r.retried %}<span class="muted">None</span>{% endif %}</td>
+          <td class="mono">{{ r.expires_on }}</td>
+          {% else %}
+          <td colspan="6" class="muted">{{ r.reason }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="notice">No carrier answers yet. Approve the application and submit it from <a href="/submissions/{{ s.id }}">the review page</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

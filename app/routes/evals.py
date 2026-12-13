@@ -29,6 +29,7 @@ def evals_page(request: Request, run: Optional[int] = None):
         "quotes": eval_reports.latest_quotes_report(),
         "full_run": eval_reports.FULL_RUN,
         "samples": eval_reports.samples(report) if report else [], "per_field": per_field,
+        "h": eval_reports.headline(),
     })
 
 

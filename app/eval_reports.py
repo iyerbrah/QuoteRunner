@@ -61,3 +61,47 @@ def samples(report: dict) -> list[dict]:
             picks.append(min(candidates, key=lambda c: (not c["result"]["completed"],
                                                         -c["result"]["accuracy"], c["persona"]["id"])))
     return picks
+
+
+# ---------------------------------------------------------------------------
+# The broker-side evals (E1/E2 documents, E4 appetite, E5 portals, model choice)
+# ---------------------------------------------------------------------------
+FULL_PACKETS = 50
+
+
+def _numbered(prefix: str) -> list[Path]:
+    paths = [p for p in REPORTS_DIR.glob(f"{prefix}-*.json") if re.fullmatch(rf"{prefix}-\d+\.json", p.name)]
+    return sorted(paths, key=lambda p: int(p.stem.split("-")[1]))
+
+
+def latest_docs_report() -> Optional[dict]:
+    """The newest document eval over all 50 packets, without its per-packet rows."""
+    for path in reversed(_numbered("docs")):
+        report = json.loads(path.read_text())
+        if len(report["packets"]) >= FULL_PACKETS:
+            report.pop("packets")
+            return report
+    return None
+
+
+def appetite_report() -> Optional[dict]:
+    path = REPORTS_DIR / "appetite.json"
+    if not path.is_file():
+        return None
+    report = json.loads(path.read_text())
+    report.pop("rows", None)
+    return report
+
+
+def model_selection() -> Optional[dict]:
+    path = REPORTS_DIR / "model-selection.json"
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def headline() -> dict:
+    """Everything the How it works and Evals pages summarise; each part may be missing."""
+    chat = latest_full_run(all_reports())
+    quotes = latest_quotes_report()
+    return {"docs": latest_docs_report(), "appetite": appetite_report(),
+            "quotes": quotes if quotes and "docs_run" in quotes.get("config", {}) else None,
+            "chat": chat, "selection": model_selection()}

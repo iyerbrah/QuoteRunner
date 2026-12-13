@@ -151,9 +151,15 @@ def new_quote(request: Request, slug: str):
 
 def render_page(request: Request, carrier: Carrier, number: int, values: dict, errors: dict, status: int = 200):
     page = next(p for p in carrier.pages if p.number == number)
+    on_page = {f.name for f in carrier.page_fields(number)}
+    shown = {k: str(v) for k, v in values.items()}
+    # A field that depends on an answer from an EARLIER page is shown or left out by the server;
+    # one that depends on this page's answers is toggled by the page's script as you fill it in.
+    fields = [f for f in carrier.page_fields(number)
+              if f.show_if is None or f.show_if[0] in on_page or visible(f, shown)]
     return templates.TemplateResponse(request, "portal_page.html", {
-        "carrier": carrier, "page": page, "fields": carrier.page_fields(number),
-        "values": {k: str(v) for k, v in values.items()}, "errors": errors}, status_code=status)
+        "carrier": carrier, "page": page, "fields": fields, "on_page": on_page,
+        "values": shown, "errors": errors}, status_code=status)
 
 
 @router.get("/portals/{slug}/quote/confirm", response_class=HTMLResponse)

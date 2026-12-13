@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app import config, db, main
-from fakes import ext, run
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOY = ROOT / "deploy"
@@ -31,39 +30,36 @@ def test_rate_limit_counts_the_forwarded_visitor_ip_not_nginx(monkeypatch):
     """What uvicorn --proxy-headers --forwarded-allow-ips 127.0.0.1 does in production:
     requests arrive from nginx (127.0.0.1) carrying the visitor's IP in X-Forwarded-For."""
     monkeypatch.setattr(config, "RATE_LIMIT_PER_MINUTE", 1)
-    run(monkeypatch, ext(), ext())
     behind_nginx = TestClient(ProxyHeadersMiddleware(main.app, trusted_hosts="127.0.0.1"),
                               client=("127.0.0.1", 50000))
 
     def say(visitor_ip):
         behind_nginx.cookies.clear()  # each visitor has their own workspace cookie
-        return behind_nginx.post("/api/chat", json={"message": "hi"},
+        return behind_nginx.post("/api/submissions", data={},
                                  headers={"X-Forwarded-For": visitor_ip}).status_code
 
-    assert say("203.0.113.7") == 200
+    assert say("203.0.113.7") == 422   # let through (and refused: no documents)
     assert say("203.0.113.7") == 429   # same visitor: limited
-    assert say("198.51.100.9") == 200  # another visitor: not limited by the first one
+    assert say("198.51.100.9") == 422  # another visitor: not limited by the first one
 
 
 def test_forwarded_header_from_an_untrusted_host_is_ignored(monkeypatch):
     """Someone hitting uvicorn directly can't fake their IP to dodge the limit."""
     monkeypatch.setattr(config, "RATE_LIMIT_PER_MINUTE", 1)
-    run(monkeypatch, ext(), ext())
     direct = TestClient(ProxyHeadersMiddleware(main.app, trusted_hosts="127.0.0.1"),
                         client=("198.51.100.50", 50000))
-    assert direct.post("/api/chat", json={"message": "hi"}, headers={"X-Forwarded-For": "1.1.1.1"}).status_code == 200
+    assert direct.post("/api/submissions", data={}, headers={"X-Forwarded-For": "1.1.1.1"}).status_code == 422
     direct.cookies.clear()
-    assert direct.post("/api/chat", json={"message": "hi"}, headers={"X-Forwarded-For": "2.2.2.2"}).status_code == 429
+    assert direct.post("/api/submissions", data={}, headers={"X-Forwarded-For": "2.2.2.2"}).status_code == 429
 
 
 def test_one_workspace_is_limited_even_from_many_addresses(monkeypatch):
     """The limit also counts per workspace cookie, so rotating IPs doesn't dodge it."""
     monkeypatch.setattr(config, "RATE_LIMIT_PER_MINUTE", 1)
-    run(monkeypatch, ext(), ext())
     client = TestClient(ProxyHeadersMiddleware(main.app, trusted_hosts="127.0.0.1"), client=("127.0.0.1", 50000))
-    first = client.post("/api/chat", json={"message": "hi"}, headers={"X-Forwarded-For": "203.0.113.1"})
-    assert first.status_code == 200 and "qr_ws" in client.cookies
-    assert client.post("/api/chat", json={"message": "hi"},
+    first = client.post("/api/submissions", data={}, headers={"X-Forwarded-For": "203.0.113.1"})
+    assert first.status_code == 422 and "qr_ws" in client.cookies
+    assert client.post("/api/submissions", data={},
                        headers={"X-Forwarded-For": "203.0.113.2"}).status_code == 429
 
 

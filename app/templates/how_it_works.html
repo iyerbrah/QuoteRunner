@@ -1,119 +1,94 @@
-{% extends "base.html" %}
+{% extends "layout.html" %}
 {% block title %}How it works · QuoteRunner{% endblock %}
-{% block description %}How QuoteRunner turns one sentence into a verified commercial insurance application and gets quotes from three carrier portals: the model reads, and code checks every value.{% endblock %}
-{% block body_class %}how{% endblock %}
-
-{% block hero %}
-<div class="page-hero">
-  <h1>The model listens. Code verifies.</h1>
-  <p class="lede">An LLM is good at reading a messy sentence and bad at knowing when to stop. So it only
-    reads; everything that decides what goes on the application is plain, tested Python.</p>
-</div>
-{% endblock %}
-
+{% block description %}How QuoteRunner turns a broker's submission email, prior policy and loss runs into a cited, broker-approved application and carrier quotes: the model reads, code checks every value.{% endblock %}
+{% set d = h.docs.summary if h.docs else none %}
+{% set q = h.quotes.summary if h.quotes else none %}
+{% set a = h.appetite.summary if h.appetite else none %}
 {% block content %}
-<div class="page">
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">How it works</p>
+    <h1>The model reads. <em>Code verifies.</em> A broker approves.</h1>
+    <p class="lede">An LLM is good at reading a messy submission and bad at knowing when to stop. So in QuoteRunner it
+      only reads: it extracts facts with a quote, and maps a carrier form's field names. Everything that decides what
+      goes on the application, and what a carrier receives, is plain tested Python, and nothing leaves until a broker
+      approves it.</p>
+  </section>
 
-  <section class="steps-section">
-    <div class="steps-intro">
-      <h2>From one sentence to a verified application</h2>
-      <p>Every application goes through the same six steps. The model reads the message and words
-        the next question; everything else is code, which is instant, exact and covered by tests.</p>
-    </div>
+  <section class="block" aria-labelledby="steps-h">
+    <h2 id="steps-h">A broker's submission, step by step</h2>
     <ol class="steps">
-      <li>
-        <h3>Read the message</h3>
-        <p>One model call reads the customer's latest reply, with only the question it answers as
-          context, and returns a forced tool call: the facts stated, the ones that were vague
-          (“about a dozen”), and the ones the customer said they don't know. It is told never to fill in
-          a typical value.</p>
-      </li>
-      <li>
-        <h3>Check it in code</h3>
-        <p>Pydantic validates every value: real US states (“Texas” becomes TX), sensible numbers, known
-          industries. Then the no-guess rules: “don't know” counts only for the question just asked, a
-          saved answer changes only when we asked about it, and a business name or description must be
-          made of words the customer actually typed.</p>
-      </li>
-      <li>
-        <h3>Pick the next question</h3>
-        <p>A fixed priority order, plus typed follow-ups for each industry: a roofer is asked roof height
-          and torch-down work, a daycare its licensed capacity and pool. Anything answered, unknown or
-          not applicable is skipped, so most owners answer about seven questions. A second model call
-          only words the chosen question naturally.</p>
-      </li>
-      <li>
-        <h3>Confirm before saving</h3>
-        <p>Vague numbers are held back and read back to the customer to confirm. When nothing is left to
-          ask, code writes the summary from the validated answers, so it can't misstate anything. The
-          customer approves it or corrects it.</p>
-      </li>
-      <li>
-        <h3>Submit to three carriers</h3>
-        <p>The submission agent reads each carrier's quote form like any website. The model maps the
-          form's fields to the application, three times independently, and only what most samples agree
-          on is kept and cached; it never sees or writes a value. Code fills every value from the
-          application, takes units from the form's own words (a form that says "thousands" gets dollars
-          / 1000), and stops with "needs info" instead of guessing a missing fact. Quotes, declines and
-          follow-up questions come back side by side.</p>
-      </li>
-      <li>
-        <h3>Coverage and flags by rule</h3>
-        <p>Suggested policies and hard-to-place flags (roofs over 40 ft, torch-down work, alcohol over half
-          of sales, two or more recent claims) come from plain Python rules a broker can read and
-          disagree with, never from the model.</p>
-      </li>
+      <li><h3>Receive the submission</h3>
+        <p>The broker drops in what arrives for a new account: the client's email, last year's declarations page,
+          the loss runs. Text PDFs and emails are turned into text with page offsets.</p></li>
+      <li><h3>Extract, with a quote for every value</h3>
+        <p>One forced tool call per document returns each fact with the exact words that state it. Code keeps a
+          fact only if those words are really in the document <em>and</em> code can read the same value back out of
+          them. Anything else is dropped and shown to the broker. Two documents that disagree become a conflict
+          for the broker, never an automatic pick. Loss totals are computed in code from the claim rows.</p></li>
+      <li><h3>Ask the owner only for the gaps</h3>
+        <p>What the documents don't say goes to the business owner as a link: the same chat agent, starting from
+          the extracted application, asks only for what's missing and records each answer with its message.</p></li>
+      <li><h3>Broker review and approval</h3>
+        <p>Every value shows its source; one click opens the document at the highlighted words. The broker edits,
+          settles conflicts and approves. Edits after approval withdraw it, and every action is in an
+          append-only audit trail. The submit endpoint refuses anything a broker hasn't approved.</p></li>
+      <li><h3>Pick carriers by appetite</h3>
+        <p>Each of the five (fictional) carriers publishes an appetite guide. Plain rules check the application
+          against each one: send, skip with the rule and the fact, or unsure when a fact is missing. The broker
+          can override any of them.</p></li>
+      <li><h3>Submit through the portals, in a browser</h3>
+        <p>Headless Chromium signs in to each portal and fills it page by page. For each page the model maps the
+          form's field names to the application (three times; only what most agree on is kept and cached). Code
+          fills every value, in the form's own units and date format, fixes formatting the portal rejects, signs
+          in again when a session ends, resubmits after a temporary error, and retries a declined deductible once,
+          only within the limit the broker set.</p></li>
+      <li><h3>Compare the quotes</h3>
+        <p>Premiums, limits, deductibles, exclusions and expiry side by side against what was requested, with
+          differences marked, as a page, CSV or PDF, alongside an ACORD 125-style application PDF. QuoteRunner
+          doesn't recommend a quote; the broker and client choose.</p></li>
     </ol>
   </section>
 
-  {% if summary %}
-  <section>
-    <h2>Measured, not guessed</h2>
-    <p class="section-lede">{{ summary.conversations }} simulated owners, each with known true facts and 1–2
-      facts they don't know, talk to the same agent this site runs. Every field it records is scored
-      against the truth. Latest full run: {{ created_at[:10] }}.</p>
-    <div class="stats">
-      <div class="stat"><p class="stat-name">Field accuracy</p>
-        <p class="stat-value">{{ summary.field_accuracy | pct(1) }}</p>
-        <p class="stat-note">every field that applies to the business</p></div>
-      <div class="stat"><p class="stat-name">Invented values</p>
-        <p class="stat-value">{{ summary.invented_values }}</p>
-        <p class="stat-note">fields filled that the owner couldn't have stated</p></div>
-      <div class="stat"><p class="stat-name">Conversations finished</p>
-        <p class="stat-value">{{ summary.completion_rate | pct }}</p>
-        <p class="stat-note">within 25 customer messages</p></div>
-      <div class="stat"><p class="stat-name">Questions asked</p>
-        <p class="stat-value">{{ "%.1f" | format(summary.avg_questions) }}</p>
-        <p class="stat-note">on average, instead of a {{ summary.form_fields }}-field form</p></div>
-      {% if quotes %}
-      <div class="stat"><p class="stat-name">Values right at the carriers</p>
-        <p class="stat-value">{{ quotes.values_correct | pct(1) }}</p>
-        <p class="stat-note">{{ "{:,}".format(quotes.values_checked) }} values, {{ quotes.invented_at_carrier }} invented, across {{ quotes.submissions }} portal submissions</p></div>
+  {% if d or q or a %}
+  <section class="block" aria-labelledby="numbers-h">
+    <h2 id="numbers-h">Measured, not guessed</h2>
+    <p class="sub">50 generated submission packets with known true answers for every field, run through the agent
+      this site runs ({{ production_model }}). <a href="/evals">All the eval results</a>.</p>
+    <div class="grid c4">
+      {% if d %}
+      <div class="card stat"><div class="n">{{ d.extraction.field_accuracy | pct(1) }}</div><div class="d">values extracted correctly</div>
+        <div class="s">{{ d.extraction.invented_values }} invented · {{ d.extraction.citation_support | pct }} of citations hold up</div></div>
+      <div class="card stat"><div class="n">{{ d.gapfill.application_accuracy | pct(1) }}</div><div class="d">of the final application right</div>
+        <div class="s">after the owner fills the gaps · {{ d.gapfill.invented_values }} invented</div></div>
       {% endif %}
-      <div class="stat"><p class="stat-name">Cost per conversation</p>
-        <p class="stat-value">${{ "%.4f" | format(summary.avg_cost_agent_usd) }}</p>
-        <p class="stat-note">gpt-5-nano, with per-session and daily spend caps</p></div>
+      {% if q %}
+      <div class="card stat"><div class="n">{{ q.values_correct | pct(1) }}</div><div class="d">of values right at the carriers</div>
+        <div class="s">{{ "{:,}".format(q.values_checked) }} values · {{ q.invented_at_carrier }} invented · {{ q.recovered }} portal problems recovered</div></div>
+      {% endif %}
+      {% if a %}
+      <div class="card stat"><div class="n">{{ a.skipped_but_quoted }}</div><div class="d">quotes lost by skipping a carrier</div>
+        <div class="s">hit ratio {{ a.hit_ratio_send_only | pct }} with appetite vs {{ a.hit_ratio_send_all | pct }} sending to all</div></div>
+      {% endif %}
     </div>
-    <p class="more"><a href="/evals">See every conversation, field by field</a></p>
   </section>
   {% endif %}
 
-  <section>
-    <h2>Built with</h2>
-    <dl class="stack">
-      <div><dt>FastAPI, Jinja2, vanilla JS</dt><dd>one Python app for the pages and the API</dd></div>
-      <div><dt>OpenAI gpt-5-nano</dt><dd>forced tool calls for extraction, low reasoning effort to keep it fast</dd></div>
-      <div><dt>Pydantic v2</dt><dd>every value validated in code, the ACORD 125-style application schema</dd></div>
-      <div><dt>SQLite with SQLModel</dt><dd>chat sessions, a cost log of every LLM call, eval runs</dd></div>
-      <div><dt>pytest</dt><dd>unit tests with a fake model, no live API calls</dd></div>
-      <div><dt>Own Ubuntu server</dt><dd>nginx with Let's Encrypt HTTPS in front, uvicorn kept running by systemd</dd></div>
-    </dl>
-    <p class="more">The design decisions, the eval history and what each fix changed are in the
-      <a href="https://github.com/iyerbrah/QuoteRunner#readme">README on GitHub</a>.</p>
+  <section class="block prose" aria-labelledby="stack-h">
+    <h2 id="stack-h">Built with</h2>
+    <ul>
+      <li><strong>FastAPI, Jinja2, vanilla JS</strong>: one Python app for the desk, the API and the five carrier portals.</li>
+      <li><strong>OpenAI {{ production_model }}</strong>: the cheapest model that passed every hard bar in a bake-off
+        (forced tool calls only).</li>
+      <li><strong>Pydantic v2</strong>: every value validated in code; the ACORD 125-style application schema.</li>
+      <li><strong>pdfplumber and fpdf2</strong>: reading text PDFs; writing the application and comparison PDFs.</li>
+      <li><strong>Playwright</strong>: headless Chromium for the carrier portals.</li>
+      <li><strong>Postgres with SQLModel</strong>: submissions, the audit trail, a cost log of every LLM call, traces.</li>
+      <li><strong>pytest</strong>: unit tests with a fake model; an offline eval check in CI on every pull request.</li>
+    </ul>
+    <p>The design decisions and the eval history are in the <a href="https://github.com/iyerbrah/QuoteRunner#readme">README</a>.</p>
   </section>
 
-  <section class="cta">
-    <a class="button big" href="/">Try it: describe your business</a>
-  </section>
+  <div class="cta"><a class="btn go" href="/">Try it with a sample packet</a></div>
 </div>
 {% endblock %}

@@ -2,6 +2,16 @@
 {% block title %}Broker desk · QuoteRunner{% endblock %}
 {% block content %}
 <div class="wrap">
+  {% if home %}
+  <section class="hero">
+    <p class="eyebrow">A broker's submission agent</p>
+    <h1>From the client's email to <em>carrier quotes</em>, with a source for every value.</h1>
+    <p class="lede">Drop in an email, a prior policy and loss runs. QuoteRunner extracts a cited ACORD 125-style
+      application, asks the owner only for what's missing, waits for your approval, picks carriers by appetite,
+      fills their portals in a browser and lines up the quotes. The model only reads; code checks every value.</p>
+    <div class="cta"><a class="btn go" href="#samples-h">Try a sample packet</a><a class="btn ghost" href="/how-it-works">How it works</a></div>
+  </section>
+  {% else %}
   <div class="page-head">
     <div>
       <p class="eyebrow">Broker desk</p>
@@ -10,6 +20,7 @@
         declarations page, a loss run. The agent reads each one and records every value with the words it came from.</p>
     </div>
   </div>
+  {% endif %}
 
   <section class="block" aria-labelledby="samples-h">
     <h2 id="samples-h">Try a sample packet</h2>
@@ -44,14 +55,24 @@
   <section class="block" aria-labelledby="queue-h">
     <h2 id="queue-h">Your submissions</h2>
     {% if rows %}
+    {% if desk.submitted %}
+    <div class="metrics" style="margin-bottom:14px">
+      <div class="stat card"><div class="n">{{ desk.median_end_to_end_minutes }}</div><div class="s">median minutes, documents in to quotes back{% if desk.baseline_minutes %} (by hand: {{ desk.baseline_minutes }}){% endif %}</div></div>
+      <div class="stat card"><div class="n">{{ desk.median_agent_minutes }}</div><div class="s">median minutes of agent work</div></div>
+      <div class="stat card"><div class="n">{{ desk.hit_ratio | pct if desk.hit_ratio is not none else "–" }}</div><div class="s">hit ratio: {{ desk.quotes }} quotes from what was sent</div></div>
+      <div class="stat card"><div class="n">${{ "%.4f" | format(desk.average_cost_usd) }}</div><div class="s">average model cost per submission</div></div>
+    </div>
+    {% if not baseline %}<p class="muted" style="font-size:13px;margin-bottom:10px">The by-hand baseline hasn't been measured yet, so no time saved is claimed.</p>{% endif %}
+    {% endif %}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Business</th><th>Status</th><th>Started</th></tr></thead>
+        <thead><tr><th>Business</th><th>Status</th><th class="num">Quotes</th><th>Started</th></tr></thead>
         <tbody>
-        {% for r in rows %}
+        {% for r, m in rows %}
           <tr>
             <td><a href="/submissions/{{ r.id }}">{{ r.name }}</a>{% if r.sample %} <span class="muted">(sample)</span>{% endif %}</td>
             <td><span class="badge" data-s="{{ r.status }}">{{ r.status | replace("_", " ") }}</span></td>
+            <td class="num">{% if m.carriers_sent %}{{ m.quotes }}/{{ m.carriers_sent }}{% else %}–{% endif %}</td>
             <td class="mono"><time datetime="{{ r.created_at.isoformat() }}Z">{{ r.created_at.strftime("%d %b %H:%M") }} UTC</time></td>
           </tr>
         {% endfor %}

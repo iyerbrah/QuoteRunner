@@ -17,21 +17,33 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import text
 from sqlmodel import Session
 
 from app import config, tracing
 from app.db import Trace, get_engine
-from app.routes import broker, evals, ops, owner, portals
+from app.routes import broker, evals, ops, pages, portals
 from app.version import COMMIT
-from app.web import HERE, WORKSPACE_COOKIE
+from app.web import HERE, WORKSPACE_COOKIE, not_found
 
 log = logging.getLogger("quoterunner")
 
 # No auto-generated /docs or /openapi.json: a public demo doesn't need an API browser.
 app = FastAPI(title="QuoteRunner", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    """A page that doesn't exist gets the site's own 404 page; the API keeps JSON errors."""
+    if exc.status_code == 404 and not request.url.path.startswith(("/api/", "/static/")):
+        return not_found(request, "There's no page at this address.")
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
 
 UNTRACED = ("/static", "/healthz", "/favicon")  # too frequent and too boring for /ops
 WORKSPACE_MAX_AGE = 90 * 24 * 3600
@@ -91,5 +103,5 @@ def healthz():
     return {"status": "ok", "model": config.PRODUCTION_MODEL, "commit": COMMIT}
 
 
-for module in (broker, owner, evals, ops, portals):
+for module in (broker, pages, evals, ops, portals):
     app.include_router(module.router)

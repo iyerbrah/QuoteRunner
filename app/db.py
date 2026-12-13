@@ -39,17 +39,6 @@ class LLMCall(SQLModel, table=True):
     error: Optional[str] = None
 
 
-class ChatSession(SQLModel, table=True):
-    """One web conversation. The agent's IntakeState is stored as JSON."""
-
-    __tablename__ = "chat_sessions"
-
-    id: str = Field(primary_key=True)
-    created_at: datetime = Field(default_factory=utc_now)
-    updated_at: datetime = Field(default_factory=utc_now)
-    state_json: str
-
-
 class EvalRun(SQLModel, table=True):
     """One run of the eval harness: its settings and headline scores."""
 
