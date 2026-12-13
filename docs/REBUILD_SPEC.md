@@ -286,7 +286,8 @@ doubled, because another model may spend more on reasoning):
 9. Business metrics, the manual baseline, `/evals` and `/how-it-works` updates.
 10. Deploy changes: Playwright's Chromium in `deploy.sh`, `DATABASE_URL` in
     `.env.example`, a migration runbook in `deploy/README.md`, and `CLAUDE.md`
-    updated for the new scope and stack (Postgres, Playwright, one model).
+    updated for the new scope and stack (Postgres, Playwright, one model), and
+    nginx taking the visitor's IP from Cloudflare's `CF-Connecting-IP` header.
 11. Full eval runs (after stating the cost), README with the new numbers,
     `tests/test_readme.py` rewritten to check the new reports, the PR.
 12. Browser walkthrough on desktop and mobile.
@@ -300,6 +301,19 @@ doubled, because another model may spend more on reasoning):
   database and user for the app). Step 1 checks it before anything depends on it.
 - **Synthetic documents are cleaner than real ones.** Text PDFs only, no scans or
   handwriting. Stated as a limitation, like the simulated customers today.
+- **Cloudflare in front of the server (new since Dec 2026).** Every
+  `*.ramiyer.tech` name now goes through Cloudflare's proxy, so:
+  - SSH must use the server's IP, not `quoterunner.ramiyer.tech`. Today's deploy is
+    run by hand on the server, so it isn't affected; any automated deploy reads
+    the host from a `DEPLOY_HOST` repo variable, as the portfolio repo does.
+  - nginx now sees Cloudflare's addresses, so the per-IP rate limit would put
+    many visitors in one bucket. The nginx site gets `real_ip_header
+    CF-Connecting-IP` with `set_real_ip_from` for Cloudflare's published ranges.
+  - Cloudflare's SSL mode is Full (strict), so the origin keeps a valid
+    Let's Encrypt certificate; certbot renewal is checked after the deploy.
+- **The VPS plan expires on 8 Jan 2027.** Ram knows. The rebuild should be merged
+  and deployed well before then, and the Postgres data is backed up with
+  `pg_dump` in the runbook.
 - **Scope.** This is a lot for one PR. If time runs short, the cut order is
   the CSV export, then the fifth carrier, then the flaky-page hazard. The
   citation verification, approval gate and pinned-model evals are not cut.
@@ -316,5 +330,7 @@ doubled, because another model may spend more on reasoning):
    an hour, fully traceable), or a published industry figure with its source?
 4. **Eval budget cap:** $20?
 5. **5 carriers** instead of 3?
-6. **Visual style:** keep the current Jhola look until the ramiyer.tech
-   portfolio style is shared, then restyle in a follow-up?
+6. **Visual style:** the ramiyer.tech portfolio is live (warm paper/ink base,
+   Inter Tight + JetBrains Mono, accent `#0f6b4f`). Adopt it in this rebuild, so
+   the new pages are only designed once (recommended), or keep the Jhola look
+   and restyle in a follow-up?
