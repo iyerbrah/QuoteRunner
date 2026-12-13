@@ -223,3 +223,15 @@ def test_a_run_cut_off_by_a_restart_is_marked_as_an_error(client, monkeypatch):
         db.commit()
     view = client.get(f"/api/submissions/{view['id']}").json()
     assert view["status"] == "error" and view["events"][0]["action"] == "submission interrupted"
+
+
+@pytest.mark.parametrize("statuses, overall", [
+    (["quoted", "declined"], "quoted"),
+    (["quoted", "needs_info"], "partial"),
+    (["needs_info"], "partial"),          # waiting on a fact is not a decline
+    (["declined", "not_offered"], "declined"),
+    (["quoted", "error"], "partial"),
+    (["error", "error"], "error"),
+])
+def test_the_overall_result_of_a_submission(statuses, overall):
+    assert broker.final_status([{"status": s} for s in statuses]) == overall

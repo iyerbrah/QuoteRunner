@@ -563,10 +563,14 @@ STALE_AFTER = timedelta(minutes=15)    # a run older than this was cut off (e.g.
 
 
 def final_status(results: list[dict]) -> str:
+    """quoted: every carrier that could answer did; partial: a carrier still needs a fact or
+    hit an error; declined: every carrier said no (or doesn't write the business)."""
     statuses = [r["status"] for r in results]
-    if "quoted" in statuses:
-        return "partial" if "error" in statuses else "quoted"
-    return "error" if statuses and all(s == "error" for s in statuses) else "declined"
+    if statuses and all(s == "error" for s in statuses):
+        return "error"
+    if "needs_info" in statuses or "error" in statuses:
+        return "partial"
+    return "quoted" if "quoted" in statuses else "declined"
 
 
 def run_submission(submission_id: str) -> None:
