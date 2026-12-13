@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block title %}Broker desk · QuoteRunner{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Broker desk</p>
+      <h1>Submissions</h1>
+      <p>Start from a sample packet, or upload up to {{ max_files }} documents: an email, a prior policy's
+        declarations page, a loss run. The agent reads each one and records every value with the words it came from.</p>
+    </div>
+  </div>
+
+  <section class="block" aria-labelledby="samples-h">
+    <h2 id="samples-h">Try a sample packet</h2>
+    <p class="sub">Fictional businesses, generated in code so the evals know the true answer for every field.</p>
+    <div class="samples">
+      {% for s in samples %}
+      <button class="card sample" type="button" data-sample="{{ s.id }}">
+        <p class="eyebrow">{{ s.business }}</p>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.blurb }}</p>
+        <p class="mono muted" style="margin-top:10px;font-size:12px">{{ s.files | length }} documents</p>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="upload-h">
+    <h2 id="upload-h">Or upload documents</h2>
+    <p class="sub">Text PDFs (not scans), .eml emails or .txt, up to {{ max_mb }} MB each. Only the extracted text is
+      kept. Please don't upload real customer documents: this is a public demo.</p>
+    <form id="upload" class="drop">
+      <label for="files">Choose files or drop them here</label>
+      <input id="files" name="files" type="file" multiple accept=".pdf,.eml,.txt">
+      <div class="actions" style="justify-content:center"><button class="btn go" type="submit">Read documents</button></div>
+    </form>
+  </section>
+
+  <p id="working" class="notice" hidden><span class="spinner" aria-hidden="true"></span> Reading the documents and
+    checking every quote… this takes a few seconds.</p>
+  <p id="failed" class="notice bad" role="alert" hidden></p>
+
+  <section class="block" aria-labelledby="queue-h">
+    <h2 id="queue-h">Your submissions</h2>
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Business</th><th>Status</th><th>Started</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><a href="/submissions/{{ r.id }}">{{ r.name }}</a>{% if r.sample %} <span class="muted">(sample)</span>{% endif %}</td>
+            <td><span class="badge" data-s="{{ r.status }}">{{ r.status | replace("_", " ") }}</span></td>
+            <td class="mono"><time datetime="{{ r.created_at.isoformat() }}Z">{{ r.created_at.strftime("%d %b %H:%M") }} UTC</time></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">None yet. Kept in this browser's workspace for 90 days.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/desk.js"></script>{% endblock %}

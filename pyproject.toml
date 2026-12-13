@@ -40,7 +40,7 @@ Source = "https://github.com/iyerbrah/QuoteRunner"
 include = ["app*", "evals*"]
 
 [tool.setuptools.package-data]
-app = ["templates/*.html", "static/*"]
+app = ["templates/*.html", "static/*", "samples/*.json", "samples/*/*"]
 evals = ["reports/*.json"]
 
 [tool.pytest.ini_options]

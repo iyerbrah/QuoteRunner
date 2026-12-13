@@ -154,8 +154,10 @@ def validate_any(field: str, value):
 
 def source_for(doc_id: str, doc: ParsedDocument, span: tuple[int, int]) -> Source:
     start, end = span
-    return Source(kind="document", document_id=doc_id, document_name=f"{KIND_LABELS[doc.kind]} ({doc.filename})",
-                  page=doc.page_of(start), start=start, end=end, quote=doc.text[start:end])
+    # Emails have no pages; for PDFs the page helps the broker find it in the original.
+    page = doc.page_of(start) if doc.filename.lower().endswith(".pdf") else None
+    return Source(kind="document", document_id=doc_id, document_name=doc.filename,
+                  document_kind=KIND_LABELS[doc.kind], page=page, start=start, end=end, quote=doc.text[start:end])
 
 
 def check(doc_id: str, doc: ParsedDocument, extraction: DocExtraction) -> CheckedDocument:

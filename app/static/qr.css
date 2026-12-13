@@ -116,12 +116,12 @@ section.block > .sub { color: var(--muted); margin-bottom: 14px; max-width: 75ch
 .badge.bad, .badge[data-s=declined], .badge[data-s=skip], .badge[data-s=error] { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/1.2 var(--mono); padding: 4px 8px;
   border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); cursor: pointer;
-  text-decoration: none; max-width: 100%; }
+  text-decoration: none; max-width: 100%; white-space: nowrap; }
 .chip:hover { border-color: var(--ink); }
-.chip.doc::before { content: "¶"; color: var(--accent); }
-.chip.owner::before { content: "✎"; color: var(--accent); }
-.chip.broker::before { content: "✓"; color: var(--accent); }
-.chip.computed::before { content: "Σ"; color: var(--accent); }
+.chip.src-document::before { content: "¶"; color: var(--accent); }
+.chip.src-owner::before { content: "✎"; color: var(--accent); }
+.chip.src-broker::before { content: "✓"; color: var(--accent); }
+.chip.src-computed::before { content: "Σ"; color: var(--accent); }
 
 /* Tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
@@ -154,7 +154,12 @@ tr.err td { background: var(--bad-bg); }
 .field .srcs { display: flex; flex-wrap: wrap; gap: 6px; }
 .field form.edit { display: none; gap: 6px; }
 .field.editing form.edit { display: flex; }
-.field.editing .val { display: none; }
+.field.editing .valrow { display: none; }
+.valrow { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.links { display: inline-flex; gap: 12px; align-items: center; flex-shrink: 0; }
+.link { background: none; border: 0; padding: 0; font: 500 13px/1.4 var(--sans); color: var(--muted);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover { color: var(--ink); }
 .options { display: flex; flex-direction: column; gap: 6px; }
 .options label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 @media (max-width: 520px) { .field { grid-template-columns: 1fr; } }

@@ -57,6 +57,7 @@ class IntakeState(BaseModel):
     questions_asked: int = 0
     messages: list[dict] = []         # [{"role": "user" | "assistant", "content": ...}]
     quotes: list[dict] = []           # carrier results, once the customer asks for quotes
+    done_message: str = DONE_MESSAGE  # what we say once they confirm the summary
 
 
 def new_state() -> IntakeState:
@@ -291,7 +292,7 @@ def handle_message(state: IntakeState, text: str, session_id: Optional[str] = No
     """Process one customer message, update state in place, return the agent's reply."""
     state.messages.append({"role": "user", "content": text})
     if state.status == "done":
-        reply = DONE_MESSAGE
+        reply = state.done_message
     else:
         before = snapshot(state)
         ext = extract(state, session_id)
@@ -313,7 +314,7 @@ def next_reply(state: IntakeState, ext: Extraction, rejected: list[str], changed
     if state.status == "confirming" and not changed:
         if ext.confirms_summary and not rejected:
             state.status, state.last_asked = "done", None
-            return DONE_MESSAGE
+            return state.done_message
         return summary_message(state, rejected)
 
     # Uncertain values come first: check them before moving on. Written in

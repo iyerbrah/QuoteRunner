@@ -44,9 +44,9 @@ def test_conflicts_and_gaps_block_approval():
     state.answers.pop("deductible")
     state.answers.pop("num_vehicles")
     blockers = approval_blockers(state)
-    assert any("num employees" in b for b in blockers)
+    assert any("employees (the documents disagree)" in b for b in blockers)
     assert any("Set deductible" in b for b in blockers)
-    assert any("num vehicles" in b for b in blockers)
+    assert any("Missing business vehicles" in b for b in blockers)
     assert derived_status(state, "ready_for_review") == "needs_info"
 
 

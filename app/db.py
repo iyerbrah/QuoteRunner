@@ -175,8 +175,7 @@ class Document(SQLModel, table=True):
     filename: str
     kind: str                      # email, prior_policy, loss_run, other
     text: str
-    page_starts_json: str = "[0]"
-    upload_path: Optional[str] = None   # the original file, deleted after UPLOAD_RETENTION_DAYS
+    page_starts_json: str = "[0]"      # the uploaded file itself is never stored
 
 
 class Event(SQLModel, table=True):

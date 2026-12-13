@@ -1,0 +1,465 @@
+"""
+The broker desk: submissions from documents, reviewed and approved by a broker.
+
+  GET  /queue                                  the broker's submissions, samples and upload
+  POST /api/submissions                        a sample or up to 3 files in -> a cited application
+  GET  /submissions/{id}                       review: every value with its source, conflicts, gaps, audit trail
+  GET  /api/submissions/{id}                   the same, as JSON (the page refreshes from it)
+  POST /api/submissions/{id}/fields/{field}    broker edits a value, or marks it unknown
+  POST /api/submissions/{id}/conflicts/{field} broker picks one of the documents' values
+  POST /api/submissions/{id}/approve           the approval gate
+  GET  /owner/{token}                          the owner's gap-fill chat (a link the broker sends)
+  POST /api/owner/{token}/messages             an owner message in, a reply out
+
+Submissions belong to the visitor's workspace (a cookie); another workspace gets a 404.
+The owner link works without the cookie: the token is the key.
+"""
+
+import json
+import logging
+import secrets
+import uuid
+from typing import Any, Optional
+
+from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, ConfigDict, Field
+from sqlmodel import Session, select
+
+from app import config, tracing
+from app.agent import owner_chat
+from app.agent.docs_intake import extract_packet, validate_any
+from app.agent.documents import KIND_LABELS, DocumentError, ParsedDocument, parse
+from app.agent.intake import find_question, format_value, label
+from app.agent.questions import (ACORD_QUESTIONS, BROKER_REQUIRED, PRIORITY,
+                                 applicable_industry_questions, industry_categories)
+from app.agent.schema import US_STATES
+from app.agent.workflow import (SENT_STATUSES, Source, SubmissionState, applicable_fields, approval_blockers,
+                                derived_status, log_event, set_answer)
+from app.db import BrokerSubmission, Document, Event, get_engine, utc_now
+from app.llm import BudgetExceeded
+from app.web import HERE, error, not_found, rate_limited, templates, workspace_id
+
+log = logging.getLogger("quoterunner")
+router = APIRouter()
+
+SAMPLES = json.loads((HERE / "samples" / "samples.json").read_text())
+SAMPLES_BY_ID = {s["id"]: s for s in SAMPLES}
+ACCEPTED = (".pdf", ".eml", ".txt")
+
+SECTIONS = [
+    ("Business", ["business_name", "description", "industry_category", "state", "mailing_address", "fein",
+                  "num_employees", "annual_revenue_usd", "num_vehicles", "years_in_business"]),
+    ("Operations", None),   # this industry's questions
+    ("Coverage requested", BROKER_REQUIRED),
+    ("Prior insurance", ["prior_carrier", "expiring_policy_number", "expiring_premium"]),
+    ("Loss history", ["prior_claims_3yr", "total_incurred_3yr", "open_claims"]),
+]
+
+
+def llm_session(submission_id: str) -> str:
+    """LLM calls for a submission share one id, so the per-submission spend cap covers them all."""
+    return f"sub-{submission_id}"
+
+
+# ---------------------------------------------------------------------------
+# Loading and saving
+# ---------------------------------------------------------------------------
+def load(db: Session, request: Request, submission_id: str) -> Optional[BrokerSubmission]:
+    row = db.get(BrokerSubmission, submission_id)
+    if row is None or row.workspace_id != workspace_id(request):
+        return None
+    request.state.submission_id = submission_id   # ties the request's trace to the submission
+    tracing.submission_id.set(submission_id)
+    return row
+
+
+def state_of(row: BrokerSubmission) -> SubmissionState:
+    return SubmissionState.model_validate_json(row.state_json)
+
+
+def save(db: Session, row: BrokerSubmission, state: SubmissionState) -> None:
+    row.status = derived_status(state, row.status)
+    row.name = state.answers.get("business_name") or row.name
+    row.state_json = state.model_dump_json()
+    row.updated_at = utc_now()
+    db.add(row)
+
+
+def documents_of(db: Session, submission_id: str) -> list[Document]:
+    return list(db.exec(select(Document).where(Document.submission_id == submission_id)
+                        .order_by(Document.created_at, Document.filename)))
+
+
+# ---------------------------------------------------------------------------
+# What the review page shows
+# ---------------------------------------------------------------------------
+def input_for(field: str) -> dict:
+    """How the broker edits this field."""
+    if field == "state":
+        return {"type": "choice", "choices": [[code, name] for code, name in sorted(US_STATES.items())]}
+    if field == "industry_category":
+        return {"type": "choice", "choices": [[c, c.title()] for c in industry_categories()]}
+    q = find_question(field)
+    kind = q.type if q else "text"
+    if kind == "text" and field in PRIORITY and field not in ("description", "business_name"):
+        kind = "int"
+    if kind == "choice":
+        return {"type": "choice", "choices": [[c, c.title()] for c in q.choices]}
+    return {"type": kind}
+
+
+def source_view(source: Source) -> dict:
+    return {"kind": source.kind, "short": source.short(), "document_id": source.document_id,
+            "document_name": source.document_name,
+            "start": source.start, "end": source.end, "quote": source.quote, "note": source.note}
+
+
+def field_view(state: SubmissionState, field: str) -> dict:
+    view = {"field": field, "label": label(field), "input": input_for(field),
+            "sources": [source_view(s) for s in state.sources.get(field, [])]}
+    if field in state.conflicts:
+        view.update(status="conflict", value="", candidates=[
+            {"value": format_value(field, c.value), "sources": [source_view(s) for s in c.sources]}
+            for c in state.conflicts[field]])
+    elif field in state.answers:
+        raw = state.answers[field]
+        view.update(status="filled", value=format_value(field, raw), raw=raw)
+    elif field in state.unknown:
+        view.update(status="unknown", value="Not known")
+    else:
+        view.update(status="gap", value="Missing")
+    return view
+
+
+def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Document],
+                    events: list[Event]) -> dict:
+    shown = set(applicable_fields(state.answers)) | set(ACORD_QUESTIONS)
+    sections = []
+    for title, fields in SECTIONS:
+        if fields is None:
+            fields = [q.field for q in applicable_industry_questions(state.answers)]
+        rows = [field_view(state, f) for f in fields if f in shown]
+        if rows:
+            sections.append({"title": title, "fields": rows})
+    blockers = approval_blockers(state)
+    return {
+        "id": row.id, "name": row.name, "status": row.status, "sample": row.sample,
+        "created_at": row.created_at.isoformat(), "approved": state.approved,
+        "sections": sections,
+        "claims": [{**c.model_dump(exclude={"source"}), "source": source_view(c.source),
+                    "incurred": f"${c.incurred_usd:,}"} for c in state.claims],
+        "dropped": [d.model_dump() for d in state.dropped],
+        "blockers": blockers,
+        "counts": {"conflicts": len(state.conflicts),
+                   "gaps": sum(f["status"] == "gap" for s in sections for f in s["fields"]),
+                   "cited": sum(f["status"] == "filled" for s in sections for f in s["fields"])},
+        "owner": {"url": f"/owner/{row.owner_token}" if state.owner_chat else None,
+                  "done": state.owner_done,
+                  "questions": [label(f) for f in owner_chat.owner_questions(state)]},
+        "documents": [{"id": d.id, "name": d.filename, "kind": d.kind, "kind_label": KIND_LABELS[d.kind],
+                       "text": d.text, "page_starts": json.loads(d.page_starts_json)} for d in docs],
+        "events": [{"at": e.created_at.isoformat(), "actor": e.actor, "action": e.action,
+                    "field": label(e.field) if e.field else None, "old": e.old, "new": e.new,
+                    "detail": e.detail} for e in events],
+    }
+
+
+def events_of(db: Session, submission_id: str) -> list[Event]:
+    return list(db.exec(select(Event).where(Event.submission_id == submission_id)
+                        .order_by(Event.created_at.desc(), Event.id.desc())))
+
+
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
+@router.get("/queue", response_class=HTMLResponse)
+def queue(request: Request):
+    with Session(get_engine()) as db:
+        rows = list(db.exec(select(BrokerSubmission).where(BrokerSubmission.workspace_id == workspace_id(request))
+                            .order_by(BrokerSubmission.created_at.desc())))
+    return templates.TemplateResponse(request, "queue.html", {
+        "active": "queue", "rows": rows, "samples": SAMPLES, "max_files": config.MAX_UPLOAD_FILES,
+        "max_mb": config.MAX_UPLOAD_BYTES // (1024 * 1024)})
+
+
+@router.get("/submissions/{submission_id}", response_class=HTMLResponse)
+def review(submission_id: str, request: Request):
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return not_found(request, "No such submission in this workspace.")
+        view = submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+    return templates.TemplateResponse(request, "submission.html", {"active": "queue", "s": view})
+
+
+@router.get("/api/submissions/{submission_id}")
+def submission_json(submission_id: str, request: Request):
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        return submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+
+
+# ---------------------------------------------------------------------------
+# Creating a submission: documents in, a cited application out
+# ---------------------------------------------------------------------------
+def sample_files(sample_id: str) -> list[tuple[str, bytes]]:
+    sample = SAMPLES_BY_ID[sample_id]
+    return [(name, (HERE / "samples" / sample_id / name).read_bytes()) for name in sample["files"]]
+
+
+async def read_uploads(files: list[UploadFile]) -> list[tuple[str, bytes]]:
+    if not files or len(files) > config.MAX_UPLOAD_FILES:
+        raise DocumentError(f"Upload 1 to {config.MAX_UPLOAD_FILES} files.")
+    out = []
+    for f in files:
+        name = (f.filename or "document").rsplit("/", 1)[-1][:120]
+        if not name.lower().endswith(ACCEPTED):
+            raise DocumentError(f"{name}: upload a PDF, an .eml email or a .txt file.")
+        data = await f.read(config.MAX_UPLOAD_BYTES + 1)
+        if len(data) > config.MAX_UPLOAD_BYTES:
+            raise DocumentError(f"{name} is over {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+        out.append((name, data))
+    return out
+
+
+def record_extraction(db: Session, submission_id: str, state: SubmissionState) -> None:
+    """The audit trail of what the agent did: one event per value, conflict and dropped fact."""
+    for field, value in state.answers.items():
+        sources = state.sources.get(field, [])
+        log_event(db, submission_id, "agent", "extracted", field, new=value,
+                  detail="; ".join(s.short() for s in sources))
+    for field, candidates in state.conflicts.items():
+        log_event(db, submission_id, "agent", "conflict", field,
+                  detail=" vs ".join(f"{format_value(field, c.value)} ({c.sources[0].short()})" for c in candidates))
+    for dropped in state.dropped:
+        log_event(db, submission_id, "agent", "dropped", dropped.field if dropped.field != "claims" else None,
+                  new=dropped.value if dropped.field != "claims" else None,
+                  detail=f"{dropped.reason}: “{dropped.quote[:120]}” ({dropped.document_name})")
+
+
+@router.post("/api/submissions")
+async def create_submission(request: Request, sample: Optional[str] = Form(None),
+                            files: list[UploadFile] = File(default_factory=list)):
+    if rate_limited(request):
+        return error(429, "You're sending requests too quickly. Please wait a minute and try again.")
+    try:
+        if sample:
+            if sample not in SAMPLES_BY_ID:
+                return error(404, "No such sample.")
+            raw = sample_files(sample)
+        else:
+            raw = await read_uploads(files)
+        parsed: list[ParsedDocument] = [parse(name, data) for name, data in raw]
+    except DocumentError as e:
+        return error(422, str(e))
+
+    submission_id = uuid.uuid4().hex[:12]
+    request.state.submission_id = submission_id
+    tracing.submission_id.set(submission_id)
+    docs = [(uuid.uuid4().hex[:12], doc) for doc in parsed]
+    started = utc_now()
+    try:
+        state = extract_packet(docs, session_id=llm_session(submission_id))
+    except BudgetExceeded as e:
+        log.warning("Budget exceeded creating a submission: %s", e)
+        return error(503, "This demo has reached its spending limit for now. Please try again later.")
+    except Exception:
+        log.exception("Extraction failed for submission %s", submission_id)
+        return error(502, "Sorry, reading the documents failed on our side. Please try again.")
+
+    state.timing = {"created": started.isoformat(), "extracted": utc_now().isoformat()}
+    business = state.answers.get("business_name", "your business")
+    state.owner_chat = owner_chat.start(state, business)
+    with Session(get_engine()) as db:
+        row = BrokerSubmission(id=submission_id, workspace_id=workspace_id(request), sample=sample,
+                               owner_token=secrets.token_urlsafe(16), created_at=started)
+        for doc_id, doc in docs:
+            db.add(Document(id=doc_id, submission_id=submission_id, filename=doc.filename, kind=doc.kind,
+                            text=doc.text, page_starts_json=json.dumps(doc.page_starts)))
+            log_event(db, submission_id, "broker", "received", detail=f"{KIND_LABELS[doc.kind]}: {doc.filename}")
+        record_extraction(db, submission_id, state)
+        save(db, row, state)
+        db.commit()
+    return {"id": submission_id, "url": f"/submissions/{submission_id}"}
+
+
+# ---------------------------------------------------------------------------
+# Broker actions
+# ---------------------------------------------------------------------------
+class FieldEdit(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    value: Any = None
+    unknown: bool = False      # "nobody knows this": the gap no longer blocks approval
+    note: str = Field("", max_length=300)
+
+
+def editable(row: BrokerSubmission, state: SubmissionState) -> Optional[str]:
+    """None if the broker may change the application now, else why not."""
+    if row.status in SENT_STATUSES - {"approved"}:
+        return "This submission has already gone to carriers."
+    return None
+
+
+def withdraw_approval(db: Session, row: BrokerSubmission, state: SubmissionState, why: str) -> None:
+    if state.approved:
+        state.approved = False
+        row.status = "ready_for_review"
+        log_event(db, row.id, "system", "approval withdrawn", detail=why)
+
+
+@router.post("/api/submissions/{submission_id}/fields/{field}")
+def edit_field(submission_id: str, field: str, body: FieldEdit, request: Request):
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        state = state_of(row)
+        if (why := editable(row, state)) is not None:
+            return error(409, why)
+        if field not in set(applicable_fields(state.answers)) | set(ACORD_QUESTIONS):
+            return error(422, "That isn't a field on this application.")
+        old = state.answers.get(field)
+        if body.unknown:
+            state.answers.pop(field, None)
+            state.sources.pop(field, None)
+            state.conflicts.pop(field, None)
+            if field not in state.unknown:
+                state.unknown.append(field)
+            new = "unknown"
+        else:
+            text = body.value
+            try:
+                try:
+                    new = validate_any(field, text)
+                except ValueError:
+                    if not isinstance(text, str):
+                        raise
+                    new = validate_any(field, text.replace(",", "").replace("$", "").strip())
+            except (ValueError, TypeError):
+                return error(422, f"That doesn't look like a valid {label(field).lower()}.")
+            set_answer(state, field, new, Source(kind="broker", note=body.note))
+        withdraw_approval(db, row, state, f"{label(field)} was edited")
+        log_event(db, row.id, "broker", "marked unknown" if body.unknown else "edited", field,
+                  old=old, new=None if body.unknown else new, detail=body.note)
+        save(db, row, state)
+        db.commit()
+        return submission_view(row, state, documents_of(db, row.id), events_of(db, row.id))
+
+
+class ConflictChoice(BaseModel):
+    choice: int = Field(ge=0)
+
+
+@router.post("/api/submissions/{submission_id}/conflicts/{field}")
+def resolve_conflict(submission_id: str, field: str, body: ConflictChoice, request: Request):
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        state = state_of(row)
+        if (why := editable(row, state)) is not None:
+            return error(409, why)
+        candidates = state.conflicts.get(field)
+        if not candidates or body.choice >= len(candidates):
+            return error(422, "No such choice.")
+        chosen = candidates[body.choice]
+        others = [format_value(field, c.value) for i, c in enumerate(candidates) if i != body.choice]
+        state.conflicts.pop(field)
+        for source in chosen.sources:
+            set_answer(state, field, chosen.value, source)
+        state.sources[field].append(Source(kind="broker", note=f"Chosen over {', '.join(others)}"))
+        log_event(db, row.id, "broker", "resolved", field, new=chosen.value,
+                  detail=f"Chose {chosen.sources[0].short()} over {', '.join(others)}")
+        save(db, row, state)
+        db.commit()
+        return submission_view(row, state, documents_of(db, row.id), events_of(db, row.id))
+
+
+@router.post("/api/submissions/{submission_id}/approve")
+def approve(submission_id: str, request: Request):
+    """The approval gate: nothing reaches a carrier until a broker approves a complete application."""
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        state = state_of(row)
+        if row.status in SENT_STATUSES:
+            return error(409, "This submission is already approved.")
+        blockers = approval_blockers(state)
+        if blockers:
+            return error(409, "Not ready to approve: " + "; ".join(blockers))
+        state.approved = True
+        row.status = "approved"
+        state.timing["approved"] = utc_now().isoformat()
+        log_event(db, row.id, "broker", "approved",
+                  detail=f"{len(state.answers)} values, {len(state.unknown)} marked unknown")
+        save(db, row, state)
+        db.commit()
+        return submission_view(row, state, documents_of(db, row.id), events_of(db, row.id))
+
+
+# ---------------------------------------------------------------------------
+# The owner's gap-fill chat
+# ---------------------------------------------------------------------------
+def by_token(db: Session, token: str) -> Optional[BrokerSubmission]:
+    return db.exec(select(BrokerSubmission).where(BrokerSubmission.owner_token == token)).first()
+
+
+@router.get("/owner/{token}", response_class=HTMLResponse)
+def owner_page(token: str, request: Request):
+    with Session(get_engine()) as db:
+        row = by_token(db, token)
+        state = state_of(row) if row else None
+    if row is None or state.owner_chat is None:
+        return not_found(request, "This link has expired. Please ask your broker for a new one.")
+    return templates.TemplateResponse(request, "owner.html", {
+        "token": token, "business": row.name, "messages": state.owner_chat.messages,
+        "done": state.owner_done, "max_chars": config.MAX_MESSAGE_CHARS})
+
+
+class OwnerMessage(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    message: str = Field(min_length=1, max_length=config.MAX_MESSAGE_CHARS)
+
+
+@router.post("/api/owner/{token}/messages")
+def owner_message(token: str, body: OwnerMessage, request: Request):
+    if rate_limited(request):
+        return error(429, "You're sending messages too quickly. Please wait a minute and try again.")
+    with Session(get_engine()) as db:
+        row = by_token(db, token)
+        if row is None or state_of(row).owner_chat is None:
+            return error(404, "This link has expired. Please ask your broker for a new one.")
+        request.state.submission_id = row.id
+        tracing.submission_id.set(row.id)
+        state = state_of(row)
+        if row.status in SENT_STATUSES:
+            return error(409, "Your broker has already sent this application. Please contact them directly.")
+        if sum(m["role"] == "user" for m in state.owner_chat.messages) >= config.MAX_MESSAGES_PER_SESSION:
+            return error(429, "This conversation has reached its message limit. Please contact your broker.")
+        try:
+            answer, changes = owner_chat.reply(state, body.message, session_id=llm_session(row.id))
+        except BudgetExceeded as e:
+            log.warning("Budget exceeded in owner chat %s: %s", row.id, e)
+            return error(503, "This demo has reached its spending limit for now. Please try again later.")
+        except Exception:
+            log.exception("Owner chat failed for %s", row.id)
+            return error(502, "Sorry, something went wrong on our side. Please send that again.")
+        for field, old, new in changes:
+            if new == "unknown":
+                log_event(db, row.id, "owner", "doesn't know", field)
+            else:
+                log_event(db, row.id, "owner", "answered", field, old=old, new=new,
+                          detail=f"“{body.message[:200]}”")
+        if state.owner_done and "owner_done" not in state.timing:
+            state.timing["owner_done"] = utc_now().isoformat()
+            log_event(db, row.id, "owner", "finished", detail="Confirmed the summary")
+        save(db, row, state)
+        db.commit()
+    return {"reply": answer, "done": state.owner_done}
+

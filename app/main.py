@@ -23,7 +23,7 @@ from sqlmodel import Session
 
 from app import config, tracing
 from app.db import Trace, get_engine
-from app.routes import evals, ops, owner, portals
+from app.routes import broker, evals, ops, owner, portals
 from app.version import COMMIT
 from app.web import HERE, WORKSPACE_COOKIE
 
@@ -91,5 +91,5 @@ def healthz():
     return {"status": "ok", "model": config.PRODUCTION_MODEL, "commit": COMMIT}
 
 
-for module in (owner, evals, ops, portals):
+for module in (broker, owner, evals, ops, portals):
     app.include_router(module.router)

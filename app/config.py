@@ -54,8 +54,7 @@ MAX_MESSAGES_PER_SESSION = int(os.getenv("MAX_MESSAGES_PER_SESSION", "40"))  # o
 MAX_MESSAGE_CHARS = 1000
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))         # per IP, and per workspace
 MAX_UPLOAD_FILES = 3
-MAX_UPLOAD_BYTES = 2 * 1024 * 1024
-UPLOAD_RETENTION_DAYS = 7
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024   # each; the files are read and dropped, only their text is kept
 
 # --- Carrier portals -----------------------------------------------------------
 # Where the submission agent finds the (fictional) carrier portals. They live in
@@ -73,4 +72,3 @@ SITE_URL = os.getenv("SITE_URL", "https://quoterunner.ramiyer.tech").rstrip("/")
 # Without DATABASE_URL (laptop, tests): a SQLite file at DB_PATH.
 DATABASE_URL = os.getenv("DATABASE_URL") or None
 DB_PATH = Path(os.getenv("DB_PATH", ROOT / "data" / "quoterunner.db"))
-UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", ROOT / "data" / "uploads"))

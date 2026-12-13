@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+{% block title %}{{ s.name }} · QuoteRunner{% endblock %}
+{% macro chips(sources) -%}
+{% if sources %}<div class="srcs">{% for src in sources -%}
+  {%- set kind = "src-" ~ src.kind -%}
+  {%- if src.document_id -%}
+  <button type="button" class="chip {{ kind }}" data-doc="{{ src.document_id }}" data-start="{{ src.start }}" data-end="{{ src.end }}" title="{{ src.document_name }}: “{{ src.quote }}”">{{ src.short }}</button>
+  {%- else -%}
+  <span class="chip {{ kind }}" title="{{ src.note or src.quote }}">{{ src.short }}{% if src.note and src.kind == "broker" %}: {{ src.note }}{% endif %}</span>
+  {%- endif %}
+{% endfor %}</div>{% endif %}
+{%- endmacro %}
+{% block content %}
+{% set can_edit = s.status not in ("submitting", "quoted", "declined", "partial", "error") %}
+<div class="wrap" id="submission" data-id="{{ s.id }}">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a href="/queue">Broker desk</a> / submission</p>
+      <h1>{{ s.name }}</h1>
+      <p><span class="badge" data-s="{{ s.status }}">{{ s.status | replace("_", " ") }}</span>
+        <span class="muted">{{ s.counts.cited }} values with a source · {{ s.counts.conflicts }} conflict{{ "s" if s.counts.conflicts != 1 }} · {{ s.counts.gaps }} gap{{ "s" if s.counts.gaps != 1 }}</span></p>
+    </div>
+    <div class="actions">
+      {% if s.approved %}
+      <span class="notice ok">Approved by the broker.</span>
+      {% else %}
+      <button class="btn go" id="approve" type="button" {% if s.blockers %}disabled{% endif %}>Approve application</button>
+      {% endif %}
+    </div>
+  </div>
+
+  <p id="failed" class="notice bad" role="alert" hidden></p>
+
+  {% if s.blockers and not s.approved %}
+  <div class="notice warn">
+    <strong>Before you can approve:</strong>
+    <ul>{% for b in s.blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% if s.owner.url %}
+  <div class="notice" style="margin-top:12px">
+    {% if s.owner.done %}
+    The owner answered the follow-up questions. <a href="{{ s.owner.url }}">See the conversation</a>.
+    {% else %}
+    <strong>Ask the owner</strong> for {{ s.owner.questions | join(", ") | lower }}. Send them this link:
+    <a class="mono" href="{{ s.owner.url }}" target="_blank" rel="noopener">{{ request.url.scheme }}://{{ request.url.netloc }}{{ s.owner.url }}</a>
+    <span class="muted">(open it to play the owner)</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="review" style="margin-top:18px">
+    <div>
+      {% for section in s.sections %}
+      <section class="card" style="margin-bottom:14px" aria-labelledby="sec-{{ loop.index }}">
+        <div class="section-title"><h3 id="sec-{{ loop.index }}">{{ section.title }}</h3></div>
+        <dl class="fields">
+          {% for f in section.fields %}
+          <div class="field {{ f.status }}" id="f-{{ f.field }}" data-field="{{ f.field }}">
+            <dt>{{ f.label }}</dt>
+            <dd>
+              {% if f.status == "conflict" %}
+              <span class="mono" style="font-size:12px;color:var(--warn)">The documents disagree. Pick one, or edit.</span>
+              <form class="options resolve">
+                {% for c in f.candidates %}
+                <label><input type="radio" name="choice-{{ f.field }}" value="{{ loop.index0 }}" {% if loop.first %}checked{% endif %}>
+                  <span class="val">{{ c.value }}</span></label>
+                {{ chips(c.sources) }}
+                {% endfor %}
+                <div class="links"><button class="btn sm" type="submit">Use this value</button>
+                  {% if can_edit %}<button class="link edit-btn" type="button">Enter another value</button>{% endif %}</div>
+              </form>
+              {% else %}
+              <div class="valrow">
+                <span class="val">{{ f.value }}</span>
+                {% if can_edit %}<span class="links">
+                  <button class="link edit-btn" type="button" aria-label="{{ 'Set' if f.status in ('gap', 'unknown') else 'Edit' }} {{ f.label }}">{{ "Set" if f.status in ("gap", "unknown") else "Edit" }}</button>
+                  {% if f.status == "gap" %}<button class="link unknown-btn" type="button">Mark unknown</button>{% endif %}
+                </span>{% endif %}
+              </div>
+              {{ chips(f.sources) }}
+              {% endif %}
+              <form class="edit">
+                {% if f.input.type == "choice" %}
+                <select name="value" aria-label="{{ f.label }}">
+                  {% for v, name in f.input.choices %}<option value="{{ v }}" {% if f.raw == v %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                {% elif f.input.type == "bool" %}
+                <select name="value" aria-label="{{ f.label }}">
+                  <option value="true" {% if f.raw is sameas true %}selected{% endif %}>Yes</option>
+                  <option value="false" {% if f.raw is sameas false %}selected{% endif %}>No</option>
+                </select>
+                {% elif f.input.type == "date" %}
+                <input type="date" name="value" value="{{ f.raw or '' }}" aria-label="{{ f.label }}">
+                {% else %}
+                <input type="text" name="value" value="{{ f.raw if f.raw is not none else '' }}" aria-label="{{ f.label }}"
+                       {% if f.input.type == "int" %}inputmode="numeric"{% endif %}>
+                {% endif %}
+                <button class="btn sm" type="submit">Save</button>
+                <button class="btn sm ghost cancel" type="button">Cancel</button>
+              </form>
+            </dd>
+          </div>
+          {% endfor %}
+        </dl>
+        {% if section.title == "Loss history" and s.claims %}
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>Date of loss</th><th>Claim</th><th>Status</th><th class="num">Incurred</th><th>Source</th></tr></thead>
+            <tbody>
+              {% for c in s.claims %}
+              <tr><td class="mono">{{ c.date_of_loss }}</td><td>{{ c.description }}</td><td>{{ c.status }}</td>
+                <td class="num">{{ c.incurred }}</td><td>{{ chips([c.source]) }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </section>
+      {% endfor %}
+
+      {% if s.dropped %}
+      <details class="card">
+        <summary>{{ s.dropped | length }} values the agent offered were dropped by the citation check</summary>
+        <ul style="margin-top:10px">
+          {% for d in s.dropped %}
+          <li><strong>{{ label(d.field) }}</strong>{% if d.value is not none %} = {{ d.value }}{% endif %}: {{ d.reason }}
+            {% if d.quote %}<span class="muted">(“{{ d.quote }}”{% if d.document_name %}, {{ d.document_name }}{% endif %})</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </div>
+
+    <aside class="sticky" aria-label="Documents and audit trail">
+      <div class="card">
+        <div class="doc-tabs" role="tablist">
+          {% for d in s.documents %}
+          <button type="button" role="tab" data-tab="{{ d.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ d.kind_label }}</button>
+          {% endfor %}
+        </div>
+        <p class="mono muted" id="doc-name" style="font-size:12px;margin-bottom:8px"></p>
+        <pre class="doc" id="doc-view" tabindex="0" aria-live="polite"></pre>
+      </div>
+    </aside>
+  </div>
+  <section class="card block" aria-label="Audit trail">
+    <div class="section-title"><h3>Audit trail</h3><span class="muted mono" style="font-size:12px">{{ s.events | length }} events</span></div>
+    <ul class="timeline">
+      {% for e in s.events %}
+      <li><time datetime="{{ e.at }}Z">{{ e.at[11:16] }}</time>
+        <div><span class="who">{{ e.actor }}</span>{{ e.action }}{% if e.field %} <strong>{{ e.field }}</strong>{% endif %}
+          {% if e.old or e.new %}<span class="mono">{% if e.old %}{{ e.old }} → {% endif %}{{ e.new or "" }}</span>{% endif %}
+          {% if e.detail %}<div class="muted" style="font-size:13px">{{ e.detail }}</div>{% endif %}</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<script type="application/json" id="docs-data">{{ s.documents | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/review.js"></script>{% endblock %}

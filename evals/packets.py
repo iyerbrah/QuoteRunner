@@ -24,7 +24,7 @@ the value.
 """
 
 import random
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from typing import Any
 
@@ -53,6 +53,7 @@ CLAIM_TYPES = {
     "other": ["Slip and fall - customer", "Damage to customer property", "Vehicle accident on delivery",
               "Products complaint"],
 }
+EMAIL_STYLES = ["agent_bullets", "owner_casual", "forwarded", "terse"]
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
                 10: "ten", 11: "eleven", 12: "twelve", 15: "fifteen", 20: "twenty"}
 
@@ -117,6 +118,7 @@ class Writer:
 
 def make_pdf(lines: list[str], title: str) -> bytes:
     pdf = FPDF(format="Letter")
+    pdf.set_creation_date(datetime(2026, 12, 1, tzinfo=timezone.utc))   # same bytes every time
     pdf.set_auto_page_break(auto=True, margin=18)
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 14)
@@ -184,7 +186,8 @@ def build_packet(persona: Persona) -> Packet:
     slug = f"{p.id:02d}-" + truth["business_name"].lower().replace(" ", "-")
 
     # ---- The email -------------------------------------------------------------------------
-    style = ["agent_bullets", "owner_casual", "forwarded", "terse"][p.id % 4]
+    # Rotated so that every industry gets every style (personas cycle through industries by 4).
+    style = EMAIL_STYLES[(p.id + p.id // 4) % 4]
     agent_name, agency = rng.choice(AGENTS)
     eml_name = f"{slug}-email.eml"
     w = Writer(eml_name, rendered, quotes)
@@ -414,13 +417,46 @@ def build_packets(count: int = 50) -> list[Packet]:
     return [build_packet(p) for p in build_personas(count)]
 
 
+# The three packets the site offers as samples: a roofer whose dec page has last year's
+# headcount, a daycare sent as a terse note, and a restaurant with open claims.
+SAMPLE_PACKETS = {
+    "roofing": (4, "Roofer, documents disagree", "An owner's email, last year's dec page and a loss run. "
+                   "The dec page has last year's headcount."),
+    "daycare": (9, "Daycare, terse email", "A four-line note from a retail agent, plus the prior policy "
+                   "and a loss run with an old claim outside the 3-year window."),
+    "restaurant": (18, "Restaurant, open claims", "A forwarded owner email with a signature and disclaimer, "
+                      "plus a loss run with open claims."),
+}
+
+
+def write_samples(folder) -> None:
+    """Write the sample packets the site offers (committed under app/samples/)."""
+    import json
+    from pathlib import Path
+
+    folder = Path(folder)
+    packets = {p.id: p for p in build_packets()}
+    index = []
+    for key, (packet_id, title, blurb) in SAMPLE_PACKETS.items():
+        packet = packets[packet_id]
+        (folder / key).mkdir(parents=True, exist_ok=True)
+        for name, data in packet.documents:
+            (folder / key / name).write_bytes(data)
+        index.append({"id": key, "title": title, "blurb": blurb, "business": packet.truth["business_name"],
+                      "files": [name for name, _ in packet.documents]})
+    (folder / "samples.json").write_text(json.dumps(index, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     import argparse
     from pathlib import Path
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", type=int, default=0, help="write the first N packets to data/packets/")
+    parser.add_argument("--samples", action="store_true", help="rewrite the site's samples in app/samples/")
     args = parser.parse_args()
+    if args.samples:
+        write_samples(Path(__file__).resolve().parent.parent / "app" / "samples")
     for pk in build_packets():
         print(f"#{pk.id:<3}{pk.category:<11}{pk.email_style:<14}docs={len(pk.documents)} "
               f"conflicts={list(pk.conflicts)} claims={len(pk.claims)}")

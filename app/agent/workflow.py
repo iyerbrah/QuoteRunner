@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session
 
 from app import tracing
-from app.agent.intake import IntakeState, format_value
+from app.agent.intake import IntakeState, format_value, label
 from app.agent.questions import BROKER_REQUIRED, PRIORITY, applicable_industry_questions
 from app.db import Event, utc_now
 
@@ -30,7 +30,8 @@ class Source(BaseModel):
 
     kind: Literal["document", "owner", "broker", "computed"]
     document_id: Optional[str] = None
-    document_name: str = ""
+    document_name: str = ""          # the file name
+    document_kind: str = ""          # "Email", "Prior policy", "Loss run"
     page: Optional[int] = None
     start: Optional[int] = None      # character span of the quote in the document's text
     end: Optional[int] = None
@@ -41,7 +42,8 @@ class Source(BaseModel):
 
     def short(self) -> str:
         if self.kind == "document":
-            return f"{self.document_name}, p.{self.page}" if self.page else self.document_name
+            name = self.document_kind or self.document_name
+            return f"{name} p.{self.page}" if self.page else name
         if self.kind == "owner":
             return f"Owner chat, message {self.message}" if self.message else "Owner chat"
         if self.kind == "computed":
@@ -137,9 +139,9 @@ def derived_status(state: SubmissionState, current: str) -> str:
 
 def approval_blockers(state: SubmissionState) -> list[str]:
     """Why the broker can't approve yet (empty list: they can)."""
-    reasons = [f"Pick a value for {f.replace('_', ' ')} (documents disagree)" for f in state.conflicts]
-    reasons += [f"Set {f.replace('_', ' ')}" for f in broker_gaps(state)]
-    reasons += [f"Missing {f.replace('_', ' ')}: ask the owner, or mark it unknown" for f in owner_gaps(state)]
+    reasons = [f"Pick a value for {label(f).lower()} (the documents disagree)" for f in state.conflicts]
+    reasons += [f"Set {label(f).lower()}" for f in broker_gaps(state)]
+    reasons += [f"Missing {label(f).lower()}: ask the owner, or mark it unknown" for f in owner_gaps(state)]
     return reasons
 
 
