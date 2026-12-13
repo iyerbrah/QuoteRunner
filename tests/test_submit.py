@@ -94,6 +94,25 @@ def test_a_missing_application_fact_is_asked_for_whatever_the_industry():
 
 
 # --- What code does with the model's mapping ------------------------------------
+def test_dollars_never_go_in_a_count_box_and_counts_never_in_a_money_box():
+    """Quotes run 5: two of three samples put the dollars incurred in Lakeside's
+    'Prior losses (3 years)', a plain number box. Code now refuses that mapping."""
+    lakeside = {f.name: f for f in CARRIERS["lakeside"].fields}
+    wrong = [FieldMap(portal_field="prior_losses", source="total_incurred_3yr", transform="as_is"),
+             FieldMap(portal_field="revenue", source="num_employees", transform="as_is")]
+    assert submit.check_mapping(wrong, list(lakeside.values())) == {}
+    right = [FieldMap(portal_field="prior_losses", source="prior_claims_3yr", transform="as_is"),
+             FieldMap(portal_field="revenue", source="annual_revenue_usd", transform="as_is")]
+    assert set(submit.check_mapping(right, list(lakeside.values()))) == {"prior_losses", "revenue"}
+
+
+def test_every_reference_mapping_passes_the_code_checks():
+    for slug in CARRIERS:
+        fields = CARRIERS[slug].fields
+        maps = [m for m in as_field_maps(slug).values() if m.source]
+        assert set(submit.check_mapping(maps, fields)) == {m.portal_field for m in maps}, slug
+
+
 FIELDS = [PortalField(name="sales_k", label="Sales", type="number", hint="in thousands"),
           PortalField(name="sales", label="Sales ($)", type="number"),
           PortalField(name="kind", label="Kind", type="select", options=["Diner", "Other"]),

@@ -236,6 +236,14 @@ def check_mapping(maps: list[FieldMap], fields: list[PortalField]) -> dict[str, 
             continue
         if m.source is not None:
             kind = ours[m.source]["kind"]
+            # Dollars and counts don't mix: a plain number box ("Prior losses (3 years)") takes a
+            # count unless its own words say dollars, and a money box never takes a count.
+            words = f"{field.name} {field.label} {field.hint}".lower()
+            in_dollars = "US dollars" in kind
+            if in_dollars and field.type == "number" and not any(w in words for w in ("$", "dollar", "usd", "thousand")):
+                continue
+            if not in_dollars and kind.startswith("integer") and field.type == "money":
+                continue
             if "US dollars" in kind and m.transform in ("as_is", "thousands"):
                 # Units come from the form's own words, not the model: a form that says
                 # "thousand" gets dollars / 1000, any other form gets dollars as they are.
