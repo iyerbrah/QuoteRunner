@@ -12,6 +12,12 @@ git pull --ff-only
 echo "==> Installing requirements"
 venv/bin/pip install --quiet -r requirements.txt
 
+echo "==> Installing the browser the submission agent drives"
+# Downloads the Chromium build that matches the installed Playwright into
+# ~/.cache/ms-playwright (a no-op when it's already there). Its system
+# libraries are installed once, with sudo: see deploy/README.md step 4.
+venv/bin/python -m playwright install chromium
+
 echo "==> Restarting the service"
 sudo systemctl restart quoterunner
 
