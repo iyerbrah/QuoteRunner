@@ -63,7 +63,7 @@
         <div class="s">after the owner fills the gaps · {{ d.gapfill.invented_values }} invented</div></div>
       {% endif %}
       {% if q %}
-      <div class="card stat"><div class="n">{{ q.values_correct | pct(1) }}</div><div class="d">of values right at the carriers</div>
+      <div class="card stat"><div class="n">{{ q.values_as_approved | pct(1) }}</div><div class="d">of values reached the carriers as approved</div>
         <div class="s">{{ "{:,}".format(q.values_checked) }} values · {{ q.invented_at_carrier }} invented · {{ q.recovered }} portal problems recovered</div></div>
       {% endif %}
       {% if a %}

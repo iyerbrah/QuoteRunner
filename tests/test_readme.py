@@ -1,4 +1,6 @@
-"""The README quotes eval numbers; make sure they match the committed reports."""
+"""The README quotes eval numbers; make sure each one matches the committed reports.
+
+The headline runs are named once, here: change them when new full runs are committed."""
 
 import json
 import re
@@ -8,72 +10,97 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text()
+REPORTS = ROOT / "evals" / "reports"
+
+DOCS = (4, 5)       # the two headline docs runs (E1, E2)
+CHAT = (7, 8)       # the two headline chat runs (E3)
+QUOTES = (10, 11)   # the two headline portal runs (E5)
 
 
-def summary(run_id):
-    return json.loads((ROOT / "evals" / "reports" / f"run-{run_id}.json").read_text())["summary"]
+def load(name: str) -> dict:
+    return json.loads((REPORTS / name).read_text())
 
 
-@pytest.mark.parametrize("run_id", [2, 3, 4])
-def test_each_run_in_the_history_table_matches_its_report(run_id):
-    s = summary(run_id)
-    row = next(line for line in README.splitlines() if line.startswith(f"| {run_id} |"))
-    assert f"{s['field_accuracy'] * 100:.1f}%" in row
-    assert f"| {s['invented_values']} |" in row
-    assert f"{s['completion_rate'] * 100:.0f}%" in row
-    assert f"{s['avg_questions']:.1f}" in row
+def pct(x, digits=1):
+    return f"{x * 100:.{digits}f}%"
 
 
-def test_headline_ranges_match_the_two_latest_full_runs():
-    a, b = summary(3), summary(4)
-    acc = sorted([a["field_accuracy"], b["field_accuracy"]])
-    done = sorted([a["completion_rate"], b["completion_rate"]])
-    questions = sorted([a["avg_questions"], b["avg_questions"]])
-    invented = sorted([a["invented_values"], b["invented_values"]])
-    cost = sorted([a["avg_cost_agent_usd"], b["avg_cost_agent_usd"]])
-    assert f"{acc[0] * 100:.1f}–{acc[1] * 100:.1f}%" in README
-    assert f"{done[0] * 100:.0f}–{done[1] * 100:.0f}%" in README
-    assert f"{questions[0]:.1f}–{questions[1]:.1f}" in README
-    assert f"{invented[0]}–{invented[1]}" in README
-    assert f"${cost[0]:.4f}–{cost[1]:.4f}" in README
+def rng(a, b, fmt):
+    """How the README writes the result of two runs: one value if they agree, else low–high."""
+    lo, hi = sorted([a, b])
+    return fmt(lo) if fmt(lo) == fmt(hi) else f"{fmt(lo)}–{fmt(hi)}"
+
+
+def row(prefix: str) -> str:
+    return next(line for line in README.splitlines() if line.startswith(prefix))
+
+
+def test_the_pinned_model_and_the_bakeoff_table():
+    from app import config
+    selection = load("model-selection.json")
+    assert selection["chosen"]["model"] == config.PRODUCTION_MODEL
+    for c in selection["candidates"]:
+        line = row(f"| `{c['model']}`")
+        assert f"${c['cost_usd']:.3f}" in line and ("**pass**" if c["passed"] else "fail") in line
+        assert ("(pinned)" in line) == (c["model"] == config.PRODUCTION_MODEL)
+
+
+def test_docs_headline_matches_the_two_runs():
+    a, b = (load(f"docs-{n}.json")["summary"] for n in DOCS)
+    e = lambda s: s["extraction"]
+    g = lambda s: s["gapfill"]
+    assert a["all_bars_passed"] and b["all_bars_passed"]
+    assert f"**{rng(e(a)['field_accuracy'], e(b)['field_accuracy'], pct)}** of {e(a)['values_scored']}" in README
+    assert f"**{rng(e(a)['citation_support'], e(b)['citation_support'], pct)}** of" in README
+    assert f"**{rng(e(a)['invented_values'], e(b)['invented_values'], str)}** invented" in README
+    assert f"**{rng(g(a)['application_accuracy'], g(b)['application_accuracy'], pct)}** right" in README
+    cost = lambda s: e(s)["avg_cost_usd"] + g(s)["avg_cost_agent_usd"]
+    assert f"**{rng(cost(a), cost(b), lambda x: f'${x:.4f}')}**" in README
+
+
+def test_every_docs_run_is_in_the_history():
+    for path in REPORTS.glob("docs-*.json"):
+        n = int(path.stem.split("-")[1])
+        s = json.loads(path.read_text())["summary"]
+        line = row(f"| docs {n} |")
+        assert pct(s["extraction"]["field_accuracy"]) in line and pct(s["extraction"]["citation_support"]) in line
+        assert line.rstrip().endswith("pass |" if s["all_bars_passed"] else "fail |")
+
+
+def test_chat_headline_and_history():
+    a, b = (load(f"run-{n}.json")["summary"] for n in CHAT)
+    assert f"**{rng(a['field_accuracy'], b['field_accuracy'], pct)}**" in README
+    assert f"**{rng(a['completion_rate'], b['completion_rate'], lambda x: pct(x, 0))}**" in README
+    assert f"**{rng(a['avg_questions'], b['avg_questions'], lambda x: f'{x:.1f}')}** on average" in README
+    for n in (2, 3, 4, *CHAT):
+        s = load(f"run-{n}.json")["summary"]
+        line = row(f"| run {n} |")
+        assert pct(s["field_accuracy"]) in line and f"| {s['invented_values']} |" in line
+        assert pct(s["completion_rate"], 0) in line and f"{s['avg_questions']:.1f}" in line
+
+
+def test_appetite_numbers():
+    a = load("appetite.json")["summary"]
+    assert f"Quotes lost by skipping a carrier | **{a['skipped_but_quoted']}** |" in README
+    assert f"**{pct(a['hit_ratio_send_only'], 0)}** sending by appetite, {pct(a['hit_ratio_send_all'], 0)}" in README
+
+
+def test_quotes_headline_and_history():
+    a, b = (load(f"quotes-{n}.json")["summary"] for n in QUOTES)
+    assert f"**{rng(a['values_as_approved'], b['values_as_approved'], pct)}** of" in README
+    assert f"**{rng(a['values_correct'], b['values_correct'], pct)}**" in README
+    assert f"**{rng(a['invented_at_carrier'], b['invented_at_carrier'], str)}** across {a['submissions']}" in README
+    assert f"**{rng(a['recovered'], b['recovered'], str)}** (sessions" in README
+    for path in REPORTS.glob("quotes-*.json"):
+        n = int(path.stem.split("-")[1])
+        s = json.loads(path.read_text())["summary"]
+        line = row(f"| quotes {n} |")
+        assert pct(s["values_correct"]) in line and f"| {s['invented_at_carrier']} |" in line
 
 
 def test_readme_links_point_at_real_files():
     for path in re.findall(r"\]\(((?:docs|app|evals|tests|deploy|\.github)[^)#]*|LICENSE|pyproject\.toml)\)", README):
         assert (ROOT / path).exists(), path
-
-
-def quotes(run_id):
-    return json.loads((ROOT / "evals" / "reports" / f"quotes-{run_id}.json").read_text())["summary"]
-
-
-def quotes_table_rows() -> list[str]:
-    """The rows of the README table whose header starts with '| Quotes run |'."""
-    lines = README.splitlines()
-    start = next(i for i, line in enumerate(lines) if line.startswith("| Quotes run |"))
-    rows = []
-    for line in lines[start + 2:]:          # skip the header and the |---| line
-        if not line.startswith("|"):
-            break
-        rows.append(line)
-    return rows
-
-
-@pytest.mark.parametrize("run_id", [1, 2, 3])
-def test_quotes_history_matches_its_reports(run_id):
-    s = quotes(run_id)
-    row = next(line for line in quotes_table_rows() if line.startswith(f"| {run_id} |"))
-    assert f"{s['values_correct'] * 100:.1f}%".replace("100.0%", "100%") in row
-    assert f"| {s['invented_at_carrier']} |" in row
-    assert f"{s['decisions_match'] * 100:.0f}%" in row
-
-
-def test_quotes_headline_matches_the_latest_runs():
-    a, b = quotes(2), quotes(3)
-    assert a["values_correct"] == b["values_correct"] == 1.0
-    assert f"**{a['invented_at_carrier']}** across {a['submissions']} portal submissions" in README
-    assert f"of {a['values_checked']:,}" in README
-    assert f"**{a['businesses_with_a_quote']} of {a['businesses']}**" in README
 
 
 def test_test_count_in_the_readme_is_current():

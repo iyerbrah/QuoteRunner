@@ -235,3 +235,9 @@ def test_a_run_cut_off_by_a_restart_is_marked_as_an_error(client, monkeypatch):
 ])
 def test_the_overall_result_of_a_submission(statuses, overall):
     assert broker.final_status([{"status": s} for s in statuses]) == overall
+
+
+def test_no_empty_owner_request_once_nothing_is_missing(client):
+    view = approved(client, "restaurant")
+    page = client.get(f"/submissions/{view['id']}").text
+    assert "Ask the owner</strong> for ." not in page

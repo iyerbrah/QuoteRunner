@@ -53,8 +53,8 @@
       against the packet's truth. When a carrier needed a fact nobody had stated, the owner looked it up and the agent
       resubmitted once. Quotes run {{ h.quotes.run_id }}, {{ h.quotes.created_at[:10] }}.</p>
     <div class="grid c4">
-      <div class="card stat"><div class="n">{{ q.values_correct | pct(1) }}</div><div class="d">of {{ "{:,}".format(q.values_checked) }} values received were right</div>
-        <div class="s">{{ q.wrong_at_carrier }} wrong · {{ q.missing_at_carrier }} missing</div></div>
+      <div class="card stat"><div class="n">{{ q.values_as_approved | pct(1) }}</div><div class="d">of {{ "{:,}".format(q.values_checked) }} values reached the portal exactly as approved</div>
+        <div class="s">{{ q.values_correct | pct(1) }} right against the truth: {{ q.wrong_at_carrier }} wrong, {{ q.missing_at_carrier }} missing on the application itself</div></div>
       <div class="card stat {% if q.invented_at_carrier %}bad{% endif %}"><div class="n">{{ q.invented_at_carrier }}</div><div class="d">invented values reached a carrier</div>
         <div class="s">across {{ q.submissions }} portal submissions</div></div>
       <div class="card stat"><div class="n">{{ q.decisions_match | pct }}</div><div class="d">of carrier decisions as their rules dictate</div>

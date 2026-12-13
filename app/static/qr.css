@@ -192,7 +192,7 @@ tr.err td { background: var(--bad-bg); }
 .drop.over { border-color: var(--accent); background: var(--accent-bg); }
 .samples { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 800px) { .samples { grid-template-columns: 1fr; } }
-.sample { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.sample { text-align: left; cursor: pointer; font: inherit; color: inherit; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
 .sample:hover { border-color: var(--ink); }
 .sample h3 { font-size: 17px; }
 .sample p { margin-top: 6px; color: var(--ink-2); font-size: 14.5px; }
@@ -248,3 +248,12 @@ table.compare th[scope=row] { text-align: left; font-weight: 400; }
   display: grid; place-items: center; font: 500 14px/1 var(--mono); color: var(--accent); background: var(--accent-bg); }
 .steps h3 { font-size: 18px; }
 .steps p { margin-top: 6px; color: var(--ink-2); }
+
+/* The carriers table stacks on a phone: checkbox, then name, appetite and result below it */
+@media (max-width: 640px) {
+  table.carriers thead { display: none; }
+  table.carriers tr { display: grid; grid-template-columns: 34px 1fr; gap: 6px 8px; padding: 12px 10px; border-top: 1px solid var(--line); }
+  table.carriers td { display: block; padding: 0; border: 0; }
+  table.carriers td:nth-child(n+3) { grid-column: 2; }
+  table.carriers td.result:empty, table.carriers td.result:not(:has(*)) { display: none; }
+}

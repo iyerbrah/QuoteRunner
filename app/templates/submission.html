@@ -40,13 +40,13 @@
   </div>
   {% endif %}
 
-  {% if s.owner.url %}
+  {% if s.owner.url and (s.owner.done or s.owner.questions) %}
   <div class="notice" style="margin-top:12px">
     {% if s.owner.done %}
     The owner answered the follow-up questions. <a href="{{ s.owner.url }}">See the conversation</a>.
     {% else %}
     <strong>Ask the owner</strong> for {{ s.owner.questions | join(", ") | lower }}. Send them this link:
-    <a class="mono" href="{{ s.owner.url }}" target="_blank" rel="noopener">{{ request.url.scheme }}://{{ request.url.netloc }}{{ s.owner.url }}</a>
+    <a class="mono" style="overflow-wrap:anywhere" href="{{ s.owner.url }}" target="_blank" rel="noopener">{{ request.url.scheme }}://{{ request.url.netloc }}{{ s.owner.url }}</a>
     <span class="muted">(open it to play the owner)</span>
     {% endif %}
   </div>
