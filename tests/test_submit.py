@@ -84,6 +84,15 @@ def test_a_value_the_dropdown_cannot_express_is_unmatched_not_rounded():
     assert out.values == {} and out.unmatched
 
 
+def test_a_missing_application_fact_is_asked_for_whatever_the_industry():
+    """The mailing address is on every application: a restaurant without one needs info,
+    it isn't 'a field for another kind of business'."""
+    answers = {"industry_category": "restaurant", "business_name": "Golden Kitchen"}
+    field = next(f for f in CARRIERS["granite"].fields if f.name == "mailing_address")
+    out = submit.build_payload(as_field_maps("granite"), [field], answers)
+    assert out.unmatched == [] and [m for _, m in out.missing] == ["Mailing address"]
+
+
 # --- What code does with the model's mapping ------------------------------------
 FIELDS = [PortalField(name="sales_k", label="Sales", type="number", hint="in thousands"),
           PortalField(name="sales", label="Sales ($)", type="number"),

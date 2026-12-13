@@ -35,7 +35,7 @@ def test_fails_if_units_stop_being_converted(monkeypatch):
         return str(value) if m.transform == "thousands" else real(m, value, field)
 
     monkeypatch.setattr(submit, "apply_transform", no_thousands)
-    assert any("correct" in f for f in run_check())
+    assert any("approved application" in f for f in run_check())
 
 
 def test_fails_if_a_value_without_a_source_reaches_a_carrier(monkeypatch):
@@ -57,5 +57,5 @@ def test_fails_if_a_value_without_a_source_reaches_a_carrier(monkeypatch):
 def test_fails_if_a_retry_goes_past_the_brokers_limit(monkeypatch):
     monkeypatch.setattr("app.agent.submit_browser.deductible_retry",
                         lambda result, answers, allowed: 5000 if "deductible" in result.condition.lower() else None)
-    assert any("decisions" in f or "correct" in f for f in check.check(
+    assert any("decisions" in f or "approved application" in f for f in check.check(
         "http", applications=quotes.applications_from_truth(list(range(1, 21)))))

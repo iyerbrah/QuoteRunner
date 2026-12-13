@@ -29,7 +29,7 @@ from app import config, db, eval_reports, llm
 from evals import appetite_eval, quotes
 from evals.reference_mappings import as_tool_answer
 
-COMPARED = ["businesses", "submissions", "values_checked", "invented_at_carrier", "quotes",
+COMPARED = ["businesses", "submissions", "values_checked", "values_correct", "invented_at_carrier", "quotes",
             "businesses_with_a_quote_first", "businesses_with_a_quote"]
 
 
@@ -66,7 +66,8 @@ def check(driver: str = "browser", applications: Optional[list[dict]] = None,
     e4 = appetite_eval.run()["summary"]
 
     print(f"Replayed {s['businesses']} applications ({driver}): {s['submissions']} portal submissions, "
-          f"{s['values_checked']} values received, {s['values_correct']:.1%} correct, "
+          f"{s['values_checked']} values received, {s['values_as_approved']:.1%} as approved "
+          f"({s['values_correct']:.1%} right against the truth), "
           f"{s['invented_at_carrier']} invented, decisions {s['decisions_match']:.0%} as the rules dictate, "
           f"{s['recovered']} portal problems recovered, {s['errors']} errors, {s['quotes']} quotes. "
           f"Appetite: {e4['skipped_but_quoted']} skipped but quoted.")
@@ -74,10 +75,12 @@ def check(driver: str = "browser", applications: Optional[list[dict]] = None,
     failures = []
     if s["invented_at_carrier"]:
         failures.append(f"{s['invented_at_carrier']} invented values would reach a carrier")
-    if s["values_correct"] < 1:
-        failures.append(f"only {s['values_correct']:.1%} of values received were correct")
-    if s["decisions_match"] < 1:
-        failures.append(f"only {s['decisions_match']:.0%} of carrier decisions matched their rules")
+    # The submission agent's own job: pass on exactly what the broker approved. (Against the
+    # truth, a value can be wrong because the application was: that's the document evals' miss.)
+    if s["values_as_approved"] < 1:
+        failures.append(f"only {s['values_as_approved']:.1%} of values received matched the approved application")
+    if s["decisions_as_approved"] < 1:
+        failures.append(f"only {s['decisions_as_approved']:.0%} of carrier decisions matched their rules")
     if s["errors"]:
         failures.append(f"{s['errors']} submissions ended in an error")
     if e4["skipped_but_quoted"] or e4["invalid"]:

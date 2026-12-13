@@ -389,7 +389,8 @@ def build_payload(mapping: dict[str, FieldMap], fields: list[PortalField], answe
         elif field.required and value is not None and field.type in ("select", "yes_no"):
             out.unmatched.append(f"“{field.label}” option for {value:,}" if isinstance(value, int)
                                  else f"“{field.label}” option for {value}")
-        elif field.required and m and m.source and not belongs_to_business(m.source, answers):
+        elif field.required and m and m.source and m.source not in ACORD_QUESTIONS \
+                and not belongs_to_business(m.source, answers):
             # The form needs a fact that only applies to another kind of business (a roofing
             # specialist's "Trade" for a restaurant): this carrier doesn't write it.
             out.unmatched.append(f"“{field.label}” that fits a {answers.get('industry_category', 'this')} business")

@@ -101,6 +101,7 @@ def expected_outcome(slug: str, facts: dict) -> tuple[str, dict]:
     own rules applied to the known facts, with one retry if a decline names a deductible
     the broker allowed."""
     carrier, payload = CARRIERS[slug], expected_payload(slug, facts)
+    gaps = []
     for f in carrier.fields:
         if not f.required or f.name in payload or f.type == "checkbox":
             continue
@@ -108,10 +109,13 @@ def expected_outcome(slug: str, facts: dict) -> tuple[str, dict]:
             continue
         spec = REFERENCE_MAPPINGS[slug].get(f.name)
         if spec and spec[0] in facts and (spec[1] == "choice" or f.type in ("select", "yes_no")):
-            return "not_offered", facts
-        if spec and spec[0] in OTHER_INDUSTRY_FIELDS.get(facts.get("industry_category"), ()):
-            return "not_offered", facts         # e.g. a roofing specialist's "Trade" for a restaurant
-        return "needs_info", facts
+            gaps.append("not_offered")
+        elif spec and spec[0] in OTHER_INDUSTRY_FIELDS.get(facts.get("industry_category"), ()):
+            gaps.append("not_offered")          # e.g. a roofing specialist's "Trade" for a restaurant
+        else:
+            gaps.append("needs_info")
+    if gaps:   # a carrier that can't write the business isn't worth a question to the owner
+        return ("not_offered" if "not_offered" in gaps else "needs_info"), facts
     data, errors = validate_form(carrier, payload)
     if errors:
         return "invalid", facts
@@ -190,14 +194,22 @@ def known_facts(packet) -> dict:
     return {k: v for k, v in packet.truth.items() if k not in packet.owner_unknown or k in packet.in_documents}
 
 
-def score_row(packet_id: int, category: str, decision: str, r, facts: dict, stage: str) -> dict:
+def score_row(packet_id: int, category: str, decision: str, r, facts: dict, stage: str,
+              approved: Optional[dict] = None) -> dict:
+    """facts: the truth for what the application carries. approved: the application itself.
+    Scored twice: against the truth (did the right value reach the carrier?) and against the
+    approved application (did the agent pass on exactly what the broker approved?)."""
+    approved = facts if approved is None else approved
     got = received(r.reference) if r.reference else {}
     status, facts = expected_outcome(r.carrier, facts)
+    status_approved, approved = expected_outcome(r.carrier, approved)
     return {"packet_id": packet_id, "industry": category, "carrier": r.carrier, "stage": stage,
             "appetite": decision, "status": r.status, "expected_status": status,
+            "expected_status_as_approved": status_approved,
             "premium": r.premium, "reason": r.reason, "missing": r.missing_fields, "retried": bool(r.retried),
             "recovered": r.recovered, "seconds": r.seconds,
-            "fields": score_fields(r.carrier, facts, got) if r.reference else {}}
+            "fields": score_fields(r.carrier, facts, got) if r.reference else {},
+            "fields_as_approved": score_fields(r.carrier, approved, got) if r.reference else {}}
 
 
 def replay(applications: list[dict], make_driver: Callable, session_id: str,
@@ -208,7 +220,10 @@ def replay(applications: list[dict], make_driver: Callable, session_id: str,
     packets = {p.id: p for p in build_packets()}
     for i, app in enumerate(applications):
         packet = packets[app["packet_id"]]
-        known = known_facts(packet)
+        # The truth for every fact the approved application carries. A wrong value on the
+        # application still scores as wrong at the carrier; a fact the application lacks is
+        # the gap-fill's miss (E2), and here it should come back as "needs info".
+        known = {k: packet.truth[k] for k in app["answers"] if k in packet.truth}
         decisions = {m.carrier: m.decision for m in appetite.match(app["answers"])}
         start = time.perf_counter()
         results = submit_browser.submit_all(list(CARRIERS), app["answers"], make_driver,
@@ -216,7 +231,8 @@ def replay(applications: list[dict], make_driver: Callable, session_id: str,
         timings.append(time.perf_counter() - start)
         line = []
         for r in results:
-            rows.append(score_row(packet.id, packet.category, decisions[r.carrier], r, known, "first"))
+            rows.append(score_row(packet.id, packet.category, decisions[r.carrier], r, known, "first",
+                                  app["answers"]))
             final = r
             if r.status == "needs_info":   # the owner looks up just what was asked for
                 looked_up = {f: packet.truth[f] for f in r.missing_fields if f in packet.truth}
@@ -228,7 +244,8 @@ def replay(applications: list[dict], make_driver: Callable, session_id: str,
                     finally:
                         driver.close()
                     rows.append(score_row(packet.id, packet.category, decisions[r.carrier], final,
-                                          {**known, **looked_up}, "after_followup"))
+                                          {**known, **looked_up}, "after_followup",
+                                          {**app["answers"], **looked_up}))
             line.append(f"{r.carrier}={r.status}" + (f"->{final.status}" if final is not r else ""))
         if verbose:
             print(f"[{i + 1:>2}/{len(applications)}] #{packet.id:<3}{packet.category:<11}" + "  ".join(line),
@@ -240,6 +257,7 @@ def summarize(rows: list[dict], businesses: int) -> dict:
     """The headline numbers for a set of scored rows."""
     arrived = [r for r in rows if r["fields"]]
     verdicts = [v for r in arrived for v in r["fields"].values()]
+    approved_verdicts = [v for r in arrived for v in r.get("fields_as_approved", r["fields"]).values()]
     first = [r for r in rows if r["stage"] == "first"]
     # The final answer per business and carrier: after the follow-up, if there was one.
     final = list({(r["packet_id"], r["carrier"]): r for r in rows}.values())
@@ -263,6 +281,11 @@ def summarize(rows: list[dict], businesses: int) -> dict:
         "wrong_at_carrier": sum(v == "wrong" for v in verdicts),
         "missing_at_carrier": sum(v == "missing" for v in verdicts),
         "decisions_match": round(sum(r["status"] == r["expected_status"] for r in rows) / max(1, len(rows)), 4),
+        # The submission agent alone: the approved application passed on exactly, and the
+        # carriers' decisions on it. Differences from the truth above are the application's.
+        "values_as_approved": round(sum(v == "correct" for v in approved_verdicts) / max(1, len(approved_verdicts)), 4),
+        "decisions_as_approved": round(sum(r["status"] == r.get("expected_status_as_approved", r["expected_status"])
+                                           for r in rows) / max(1, len(rows)), 4),
         "errors": sum(r["status"] == "error" for r in rows),
         "recovered": sum(len(r["recovered"]) for r in rows),
         "retries": sum(r["retried"] for r in rows),
