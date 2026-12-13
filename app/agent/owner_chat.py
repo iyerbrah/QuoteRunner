@@ -37,8 +37,10 @@ def start(state: SubmissionState, business: str) -> Optional[IntakeState]:
     if not owner_questions(state):
         return None
     fields = owner_fields(state.answers)
-    chat = IntakeState(answers={f: state.answers[f] for f in fields if f in state.answers},
-                       unknown=[f for f in state.unknown if f in fields], done_message=OWNER_DONE)
+    # The owner confirms only what they're asked; the broker checks the documents' values.
+    from_documents = {f: state.answers[f] for f in fields if f in state.answers}
+    chat = IntakeState(answers=from_documents, unknown=[f for f in state.unknown if f in fields],
+                       done_message=OWNER_DONE, not_in_summary=list(from_documents))
     question = next_question(chat.answers, chat.unknown)
     count = len(owner_questions(state))
     greeting = (f"Hi! Your broker is preparing the insurance application for {business}. "

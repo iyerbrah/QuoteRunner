@@ -29,6 +29,8 @@ PRODUCTION_REASONING = "none"
 # Only the eval runners change these (their --model flag), for the bake-off.
 MODELS = {"agent": PRODUCTION_MODEL, "customer_sim": PRODUCTION_MODEL}
 REASONING_EFFORT = PRODUCTION_REASONING
+# Only the model bake-off sets this: one role on a different setting, e.g. {"agent": "low"}.
+REASONING_BY_ROLE: dict[str, str] = {}
 
 # --- Prices in USD per 1 million tokens --------------------------------------
 # Every model in MODELS must be listed here, or chat() refuses to call it

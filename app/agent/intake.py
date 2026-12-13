@@ -58,6 +58,7 @@ class IntakeState(BaseModel):
     messages: list[dict] = []         # [{"role": "user" | "assistant", "content": ...}]
     quotes: list[dict] = []           # carrier results, once the customer asks for quotes
     done_message: str = DONE_MESSAGE  # what we say once they confirm the summary
+    not_in_summary: list[str] = []    # fields someone else confirms (e.g. the documents' values)
 
 
 def new_state() -> IntakeState:
@@ -380,6 +381,7 @@ def summary_message(state: IntakeState, rejected: list[str]) -> str:
         lines.append(f"Sorry, I couldn't use that value for {', '.join(label(f) for f in rejected)}.")
     lines.append("Here's what I have:")
     fields = PRIORITY + [q.field for q in applicable_industry_questions(state.answers)]
+    fields = [f for f in fields if f not in state.not_in_summary]
     for field in fields:
         if field == "industry_category" and state.answers.get(field) == "other":
             continue  # an internal label; "Industry: other" just confuses a bakery owner

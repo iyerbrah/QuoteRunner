@@ -136,6 +136,17 @@ def test_reasoning_effort_is_sent_when_set(monkeypatch):
     assert fake.requests[0]["reasoning_effort"] == "low"
 
 
+def test_the_bake_off_can_change_one_roles_reasoning(monkeypatch):
+    fake = use_fake(monkeypatch)
+    monkeypatch.setattr(config, "REASONING_EFFORT", "none")
+    monkeypatch.setattr(config, "REASONING_BY_ROLE", {"agent": "low"})
+
+    chat(HELLO, model_role="agent")
+    chat(HELLO, model_role="customer_sim")
+
+    assert [r["reasoning_effort"] for r in fake.requests] == ["low", "none"]
+
+
 def test_failed_call_is_logged_and_error_reraised(monkeypatch):
     use_fake(monkeypatch, error=RuntimeError("network down"))
 

@@ -58,7 +58,7 @@ Rules:
   up or record totals. If it says there were no losses, record prior_claims_3yr = 0 with
   that sentence as the quote. Otherwise don't record prior_claims_3yr from a loss run.
 - industry_category: the closest category for the business, quoting the words that
-  describe what it does.
+  describe what it does (its operations), never just its name; "other" if none fits.
 
 Fields you may record:
 {fields}"""

@@ -128,7 +128,8 @@ NEGATIONS = re.compile(r"\b(no|not|none|without|never|n/a|don't|doesn't|does not
 KEYWORDS = {
     "uses_torch_down": ["torch", "hot work"],
     "uses_subcontractors": ["subcontract", "sub-contract", "subs "],
-    "state_licensed": ["licens"],
+    # "Licensed for 6 children" is about capacity, not a state license: the quote must say "state".
+    "state_licensed": ["state licens", "licensed by the state", "state-licensed", "state license"],
     "transports_children": ["transport", "field trip", "pick", "drive", "van", "bus"],
     "has_pool": ["pool"],
     "serves_alcohol": ["alcohol", "liquor", "beer", "wine", "bar", "cocktail"],

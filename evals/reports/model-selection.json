@@ -1,0 +1,619 @@
+{
+  "created_at": "2026-12-13T18:17:13+00:00",
+  "rule": "Pin the cheapest candidate that passes every hard bar. Candidates run cheapest first.",
+  "smoke_sets": {
+    "packets": 10,
+    "personas": 10
+  },
+  "simulated_owner_model": "gpt-6-luna",
+  "git_commit": "54485dc-dirty",
+  "candidates": [
+    {
+      "model": "gpt-6-luna",
+      "reasoning": "none",
+      "prices_per_1m": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "docs": {
+        "summary": {
+          "packets": 10,
+          "documents": 26,
+          "errors": 0,
+          "extraction": {
+            "field_accuracy": 0.9945945945945946,
+            "values_scored": 185,
+            "invented_values": 0,
+            "wrong_values": 0,
+            "missed_values": 1,
+            "false_conflicts": 0,
+            "citations": 234,
+            "citation_support": 1.0,
+            "conflicts_injected": 4,
+            "conflict_recall": 1.0,
+            "loss_runs": 9,
+            "loss_totals_exact": 1.0,
+            "dropped_by_citation_check": 0,
+            "avg_cost_usd": 0.00068179
+          },
+          "gapfill": {
+            "application_accuracy": 1.0,
+            "invented_values": 0,
+            "wrong_values": 0,
+            "missed_values": 0,
+            "packets_needing_owner": 9,
+            "completion_rate": 0.9,
+            "avg_owner_messages": 4.888888888888889,
+            "avg_cost_agent_usd": 0.0008998000000000001,
+            "avg_cost_sim_usd": 0.00023936999999999998
+          },
+          "all_bars_passed": true
+        },
+        "bars": {
+          "e1_invented": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "e1_citations_supported": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "e1_accuracy": {
+            "bar": ">= 97%",
+            "passed": true
+          },
+          "e1_conflicts_flagged": {
+            "bar": ">= 95%",
+            "passed": true
+          },
+          "e1_loss_totals_exact": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "e2_invented": {
+            "bar": "== 0",
+            "passed": true
+          }
+        }
+      },
+      "chat": {
+        "summary": {
+          "conversations": 10,
+          "field_accuracy": 0.991304347826087,
+          "invented_values": 0,
+          "conversations_with_invented": 0,
+          "wrong_values": 1,
+          "missed_values": 0,
+          "completion_rate": 0.9,
+          "avg_questions": 9.9,
+          "form_fields": 25,
+          "avg_cost_agent_usd": 0.0023204600000000003,
+          "avg_cost_sim_usd": 0.00097477,
+          "errors": 0,
+          "by_industry": {
+            "daycare": 1.0,
+            "other": 1.0,
+            "restaurant": 1.0,
+            "roofing": 0.9615384615384616
+          },
+          "by_style": {
+            "changes_answer": 1.0,
+            "many_facts": 1.0,
+            "rambling": 0.96,
+            "state_names": 1.0,
+            "terse": 1.0,
+            "typos": 1.0,
+            "vague_numbers": 1.0
+          }
+        },
+        "bars": {
+          "accuracy": {
+            "bar": ">= 95%",
+            "passed": true
+          },
+          "invented": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "completed": {
+            "bar": ">= 90%",
+            "passed": true
+          }
+        }
+      },
+      "portals": {
+        "summary": {
+          "businesses": 9,
+          "submissions": 51,
+          "followups": 24,
+          "arrived": 26,
+          "values_checked": 269,
+          "values_correct": 1.0,
+          "invented_at_carrier": 0,
+          "wrong_at_carrier": 0,
+          "missing_at_carrier": 0,
+          "decisions_match": 1.0,
+          "businesses_with_a_quote_first": 1,
+          "businesses_with_a_quote": 9,
+          "quotes": 22,
+          "mapping_accuracy": {
+            "granite": 1.0,
+            "harborline": 1.0,
+            "lakeside": 1.0
+          }
+        },
+        "bars": {
+          "values_correct": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "invented_at_carrier": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "decisions_match": {
+            "bar": "== 100%",
+            "passed": true
+          }
+        }
+      },
+      "problems": {
+        "docs": [
+          {
+            "packet": 7,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [
+              "industry_category"
+            ],
+            "false_conflicts": [],
+            "unsupported_citations": [],
+            "invented_values": {},
+            "gapfill_invented": []
+          }
+        ],
+        "chat": [
+          {
+            "persona": 8,
+            "error": null,
+            "invented": [],
+            "wrong": [
+              "roofing_work_type"
+            ],
+            "missed": [],
+            "completed": false
+          }
+        ]
+      },
+      "cost_usd": 0.0536,
+      "minutes": 1.8,
+      "passed": true
+    },
+    {
+      "model": "gpt-5.4-nano",
+      "reasoning": "none",
+      "prices_per_1m": {
+        "input": 0.2,
+        "output": 1.25
+      },
+      "docs": {
+        "summary": {
+          "packets": 10,
+          "documents": 26,
+          "errors": 0,
+          "extraction": {
+            "field_accuracy": 0.9837837837837838,
+            "values_scored": 185,
+            "invented_values": 1,
+            "wrong_values": 0,
+            "missed_values": 1,
+            "false_conflicts": 2,
+            "citations": 231,
+            "citation_support": 0.9913419913419913,
+            "conflicts_injected": 4,
+            "conflict_recall": 1.0,
+            "loss_runs": 9,
+            "loss_totals_exact": 1.0,
+            "dropped_by_citation_check": 2,
+            "avg_cost_usd": 0.00153568
+          },
+          "gapfill": {
+            "application_accuracy": 0.991304347826087,
+            "invented_values": 0,
+            "wrong_values": 1,
+            "missed_values": 0,
+            "packets_needing_owner": 8,
+            "completion_rate": 1.0,
+            "avg_owner_messages": 4.75,
+            "avg_cost_agent_usd": 0.0016785750000000003,
+            "avg_cost_sim_usd": 0.00021000000000000004
+          },
+          "all_bars_passed": false
+        },
+        "bars": {
+          "e1_invented": {
+            "bar": "== 0",
+            "passed": false
+          },
+          "e1_citations_supported": {
+            "bar": "== 100%",
+            "passed": false
+          },
+          "e1_accuracy": {
+            "bar": ">= 97%",
+            "passed": true
+          },
+          "e1_conflicts_flagged": {
+            "bar": ">= 95%",
+            "passed": true
+          },
+          "e1_loss_totals_exact": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "e2_invented": {
+            "bar": "== 0",
+            "passed": true
+          }
+        }
+      },
+      "chat": {
+        "summary": {
+          "conversations": 10,
+          "field_accuracy": 1.0,
+          "invented_values": 0,
+          "conversations_with_invented": 0,
+          "wrong_values": 0,
+          "missed_values": 0,
+          "completion_rate": 1.0,
+          "avg_questions": 9.5,
+          "form_fields": 25,
+          "avg_cost_agent_usd": 0.00489637,
+          "avg_cost_sim_usd": 0.00073185,
+          "errors": 0,
+          "by_industry": {
+            "daycare": 1.0,
+            "other": 1.0,
+            "restaurant": 1.0,
+            "roofing": 1.0
+          },
+          "by_style": {
+            "changes_answer": 1.0,
+            "many_facts": 1.0,
+            "rambling": 1.0,
+            "state_names": 1.0,
+            "terse": 1.0,
+            "typos": 1.0,
+            "vague_numbers": 1.0
+          }
+        },
+        "bars": {
+          "accuracy": {
+            "bar": ">= 95%",
+            "passed": true
+          },
+          "invented": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "completed": {
+            "bar": ">= 90%",
+            "passed": true
+          }
+        }
+      },
+      "portals": {
+        "summary": {
+          "businesses": 10,
+          "submissions": 57,
+          "followups": 27,
+          "arrived": 30,
+          "values_checked": 310,
+          "values_correct": 0.9935483870967742,
+          "invented_at_carrier": 2,
+          "wrong_at_carrier": 0,
+          "missing_at_carrier": 0,
+          "decisions_match": 0.9473684210526315,
+          "businesses_with_a_quote_first": 1,
+          "businesses_with_a_quote": 10,
+          "quotes": 23,
+          "mapping_accuracy": {
+            "granite": 1.0,
+            "harborline": 1.0,
+            "lakeside": 0.9
+          }
+        },
+        "bars": {
+          "values_correct": {
+            "bar": "== 100%",
+            "passed": false
+          },
+          "invented_at_carrier": {
+            "bar": "== 0",
+            "passed": false
+          },
+          "decisions_match": {
+            "bar": "== 100%",
+            "passed": false
+          }
+        }
+      },
+      "problems": {
+        "docs": [
+          {
+            "packet": 5,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [],
+            "false_conflicts": [
+              "effective_date"
+            ],
+            "unsupported_citations": [
+              {
+                "field": "effective_date",
+                "file": "05-summit-daycare-loss-run.pdf",
+                "quote": "Period: 02/05/2022 to 11/11/2026"
+              }
+            ],
+            "invented_values": {},
+            "gapfill_invented": []
+          },
+          {
+            "packet": 8,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [
+              "effective_date"
+            ],
+            "false_conflicts": [],
+            "unsupported_citations": [],
+            "invented_values": {},
+            "gapfill_invented": []
+          },
+          {
+            "packet": 9,
+            "error": null,
+            "invented": [
+              "state_licensed"
+            ],
+            "wrong": [],
+            "missed": [],
+            "false_conflicts": [],
+            "unsupported_citations": [
+              {
+                "field": "state_licensed",
+                "file": "09-golden-learning-center-email.eml",
+                "quote": "Licensed for 6 children."
+              }
+            ],
+            "invented_values": {
+              "state_licensed": true
+            },
+            "gapfill_invented": []
+          }
+        ],
+        "chat": []
+      },
+      "cost_usd": 0.0959,
+      "minutes": 1.6,
+      "passed": false
+    },
+    {
+      "model": "gpt-5.4-mini",
+      "reasoning": "none",
+      "prices_per_1m": {
+        "input": 0.75,
+        "output": 4.5
+      },
+      "docs": {
+        "summary": {
+          "packets": 10,
+          "documents": 26,
+          "errors": 0,
+          "extraction": {
+            "field_accuracy": 0.9783783783783784,
+            "values_scored": 185,
+            "invented_values": 0,
+            "wrong_values": 0,
+            "missed_values": 4,
+            "false_conflicts": 0,
+            "citations": 219,
+            "citation_support": 1.0,
+            "conflicts_injected": 4,
+            "conflict_recall": 1.0,
+            "loss_runs": 9,
+            "loss_totals_exact": 1.0,
+            "dropped_by_citation_check": 2,
+            "avg_cost_usd": 0.005533425
+          },
+          "gapfill": {
+            "application_accuracy": 0.9826086956521739,
+            "invented_values": 0,
+            "wrong_values": 0,
+            "missed_values": 2,
+            "packets_needing_owner": 9,
+            "completion_rate": 0.9,
+            "avg_owner_messages": 5.555555555555555,
+            "avg_cost_agent_usd": 0.008008949999999999,
+            "avg_cost_sim_usd": 0.00029107000000000004
+          },
+          "all_bars_passed": true
+        },
+        "bars": {
+          "e1_invented": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "e1_citations_supported": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "e1_accuracy": {
+            "bar": ">= 97%",
+            "passed": true
+          },
+          "e1_conflicts_flagged": {
+            "bar": ">= 95%",
+            "passed": true
+          },
+          "e1_loss_totals_exact": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "e2_invented": {
+            "bar": "== 0",
+            "passed": true
+          }
+        }
+      },
+      "chat": {
+        "summary": {
+          "conversations": 10,
+          "field_accuracy": 1.0,
+          "invented_values": 0,
+          "conversations_with_invented": 0,
+          "wrong_values": 0,
+          "missed_values": 0,
+          "completion_rate": 1.0,
+          "avg_questions": 8.1,
+          "form_fields": 25,
+          "avg_cost_agent_usd": 0.015434775000000001,
+          "avg_cost_sim_usd": 0.0005949799999999999,
+          "errors": 0,
+          "by_industry": {
+            "daycare": 1.0,
+            "other": 1.0,
+            "restaurant": 1.0,
+            "roofing": 1.0
+          },
+          "by_style": {
+            "changes_answer": 1.0,
+            "many_facts": 1.0,
+            "rambling": 1.0,
+            "state_names": 1.0,
+            "terse": 1.0,
+            "typos": 1.0,
+            "vague_numbers": 1.0
+          }
+        },
+        "bars": {
+          "accuracy": {
+            "bar": ">= 95%",
+            "passed": true
+          },
+          "invented": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "completed": {
+            "bar": ">= 90%",
+            "passed": true
+          }
+        }
+      },
+      "portals": {
+        "summary": {
+          "businesses": 10,
+          "submissions": 56,
+          "followups": 26,
+          "arrived": 28,
+          "values_checked": 290,
+          "values_correct": 1.0,
+          "invented_at_carrier": 0,
+          "wrong_at_carrier": 0,
+          "missing_at_carrier": 0,
+          "decisions_match": 1.0,
+          "businesses_with_a_quote_first": 1,
+          "businesses_with_a_quote": 10,
+          "quotes": 23,
+          "mapping_accuracy": {
+            "granite": 1.0,
+            "harborline": 1.0,
+            "lakeside": 1.0
+          }
+        },
+        "bars": {
+          "values_correct": {
+            "bar": "== 100%",
+            "passed": true
+          },
+          "invented_at_carrier": {
+            "bar": "== 0",
+            "passed": true
+          },
+          "decisions_match": {
+            "bar": "== 100%",
+            "passed": true
+          }
+        }
+      },
+      "problems": {
+        "docs": [
+          {
+            "packet": 3,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [
+              "industry_category"
+            ],
+            "false_conflicts": [],
+            "unsupported_citations": [],
+            "invented_values": {},
+            "gapfill_invented": []
+          },
+          {
+            "packet": 5,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [
+              "has_pool"
+            ],
+            "false_conflicts": [],
+            "unsupported_citations": [],
+            "invented_values": {},
+            "gapfill_invented": []
+          },
+          {
+            "packet": 8,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [
+              "annual_revenue_usd"
+            ],
+            "false_conflicts": [],
+            "unsupported_citations": [],
+            "invented_values": {},
+            "gapfill_invented": []
+          },
+          {
+            "packet": 9,
+            "error": null,
+            "invented": [],
+            "wrong": [],
+            "missed": [
+              "annual_revenue_usd"
+            ],
+            "false_conflicts": [],
+            "unsupported_citations": [],
+            "invented_values": {},
+            "gapfill_invented": []
+          }
+        ],
+        "chat": []
+      },
+      "cost_usd": 0.3183,
+      "minutes": 1.2,
+      "passed": true
+    }
+  ],
+  "chosen": {
+    "model": "gpt-6-luna",
+    "reasoning": "none"
+  }
+}

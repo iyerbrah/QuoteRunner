@@ -142,6 +142,9 @@ def build_packet(persona: Persona) -> Packet:
     p = persona
     known = dict(p.truth)
     truth = {**p.truth, **p.unknown_truth}
+    work = truth.get("roofing_work_type")
+    if any(word in truth["description"] and word != work for word in ("residential", "commercial")):
+        truth["description"] = "roof repair and replacement business"   # never contradict the work type
     state = truth["state"]
     city = CITIES.get(state) or rng.choice(OTHER_CITIES)
     effective = AS_OF + timedelta(days=rng.randint(20, 120))
@@ -399,6 +402,16 @@ def build_packet(persona: Persona) -> Packet:
             w.plain("")
             w.plain(f"Claims listed: {len(claims)}")
         documents.append((name, make_pdf(w.lines, "LOSS RUN REPORT")))
+
+    # "a commercial roofing company" also states the work type: record it, so a reader that
+    # takes the work type from the description is scored as reading the document, not inventing.
+    work = truth.get("roofing_work_type")
+    if work in ("residential", "commercial"):
+        for filename, lines in quotes.items():
+            for line in lines.get("description", []):
+                if work in line:
+                    rendered[filename].setdefault("roofing_work_type", []).append(work)
+                    quotes[filename].setdefault("roofing_work_type", []).append(line)
 
     in_documents = set()
     for fields in rendered.values():

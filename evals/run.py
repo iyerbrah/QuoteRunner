@@ -60,8 +60,9 @@ def git_commit() -> str:
         return "unknown"
 
 
-def run_eval(personas: list[Persona], workers: int, note: str | None = None) -> dict:
-    run_config = {"models": config.MODELS, "reasoning_effort": config.REASONING_EFFORT, "seed": SEED,
+def run_eval(personas: list[Persona], workers: int, note: str | None = None, save_report: bool = True) -> dict:
+    run_config = {"models": dict(config.MODELS), "reasoning_effort": config.REASONING_EFFORT,
+                  "reasoning_by_role": dict(config.REASONING_BY_ROLE), "seed": SEED,
                   "personas": [p.id for p in personas], "max_customer_messages": MAX_CUSTOMER_MESSAGES,
                   "git_commit": git_commit(), "note": note}
     with Session(get_engine()) as db:
@@ -94,10 +95,11 @@ def run_eval(personas: list[Persona], workers: int, note: str | None = None) -> 
 
     report = {"run_id": run_id, "created_at": started_at, "config": run_config, "summary": summary,
               "conversations": conversations}
-    REPORTS_DIR.mkdir(exist_ok=True)
-    path = REPORTS_DIR / f"run-{run_id}.json"
-    path.write_text(json.dumps(report, indent=2))
-    report["path"] = str(path)
+    if save_report:   # the bake-off keeps its results in model-selection.json instead
+        REPORTS_DIR.mkdir(exist_ok=True)
+        path = REPORTS_DIR / f"run-{run_id}.json"
+        path.write_text(json.dumps(report, indent=2))
+        report["path"] = str(path)
     return report
 
 

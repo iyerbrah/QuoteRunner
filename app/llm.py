@@ -114,8 +114,9 @@ def chat(messages, tools=None, tool_choice=None, model_role="agent", session_id=
         request["tools"] = tools
     if tool_choice:
         request["tool_choice"] = tool_choice
-    if config.REASONING_EFFORT:
-        request["reasoning_effort"] = config.REASONING_EFFORT
+    effort = config.REASONING_BY_ROLE.get(model_role, config.REASONING_EFFORT)
+    if effort:
+        request["reasoning_effort"] = effort
 
     log = {"session_id": session_id, "role": model_role, "model": model, "purpose": purpose,
            "trace_id": tracing.trace_id.get()}

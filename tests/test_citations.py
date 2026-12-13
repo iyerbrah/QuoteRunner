@@ -50,6 +50,9 @@ def test_dates_in_every_common_format():
     ("business_name", "Pioneer Roofing", "Insured: Summit Roofing", False),
     ("fein", "00-1234567", "FEIN: 00-1234567", True),
     ("roofing_work_type", "both", "both residential and commercial roofing", True),
+    ("state_licensed", True, "State licensed: yes.", True),
+    ("state_licensed", True, "Licensed for 6 children.", False),     # found by the bake-off (gpt-5.4-nano)
+    ("state_licensed", False, "We are not state licensed yet.", True),
 ])
 def test_value_must_be_readable_from_the_quote(field, value, quote, ok):
     assert supports(field, value, quote) is ok
