@@ -1,6 +1,7 @@
 # QuoteRunner rebuild: a broker-side submission agent
 
-Status: **draft, waiting for Ram's approval. No code is written until this is approved.**
+Status: **approved 13 Dec 2026** (with the cheapest-model change). The execution plan is
+summarised in the PR description.
 Branch: `rebuild/broker-submission-agent`. Date: 13 Dec 2026.
 
 ## 1. Why rebuild
@@ -230,8 +231,29 @@ committed reports. Its own tests break the agent on purpose (a citation that
 isn't in the document, a retry outside the approved range, revenue not in
 thousands) and confirm the check catches each.
 
-## 6. Cost estimate for the real-model eval runs
+## 6. Model choice and cost of the real-model eval runs
 
+### The cheapest model that suffices
+`gpt-5-nano`, the model the old numbers came from, is no longer in the model
+list for Ram's OpenAI key (checked 13 Dec 2026), so the old results can't be
+reproduced. The production model is **the cheapest model that meets every hard
+bar** in a bake-off, and the bake-off is committed as
+`evals/reports/model-selection.json`.
+
+| Candidate, cheapest first | Price per 1M tokens (in / out) | Source |
+|---|---|---|
+| `gpt-6-luna`, reasoning `none` | $0.10 / $0.50 | developers.openai.com pricing and model pages, read 13 Dec 2026 |
+| `gpt-6-luna`, reasoning `low` | $0.10 / $0.50, plus reasoning tokens | same; on Chat Completions function calling only works with reasoning `none`, so this needs the Responses API |
+| `gpt-5.4-mini`, reasoning `low` | $0.75 / $4.50 | `app/config.py` and OpenAI's GPT-5.4 mini launch post |
+
+**Bake-off:** each candidate runs the smoke sets (10 packets for E1 and E2,
+10 personas for E3, portal mapping for E5). Hard bars come first: 0 invented
+values, 100% verified citations, 100% correct portal values. Then accuracy
+targets. The first candidate that passes is pinned. `gpt-6-luna` has no dated
+snapshot, so the alias is pinned and the date the reports were run is shown
+next to it.
+
+### Cost
 **Measured base.** Token counts below come from the `llm_calls` table of the
 existing runs 3 and 4 (8 Nov 2026, `gpt-5-nano`, reasoning effort low), averaged:
 
@@ -240,34 +262,18 @@ existing runs 3 and 4 (8 Nov 2026, `gpt-5-nano`, reasoning effort low), averaged
 | Agent | 768,583 | 244,457 |
 | Simulated customer | 277,220 | 59,062 |
 
-**Prices** (USD per 1M tokens, input / output): `gpt-5.4-mini` $0.75 / $4.50,
-`gpt-5-nano` $0.05 / $0.40, from `app/config.py` (checked 9 Nov 2026) and
-OpenAI's GPT-5.4 mini announcement. To re-check on OpenAI's pricing page on
-the day of the run.
+E1 (150 extraction calls at about 3.5k in / 1.5k out) and E2 (about half a
+chat run) are **estimates**. The bake-off measures them, and the cost is
+restated before any full run. The high end doubles output tokens for reasoning.
 
-**Per full run on `gpt-5.4-mini`** (low = measured tokens; high = output tokens
-doubled, because another model may spend more on reasoning):
+| | On `gpt-6-luna` | On `gpt-5.4-mini` (fallback) |
+|---|---|---|
+| One full suite (E1–E6) | $0.58–0.95 | $4.79–7.95 |
+| Two full suites | $1.2–1.9 | $9.6–15.9 |
+| Bake-off and smoke runs | about $1–2 | about $3 |
+| **Total** | **about $2–4** | **about $13–19** |
 
-| Eval | Basis | Low | High |
-|---|---|---|---|
-| E3 chat from scratch | measured tokens × mini prices | $2.15 | $3.52 |
-| E1 document extraction | **estimate:** 150 calls × ~3.5k in / ~1.5k out | $1.41 | $2.42 |
-| E2 gap-fill chat | **estimate:** about half of a full chat | $1.08 | $1.76 |
-| E5 mapping (5 carriers, per page, 3 samples) | today's $0.004 on nano, scaled to mini prices and ~3× the fields | $0.15 | $0.25 |
-| E4, E6 | code only | $0 | $0 |
-| **One full suite** | | **$4.79** | **$7.95** |
-
-- **Two full suites** (for ranges): **$9.6–15.9**.
-- **Smoke runs while building** (5 packets at a time): about $2–3.
-- **Total: about $12–19 on `gpt-5.4-mini`.** The same plan on `gpt-5-nano` is
-  about $1–2.
-- **Guardrail:** the eval runner gets its own spend cap, default **$20**, and
-  stops cleanly past it. E1 and E2 are estimates, so a 5-packet smoke run
-  measures them first, and the estimate is restated before any full run.
-- **Production cost per submission** on mini, from the same estimates: about
-  $0.05 (extraction about $0.03, gap-fill about $0.02, mapping cached). With
-  a $2/day public cap, that's about 40 demo submissions a day. The real figure
-  is measured and shown on `/ops`.
+The eval runner has its own hard spend cap of **$20**.
 
 ## 7. Build order (one PR, small commits)
 
@@ -320,10 +326,8 @@ doubled, because another model may spend more on reasoning):
 
 ## 9. Decisions for Ram
 
-1. **Production model:** `gpt-5.4-mini` (recommended: it is already the code
-   default, and document extraction benefits from a stronger model; about
-   $12–19 for the evals) or `gpt-5-nano` (about 13× cheaper, the model the old
-   numbers were measured on)?
+1. **Production model:** decided: the cheapest model that passes the
+   bake-off (section 6).
 2. **Drop the OpenRouter / free Nemotron path?** Recommended yes: one pinned
    model is the point, and free-tier models may log prompts.
 3. **Manual baseline:** you time 5 manual submissions yourself (recommended, about
