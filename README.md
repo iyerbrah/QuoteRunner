@@ -25,7 +25,7 @@ A commercial insurance broker gets a new small-business account as an email, las
 - **Carriers picked by appetite, in code.** Plain rules check each of 5 carriers' published guides: on the 50 packets, **0** quotes were lost by a skip, and the hit ratio is **75%** against 55% when sending to every carrier.
 - **A browser agent for portals with problems.** Headless Chromium signs in, fills multi-page forms, signs in again when a session expires, resubmits after a 503, and retries a declined deductible once, only within the broker's limit. **100.0%** of 2,039 values reached each portal exactly as approved, **0** invented, **130** portal problems recovered.
 - **The cheapest model that passes.** Three models ran the same smoke evals cheapest first; `gpt-6-luna` was the cheapest to pass every hard bar, so it's pinned, and the numbers here are all on it.
-- **Shipped like a team.** 351 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
+- **Shipped like a team.** 366 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
 
 **Stack:** Python 3.12 · FastAPI · Jinja2 + vanilla JS · Pydantic v2 · OpenAI `gpt-6-luna` (forced tool calls) · Postgres (SQLModel) · pdfplumber · fpdf2 · Playwright · pytest · GitHub Actions · nginx + systemd on an Ubuntu VPS
 
@@ -230,7 +230,7 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 | [`app/routes/`](app/routes/), [`app/templates/`](app/templates/), [`app/static/`](app/static/) | The desk, review page, owner chat, portals, /evals and /ops |
 | [`app/llm.py`](app/llm.py), [`app/config.py`](app/config.py) | The only LLM client (cost per call, spend caps) and the pinned model |
 | [`evals/`](evals/) | Packet generator, the five evals, the bake-off, reference mappings, the PR check and every report |
-| [`tests/`](tests/) | 351 tests with a fake model |
+| [`tests/`](tests/) | 366 tests with a fake model |
 | [`deploy/`](deploy/) | systemd unit, nginx configs, deploy script and the server runbook |
 
 ## Run locally
@@ -257,7 +257,7 @@ Without `DATABASE_URL` the app uses a SQLite file in `data/`; set it to a Postgr
 
 ## Deploy
 
-The live site runs on an Ubuntu VPS behind Cloudflare and nginx: uvicorn under systemd, Postgres, and Playwright's Chromium. A redeploy is `deploy/deploy.sh`: pull, install, install the browser, restart, health check, stopping at the first failure. [deploy/README.md](deploy/README.md) has the first-time setup.
+The live site runs on an Ubuntu VPS behind Cloudflare and nginx: uvicorn under systemd, Postgres, and Playwright's Chromium. A redeploy is `deploy/deploy.sh`: pull, install, install the browser, restart, health check, stopping at the first failure. Merging to `main` runs the same steps automatically once CI passes: a GitHub Actions job connects as a restricted user whose key can only run a root-owned deploy script, which goes back to the previous commit if the health check fails. [deploy/README.md](deploy/README.md) has the first-time setup.
 
 ## License
 

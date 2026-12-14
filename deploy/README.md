@@ -109,6 +109,8 @@ Then open https://quoterunner.ramiyer.tech.
 
 ## Every redeploy
 
+Merging to `main` deploys by itself (below). By hand, on the server:
+
 ```bash
 cd /opt/quoterunner && ./deploy/deploy.sh
 ```
@@ -116,6 +118,36 @@ cd /opt/quoterunner && ./deploy/deploy.sh
 It pulls, installs requirements and the matching Chromium, restarts the service and checks
 `/healthz`, stopping at the first failure. `/healthz` returns the model and the commit, so you
 can see which code is live.
+
+## Deploys from GitHub
+
+After CI passes on a push to `main`, [.github/workflows/deploy.yml](../.github/workflows/deploy.yml)
+SSHes to the server as `qrdeploy` and passes the commit. That user's key can run one thing:
+`/usr/local/sbin/quoterunner-deploy <commit>` (root-owned, from
+[server/quoterunner-deploy](server/quoterunner-deploy)). It fetches the commit, refuses it unless
+it's on `main`, moves `/opt/quoterunner`'s `main` to it, installs requirements and Chromium as
+`ram`, restarts, and waits for `/healthz` to report that commit. If it doesn't within 60 s, it
+goes back to the commit before and the deploy fails. It also refuses to run if someone edited
+tracked files on the server. `deploy.sh` keeps working by hand.
+
+- **Roll back:** Actions → Deploy → Run workflow with an older SHA from `main`, or on the server
+  `sudo /usr/local/sbin/quoterunner-deploy rollback`.
+- **History:** `/var/lib/quoterunner-deploy/history`.
+- **GitHub settings:** the `DEPLOY_SSH_KEY` secret (private key), the `DEPLOY_HOST` variable
+  (the server's IP: the hostname goes through Cloudflare, which doesn't pass SSH) and
+  `DEPLOY_KNOWN_HOSTS` (the server's pinned host key; the runner uses `StrictHostKeyChecking=yes`).
+
+One-time setup on the server, with the public half of the key:
+
+```bash
+cd /opt/quoterunner && git pull --ff-only
+sudo bash deploy/server/setup-github-deploy.sh /path/to/quoterunner_deploy.pub
+```
+
+It installs the script, creates `qrdeploy` (no password, no shell access: its key runs only the
+deploy script) and one sudoers line for exactly that script. It's a separate user from Jhola's
+`deploy`, whose setup rewrites that user's key file. Re-run it after changing
+`deploy/server/quoterunner-deploy`, since the installed copy doesn't update itself.
 
 ## Day to day
 
