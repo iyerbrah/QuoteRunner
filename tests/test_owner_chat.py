@@ -7,6 +7,7 @@ from app import llm
 from app.agent import owner_chat
 from app.agent.intake import summary_message
 from app.agent.workflow import Candidate, Source, SubmissionState, set_answer
+from fakes import ext, run
 
 DOC = Source(kind="document", document_name="a.eml", document_kind="Email", quote="...")
 
@@ -62,3 +63,73 @@ def test_answers_flow_back_with_the_owner_as_source(monkeypatch):
     assert changes == [("num_employees", None, 12)]
     assert "num_employees" not in state.conflicts
     assert state.sources["num_employees"][0].kind == "owner" and state.sources["num_employees"][0].message == 1
+
+
+# --- The live miss: third-party delivery was recorded as "Offers delivery: No" ---------------
+SWIGGY = "yes we do delivery through swiggy-type apps, not our own drivers"
+
+
+def at_delivery_question() -> SubmissionState:
+    state = from_documents()
+    state.conflicts.clear()
+    set_answer(state, "num_employees", 12, DOC)
+    state.owner_chat = owner_chat.start(state, "Lone Star Pizza")
+    assert state.owner_chat.last_asked == "offers_delivery"
+    return state
+
+
+def test_the_delivery_question_asks_about_apps_too():
+    ask = owner_chat.start(at_delivery_question(), "Lone Star Pizza").messages[0]["content"]
+    assert "own drivers" in ask and "apps" in ask
+    from app.agent.intake import EXTRACT_PROMPT, extraction_tool
+    schema = extraction_tool()["function"]["parameters"]["properties"]["values"]["properties"]
+    assert "apps" in schema["offers_delivery"]["description"]
+    assert schema["delivery_method"]["enum"] == ["own drivers", "third-party apps", "both"]
+    assert "Swiggy" in EXTRACT_PROMPT
+
+
+def test_third_party_delivery_is_recorded_as_yes_with_a_note(monkeypatch):
+    state = at_delivery_question()
+    run(monkeypatch, ext({"offers_delivery": True, "delivery_method": "third-party apps"}))
+    reply, changes = owner_chat.reply(state, SWIGGY, session_id=None)
+    assert state.answers["offers_delivery"] is True
+    assert state.answers["delivery_method"] == "third-party apps"
+    assert ("offers_delivery", None, True) in changes
+    assert state.sources["delivery_method"][0].kind == "owner"
+    assert "Offers delivery: Yes (through third-party apps)" in reply   # the recap the owner sees
+
+
+def test_a_detail_the_owner_did_not_say_is_dropped(monkeypatch):
+    state = at_delivery_question()
+    # The model picks "own drivers", but the owner said the opposite.
+    run(monkeypatch, ext({"offers_delivery": True, "delivery_method": "own drivers"}))
+    reply, _ = owner_chat.reply(state, SWIGGY, session_id=None)
+    assert state.answers["offers_delivery"] is True and "delivery_method" not in state.answers
+    assert "Offers delivery: Yes\n" in reply
+
+
+def test_a_plain_yes_records_no_detail(monkeypatch):
+    state = at_delivery_question()
+    run(monkeypatch, ext({"offers_delivery": True, "delivery_method": "third-party apps"}))
+    owner_chat.reply(state, "yes we deliver", session_id=None)
+    assert state.answers["offers_delivery"] is True and "delivery_method" not in state.answers
+
+
+def test_an_unclear_yes_no_gets_a_follow_up_never_a_guess(monkeypatch):
+    state = at_delivery_question()
+    fake = run(monkeypatch, ext({"offers_delivery": False}, uncertain=["offers_delivery"]),
+               ext({"offers_delivery": True}))
+    reply, changes = owner_chat.reply(state, "only sometimes, it depends", session_id=None)
+    assert "offers_delivery" not in state.answers and changes == []
+    assert state.owner_chat.last_asked == "offers_delivery"
+    assert "wasn't a clear yes or no" in fake.reply_calls[-1]["messages"][0]["content"]
+    owner_chat.reply(state, "ok yes, we deliver on weekends", session_id=None)
+    assert state.answers["offers_delivery"] is True
+
+
+def test_still_unclear_after_two_tries_is_left_for_the_broker(monkeypatch):
+    state = at_delivery_question()
+    run(monkeypatch, ext(uncertain=["offers_delivery"]), ext({"offers_delivery": True}, uncertain=["offers_delivery"]))
+    owner_chat.reply(state, "hmm", session_id=None)
+    owner_chat.reply(state, "kind of?", session_id=None)
+    assert "offers_delivery" not in state.answers and "offers_delivery" in state.unknown

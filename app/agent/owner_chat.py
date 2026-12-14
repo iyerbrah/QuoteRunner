@@ -64,6 +64,11 @@ def reply(state: SubmissionState, text: str, session_id: Optional[str]) -> tuple
             old = current if field in state.answers else None
             set_answer(state, field, value, Source(kind="owner", message=message_number, quote=text[:300]))
             changes.append((field, old, value))
+    for field, value in chat.details.items():   # e.g. delivery_method: "third-party apps"
+        if state.answers.get(field) != value:
+            old = state.answers.get(field)
+            set_answer(state, field, value, Source(kind="owner", message=message_number, quote=text[:300]))
+            changes.append((field, old, value))
     for field in chat.unknown:
         if field not in state.answers and field not in state.unknown:
             state.unknown.append(field)
