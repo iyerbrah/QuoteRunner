@@ -359,7 +359,7 @@ table.compare th[scope=row] { text-align: left; font-weight: 400; }
 /* The run theatre: one lane per carrier, side by side; stacked on a phone */
 .run-summary { font-size: 15px; color: var(--ink-2); }
 .run-summary.done { font: 500 14px/1.5 var(--mono); color: var(--ink); }
-.lanes { display: grid; gap: 14px; grid-template-columns: repeat(var(--lanes, 3), minmax(0, 1fr)); align-items: start; }
+.lanes { display: grid; gap: 14px; grid-template-columns: repeat(var(--lanes, 3), minmax(0, 440px)); align-items: start; }
 @media (max-width: 1100px) { .lanes { grid-template-columns: repeat(min(var(--lanes, 3), 3), minmax(0, 1fr)); } }
 @media (max-width: 860px) { .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .lanes { grid-template-columns: 1fr; } }
