@@ -43,6 +43,8 @@
     });
     if (document.activeElement !== note) note.value = memo.note;
     showSignoff(memo);
+    // Other parts of the page (e.g. the proposal link) can listen for this.
+    root.dispatchEvent(new CustomEvent("memo:change", { detail: memo, bubbles: true }));
   }
 
   async function send(body) {

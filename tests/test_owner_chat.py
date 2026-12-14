@@ -85,7 +85,7 @@ def test_the_delivery_question_asks_about_apps_too():
     schema = extraction_tool()["function"]["parameters"]["properties"]["values"]["properties"]
     assert "apps" in schema["offers_delivery"]["description"]
     assert schema["delivery_method"]["enum"] == ["own drivers", "third-party apps", "both"]
-    assert "Swiggy" in EXTRACT_PROMPT
+    assert "delivery apps" in EXTRACT_PROMPT and "collecting orders themselves is not delivery" in EXTRACT_PROMPT
 
 
 def test_third_party_delivery_is_recorded_as_yes_with_a_note(monkeypatch):

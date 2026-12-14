@@ -136,15 +136,16 @@ Rules:
   out of values.
 - A plain "no", "none" or "zero" IS an answer (false or 0), not unknown.
 - Yes/no questions: record true or false only when the reply clearly answers
-  the question as asked. If it is mixed, conditional or doesn't say
-  ("BYOB only", "sometimes", "depends"), record your best reading in values
-  AND list the field in uncertain_fields; the agent will ask again.
-- Something they used to do but stopped is false. Something they do only
-  some of the time is true ("beer and wine on weekends" serves alcohol).
+  the question as asked. If it is mixed, conditional, or leaves it open
+  ("kind of", "depends what you mean", "does that count?"), record your best
+  reading in values AND list the field in uncertain_fields; the agent will
+  ask again rather than guess.
+- Something they used to do but stopped is false. Something they do on only
+  some days is still true.
 - offers_delivery means any delivery to customers: their own drivers OR
-  apps like DoorDash, Uber Eats or Swiggy. Customers picking up orders
-  themselves is not delivery. If they say who delivers, also record
-  delivery_method.
+  delivery apps (DoorDash, Uber Eats, Grubhub and the like). Customers
+  collecting orders themselves is not delivery. If they say who delivers,
+  also record delivery_method.
 - If the customer corrects an earlier answer, record the new value.
 - Numbers are plain integers: "1.2M" -> 1200000, "a dozen" -> 12.
 - industry_category: the closest category for what the business does, or

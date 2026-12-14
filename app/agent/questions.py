@@ -135,7 +135,7 @@ class Detail(BaseModel):
 DETAILS = {d.field: d for d in [
     Detail(field="delivery_method", label="Who delivers", parent="offers_delivery",
            describe="(restaurant only) Who makes the deliveries, only if the customer said so: their own "
-                    "drivers, third-party apps (DoorDash, Uber Eats, Swiggy, Grubhub...), or both.",
+                    "drivers, third-party apps (DoorDash, Uber Eats, Grubhub...), or both.",
            choices={"own drivers": ["own driver", "our driver", "our drivers", "my driver", "our staff",
                                     "ourselves", "we drive", "in-house", "in house"],
                     "third-party apps": ["apps", "an app", "the app", "app-based", "doordash", "door dash", "uber", "swiggy", "zomato", "grubhub",
