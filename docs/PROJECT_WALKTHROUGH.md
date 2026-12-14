@@ -263,18 +263,38 @@ check the deploy files (`test_deploy.py`, `test_github_deploy.py`).
 
 ## Added this sprint
 
-Built this sprint; none of it is covered by an eval report yet:
+Each of the first three has one eval run so far; treat the numbers as a first
+measurement, not a range.
 
-- a rule-based advice memo for the broker (`app/agent/advice.py`): coverage
-  gaps, quote sanity checks and loss flags;
-- a live run feed, the "run theatre", showing each carrier being worked;
-- carrier follow-up questions routed back to the owner or broker;
-- a sixth, unfamiliar portal handled by a model fallback whose action set is
-  validated in code;
-- a client proposal PDF;
-- a `/replay` page.
+- **The broker memo** (`app/agent/advice.py`, plain rules): coverage gaps,
+  quote sanity checks, loss flags and a recommendation.
+  [advice-1.json](../evals/reports/advice-1.json): 27 of 27 expected flags
+  raised, 0 extra, the recommendation right in 4 of 4 cases. Caveat, from the
+  report itself: the expected flags were written by the same author as the
+  rules, so it shows the rules do what they say, not that a second broker
+  would agree; and 4 cases are too few to generalise. Known gap: no rule asks
+  about a kitchen's fire suppression.
+- **Owner-chat hard answers**
+  ([owner-cases-1.json](../evals/reports/owner-cases-1.json)): 12 answers a
+  form gets wrong (delivery through apps vs own drivers, "we used to", BYOB),
+  sent to the real chat agent; 11 of 12 passed, $0.0028 of agent cost. The
+  miss: "2 full time plus my wife helps" was recorded as 2 employees instead of
+  a follow-up question. The simulated owner now runs on `gpt-5.4-nano`
+  (`SIM_MODEL` in `app/config.py`), a different model from the agent.
+- **The unfamiliar portal** (Bramblecote Mutual; `app/agent/fallback.py`):
+  [unseen-1.json](../evals/reports/unseen-1.json), 8 packets in Chromium with
+  the real model: 8 of 8 outcomes as the carrier's rules dictate, 7 of 7
+  premiums matching its rating, 90 of 90 values as approved, 0 invented, 0
+  steps refused, $0.0068. Near miss, from the report's notes: an earlier run
+  read one decline from the "Outcome" row instead of the underwriter's note,
+  so the broker wouldn't have seen the reason; the scorer now checks it. No
+  model step was refused in either run, so the refusal paths are proven by
+  `tests/test_fallback.py` with a scripted model, not by the eval.
 
-Talk about these as working code, not measured results, until their eval reports are committed.
+Built this sprint without an eval of their own: the live run feed (the "run
+theatre"), carrier follow-up questions routed to the owner or broker, the
+client proposal PDF, and the `/replay` page (a reconstructed recording, and it
+says so).
 
 ## Known limits, said plainly
 

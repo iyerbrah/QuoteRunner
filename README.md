@@ -207,15 +207,19 @@ In the old design a single mapping call sent 11 invented values to carriers (roo
 
 </details>
 
-### New this sprint: not yet in the numbers above
+### New this sprint
 
-These parts were built in the latest sprint. Each gets a row here only from a committed report; until then the slot says so.
+Three smaller evals for what the latest sprint added. Each is one run, so read them as a first measurement, not a range.
 
 | Eval | What it measures | Report | Result |
 | --- | --- | --- | --- |
-| Owner chat, delivery cases (E3) | The chat's answers about delivery: own drivers vs third-party apps, read into the right field | `evals/reports/run-*.json` | <!-- TODO(lead): fill from the committed E3 run with the delivery personas --> **TODO** |
-| Broker memo (advice) | Expected memo flags and the recommendation per sample packet, plain rules, no model | [evals/reports/advice-1.json](evals/reports/advice-1.json) | <!-- TODO(lead): fill from advice-1.json summary (precision, recall, recommendations correct, cases) --> **TODO** |
-| Unfamiliar portal (Bramblecote) | Quotes reached through the bounded fallback; steps refused; anything binding pressed | `evals/reports/unseen-*.json` | <!-- TODO(lead): fill from the committed unseen-portal report --> **TODO** |
+| Owner chat, hard answers | 12 owner answers a form gets wrong (delivery through apps vs own drivers, "we used to", BYOB, "my wife helps"), each sent to the real chat agent: the right value recorded, or a follow-up asked when the answer can't settle it | [evals/reports/owner-cases-1.json](evals/reports/owner-cases-1.json) | **11 of 12** passed, **$0.0028** of agent cost for all 12 |
+| Broker memo | The memo's flags and recommendation on the three sample packets and the live Golden Kitchen case, with hand-written quotes, against flags a broker would expect; plain rules, no model | [evals/reports/advice-1.json](evals/reports/advice-1.json) | **27 of 27** expected flags raised, **0** extra, recommendation right in **4 of 4** cases |
+| Unfamiliar portal | 8 packets through Bramblecote Mutual's portal, which the agent has never seen, in Chromium with the real model choosing each step | [evals/reports/unseen-1.json](evals/reports/unseen-1.json) | **8 of 8** outcomes as Bramblecote's rules dictate, **7 of 7** premiums matching its rating, **90 of 90** values as approved, **0** invented, **0** steps refused, **$0.0068** |
+
+- **The owner-chat miss:** told "2 full time plus my wife helps", the agent recorded 2 employees instead of asking whether the wife counts. The simulated owner in the E3 runs now plays on `gpt-5.4-nano` (`SIM_MODEL` in [app/config.py](app/config.py)), a different model from the agent, so the agent isn't graded by a copy of itself.
+- **The memo's caveat:** the expected flags were written by the same author as the rules, so this checks the rules do what they say, not that a second broker would agree; and 4 cases are too few to say anything about unseen businesses. A gap it doesn't cover yet: no rule asks about a kitchen's fire suppression, though Golden Kitchen has deep fryers and a grease-fire claim.
+- **The portal's near miss:** an earlier run of the same 8 packets the same day read one decline from the "Outcome" row ("Not eligible") instead of the underwriter's note, so the broker wouldn't have seen the carrier's reason; the scorer now checks the reference number and the decline reason. No model step was refused in either run; the refusal paths (a button that isn't there, anything that binds or pays, the step limit) are covered by [tests/test_fallback.py](tests/test_fallback.py) with a scripted model.
 
 ### Business metrics
 
