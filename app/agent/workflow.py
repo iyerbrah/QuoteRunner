@@ -94,6 +94,9 @@ class SubmissionState(BaseModel):
     quotes: list[dict] = []
     approved: bool = False
     timing: dict[str, str] = {}          # created, extracted, review_opened, approved, submitted, finished
+    advice: dict = {}                    # the broker memo: edits, dismissed flags, sign-off (lane 1)
+    followups: list[dict] = []           # carrier questions routed to the owner or broker (lane 2)
+    document_errors: list[dict] = []     # documents whose extraction failed: {"document", "message"} (lane 2)
 
 
 # ---------------------------------------------------------------------------
