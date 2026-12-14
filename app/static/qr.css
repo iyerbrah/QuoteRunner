@@ -401,3 +401,19 @@ table.compare th[scope=row] { text-align: left; font-weight: 400; }
   .foot a { display: inline-block; padding: 8px 0; }
   .page-head { padding-top: 24px; }
 }
+
+/* Carrier follow-ups (lane 2's _followup.html): a carrier asked for one more fact */
+.followups { display: grid; gap: 10px; margin-top: 12px; }
+.followup { border: 1px solid var(--line); border-left: 2px solid var(--warn); border-radius: 8px; padding: 12px 14px; background: var(--card); }
+.followup[data-state=answered] { border-left-color: var(--accent); }
+.followup[data-state=sent] { border-left-color: var(--line); }
+.followup-q { font-weight: 500; }
+.followup-form { display: grid; gap: 6px; margin-top: 10px; max-width: 420px; }
+.followup-form label { font-size: 13.5px; color: var(--ink-2); }
+.followup-form .btn { justify-self: start; margin-top: 4px; }
+.followup-a { margin-top: 6px; }
+.followup .muted { margin-top: 6px; font-size: 13.5px; }
+.followup .btn.go { margin-top: 8px; }
+.followup-error { margin-top: 8px; }
+.owner-page .followup-form { max-width: none; }
+.owner-page .followup-form input, .owner-page .followup-form select { font-size: 16px; min-height: 44px; }

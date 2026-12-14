@@ -206,3 +206,21 @@ def test_the_owner_page_is_just_the_mark_the_business_and_the_chat(client):
     assert 'class="docket"' in page and html.escape(view["name"]) in page and 'id="owner-chat"' in page
     assert 'aria-label="Main"' not in page and "Built by" not in page and "hood-toggle" not in page
     assert web.config.PRODUCTION_MODEL not in page
+
+
+# ---------------------------------------------------------------------------
+# Carrier follow-ups (lane 2's partial) on the review page and the owner page
+# ---------------------------------------------------------------------------
+def test_a_carriers_question_shows_on_review_and_on_the_owner_page(client):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from test_followups import forget
+    sid = approved(client, "restaurant")["id"]
+    forget(sid, "years_in_business")
+    view = client.post(f"/api/submissions/{sid}/submit").json()
+    question = html.escape(view["followups"][0]["question"])
+    review = client.get(f"/submissions/{sid}").text
+    assert 'class="followups"' in review and question in review
+    owner = TestClient(app).get(view["owner"]["url"]).text
+    assert 'class="followups"' in owner and question in owner and "Send to your broker" in owner
