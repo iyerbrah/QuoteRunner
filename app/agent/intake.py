@@ -34,8 +34,8 @@ from app.agent.schema import BASE_FIELD_GROUP, GROUPS, US_STATES, Submission, va
 
 GREETING = ("Hi! I'll help you put together a business insurance application. "
             "Tell me about your business in a sentence or two: what you do, where, and how big.")
-DONE_MESSAGE = ("Thanks, your application is complete. Press “Get quotes from 3 carriers” and "
-                "I'll send it to each carrier's portal.")
+OWNER_DONE = ("Thanks, that's everything. I've sent your answers to your broker, who will review the "
+              "application before it goes to any insurer.")
 # How many recent chat messages each LLM call sees. Extraction sees only the
 # last question and the customer's answer: with more, the model re-extracts
 # the whole conversation and can resurrect or overwrite old answers.
@@ -60,7 +60,7 @@ class IntakeState(BaseModel):
     questions_asked: int = 0
     messages: list[dict] = []         # [{"role": "user" | "assistant", "content": ...}]
     quotes: list[dict] = []           # carrier results, once the customer asks for quotes
-    done_message: str = DONE_MESSAGE  # what we say once they confirm the summary
+    done_message: str = OWNER_DONE  # what we say once they confirm the summary
     not_in_summary: list[str] = []    # fields someone else confirms (e.g. the documents' values)
     details: dict[str, str] = {}      # volunteered details, e.g. {"delivery_method": "third-party apps"}
     unclear: dict[str, int] = {}      # yes/no or choice fields -> how many answers were unclear

@@ -14,12 +14,10 @@ headcount better than last year's dec page. The broker still approves it.
 
 from typing import Optional
 
-from app.agent.intake import IntakeState, handle_message
+from app.agent.intake import OWNER_DONE, IntakeState, handle_message
 from app.agent.questions import PRIORITY, applicable_industry_questions, next_question
 from app.agent.workflow import Source, SubmissionState, owner_gaps, set_answer
 
-OWNER_DONE = ("Thanks, that's everything. I've sent your answers to your broker, who will review the "
-              "application before it goes to any insurer.")
 
 
 def owner_fields(answers: dict) -> list[str]:

@@ -5,7 +5,7 @@ scripted extractions, so these test our logic, not the model.
 
 import pytest
 
-from app.agent.intake import (DONE_MESSAGE, EXTRACT_CONTEXT, build_submission, grounded,
+from app.agent.intake import (OWNER_DONE, EXTRACT_CONTEXT, build_submission, grounded,
                               handle_message, new_state)
 from app.agent.schema import Submission
 from fakes import ROOF_DETAILS, ROOFER, ROOFER_MESSAGE, ext, run
@@ -244,7 +244,7 @@ def test_summary_leaves_out_industry_other(monkeypatch):
 
 def test_approval_moves_to_done(monkeypatch):
     state, _ = complete_roofer(monkeypatch, ext(approve=True))
-    assert handle_message(state, "yes, all correct") == DONE_MESSAGE
+    assert handle_message(state, "yes, all correct") == OWNER_DONE
     assert state.status == "done"
 
 

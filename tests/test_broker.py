@@ -241,3 +241,21 @@ def test_no_empty_owner_request_once_nothing_is_missing(client):
     view = approved(client, "restaurant")
     page = client.get(f"/submissions/{view['id']}").text
     assert "Ask the owner</strong> for ." not in page
+
+
+def test_who_delivers_shows_under_the_delivery_question():
+    from app.agent.workflow import Source, SubmissionState
+    from app.routes.broker import submission_view
+    from types import SimpleNamespace
+    from datetime import datetime, timezone
+    state = SubmissionState(answers={"industry_category": "restaurant", "offers_delivery": True,
+                                     "delivery_method": "third-party apps"})
+    src = Source(kind="owner", message=3)
+    state.sources = {"offers_delivery": [src], "delivery_method": [src]}
+    row = SimpleNamespace(id="x", name="Golden Kitchen", status="needs_info", sample=None,
+                          created_at=datetime.now(timezone.utc), owner_token="t")
+    view = submission_view(row, state, [], [])
+    ops = next(s for s in view["sections"] if s["title"] == "Operations")
+    fields = [f["field"] for f in ops["fields"]]
+    assert fields[fields.index("offers_delivery") + 1] == "delivery_method"
+    assert ops["fields"][fields.index("delivery_method")]["value"] == "third-party apps"

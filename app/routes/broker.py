@@ -40,7 +40,7 @@ from app.agent import appetite, followups, outputs, owner_chat, run_feed, submit
 from app.agent.docs_intake import extract_packet, validate_any
 from app.agent.documents import KIND_LABELS, DocumentError, ParsedDocument, parse
 from app.agent.intake import find_question, format_value, label
-from app.agent.questions import (ACORD_QUESTIONS, BROKER_REQUIRED, PRIORITY,
+from app.agent.questions import (ACORD_QUESTIONS, BROKER_REQUIRED, DETAILS, PRIORITY,
                                  applicable_industry_questions, industry_categories)
 from app.agent.schema import US_STATES
 from app.agent.workflow import (SENT_STATUSES, Source, SubmissionState, applicable_fields, approval_blockers,
@@ -161,6 +161,10 @@ def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Do
     for title, fields in SECTIONS:
         if fields is None:
             fields = [q.field for q in applicable_industry_questions(state.answers)]
+            # A detail the owner gave (e.g. who delivers) sits right under its yes/no question.
+            fields = [g for f in fields for g in [f] + [d.field for d in DETAILS.values()
+                                                       if d.parent == f and d.field in state.answers]]
+            shown = shown | {d for d in DETAILS if d in state.answers}
         rows = [field_view(state, f) for f in fields if f in shown]
         if rows:
             sections.append({"title": title, "fields": rows})
