@@ -21,6 +21,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ValidationError, computed_field
 
+from app.agent.intake import format_value, label
 from app.agent.rules import coded_risk_flags, recommend_coverage
 from app.agent.submit import QuoteResult
 from app.agent.workflow import Claim, SubmissionState
@@ -31,6 +32,10 @@ FREQUENT_CLAIMS = 3           # this many claims in 3 years is high frequency (2
 TREND_FACTOR = 1.25           # latest year's losses above 1.25x the average of the two before: rising
 
 GROUPS = ("coverage", "quote", "loss")
+# The application field each rules.py risk flag rests on, for its basis line.
+RISK_FIELDS = {"roof_height": "roof_max_height_ft", "hot_work": "uses_torch_down",
+               "subcontractor_certificates": "subcontracted_pct", "daycare_pool": "has_pool",
+               "bar_exposure": "alcohol_sales_pct"}
 SEVERITIES = ("high", "medium", "info")
 
 
@@ -183,7 +188,7 @@ def coverage_flags(state: SubmissionState) -> list[Flag]:
         why = ("Texas lets most private employers opt out, but going without it is risky."
                if a.get("state") == "TX" else "Most states require it once there are employees.")
         flags.append(Flag(code="workers_comp", group="coverage", severity="medium",
-                          title="Has employees: workers' compensation isn't in these quotes.",
+                          title="Has employees, and workers' compensation is a separate policy.",
                           detail=f"{why} Confirm the owner has it, or quote it.",
                           basis=cited(state, "num_employees", f"Employees: {a['num_employees']:,}")))
 
@@ -200,8 +205,10 @@ def coverage_flags(state: SubmissionState) -> list[Flag]:
         if code == "multiple_claims":
             continue
         title, _, detail = text.partition(": ")
+        field = RISK_FIELDS.get(code)
+        basis = cited(state, field, f"{label(field)}: {format_value(field, a[field])}") if field in a else ""
         flags.append(Flag(code=code, group="coverage", severity="medium", title=title + ".",
-                          detail=detail[:1].upper() + detail[1:]))
+                          detail=detail[:1].upper() + detail[1:], basis=basis))
     return flags
 
 

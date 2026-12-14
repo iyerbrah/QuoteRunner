@@ -161,3 +161,10 @@ def test_memo_json_has_flag_ids_and_coverage():
 def test_unreadable_quotes_are_skipped():
     memo = advice.build_memo(kitchen({"carrier": "x"}, quote()))
     assert memo.recommendation.carrier == "granite"
+
+
+def test_risk_flags_say_what_they_rest_on():
+    state = SubmissionState()
+    for field, value in {"industry_category": "roofing", "roof_max_height_ft": 45}.items():
+        set_answer(state, field, value, POLICY)
+    assert flag(advice.build_memo(state), "roof_height").basis == "Tallest roof worked on (ft): 45 (Prior policy p.1)"
