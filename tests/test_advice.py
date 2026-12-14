@@ -64,6 +64,44 @@ def test_restaurant_coverage_gaps_and_losses():
     assert flag(memo, "claim_frequency").severity == "high"   # 3 in the 3 years before 01/24/2027
 
 
+def test_fryers_and_a_grease_fire_claim_ask_about_the_hood_system():
+    memo = advice.build_memo(kitchen(quote(), has_deep_fryers=True))
+    fire = flag(memo, "kitchen_fire_suppression")
+    assert fire.group == "coverage" and fire.severity == "high"       # a kitchen fire is on the loss run
+    assert "hood suppression system" in fire.detail
+    assert "Deep fryers: Yes (Prior policy p.1)" in fire.basis
+    assert "10/15/2024 claim" in fire.basis and "Loss run p.1" in fire.basis
+
+
+def test_fryers_alone_are_a_medium_question_and_no_fryers_no_fire_no_flag():
+    no_fire = SubmissionState()
+    for field, value in {**KITCHEN, "has_deep_fryers": True}.items():
+        set_answer(no_fire, field, value, POLICY)
+    assert flag(advice.build_memo(no_fire), "kitchen_fire_suppression").severity == "medium"
+
+    plain = SubmissionState()
+    for field, value in {**KITCHEN, "has_deep_fryers": False}.items():
+        set_answer(plain, field, value, POLICY)
+    assert "kitchen_fire_suppression" not in codes(advice.build_memo(plain))
+
+
+def test_a_grease_fire_without_fryers_still_asks_and_other_industries_never_do():
+    memo = advice.build_memo(kitchen(has_deep_fryers=False))
+    assert flag(memo, "kitchen_fire_suppression").basis.startswith("10/15/2024 claim")
+    roofer = kitchen(industry_category="roofing")
+    assert "kitchen_fire_suppression" not in codes(advice.build_memo(roofer))
+
+
+def test_kitchen_fire_reads_the_row_words():
+    def claim(words):
+        return Claim(date_of_loss="2024-01-01", description="", incurred_usd=1, status="closed",
+                     source=Source(kind="document", document_name="l.pdf", quote=words))
+    assert advice.is_kitchen_fire(claim("C-1 01/01/2024 Kitchen grease fire Open $32,100"))
+    assert advice.is_kitchen_fire(claim("Fire in the fryer, smoke damage"))
+    assert not advice.is_kitchen_fire(claim("Slip and fall - customer"))
+    assert not advice.is_kitchen_fire(claim("Wildfire smoke closure"))
+
+
 def test_third_party_delivery_still_raises_hired_and_non_owned_auto():
     memo = advice.build_memo(kitchen(offers_delivery=True, delivery_method="third-party apps"))
     hnoa = flag(memo, "hired_non_owned_auto")

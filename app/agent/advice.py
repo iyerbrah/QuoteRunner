@@ -16,6 +16,7 @@ and the sign-off (approved, approved_at).
 Every threshold is a named constant here, so a broker can read and argue with it.
 """
 
+import re
 from datetime import date, datetime, timedelta
 from typing import Literal, Optional
 
@@ -127,6 +128,21 @@ def open_claims(state: SubmissionState) -> list[Claim]:
     return [c for c in state.claims if c.status == "open"]
 
 
+def claim_words(claim: Claim) -> str:
+    """The loss-run row's own words when we have them (its checked quote), else the description."""
+    return (claim.source.quote or claim.description).strip()
+
+
+KITCHEN_FIRE = re.compile(r"\b(grease|kitchen|fryer|hood|cooking|stove|range)\b.{0,20}\bfire\b|"
+                          r"\bfire\b.{0,20}\b(grease|kitchen|fryer|hood|cooking|stove|range)\b", re.I)
+
+
+def is_kitchen_fire(claim: Claim) -> bool:
+    """A loss-run row about a cooking fire: "Kitchen grease fire", "fire in the fryer". Reads the row's
+    quote and its short description (written from that row)."""
+    return bool(KITCHEN_FIRE.search(f"{claim.source.quote}\n{claim.description}"))
+
+
 # ---------------------------------------------------------------------------
 # Coverage gaps, per industry
 # ---------------------------------------------------------------------------
@@ -183,6 +199,21 @@ def coverage_flags(state: SubmissionState) -> list[Flag]:
                           title="Childcare liability usually excludes abuse and molestation.",
                           detail="Quote abuse and molestation cover separately, with a limit the owner can live with.",
                           basis=basis))
+
+    if category == "restaurant":
+        fire_claims = [c for c in state.claims if is_kitchen_fire(c)]
+        if a.get("has_deep_fryers") is True or fire_claims:
+            facts = [cited(state, "has_deep_fryers", "Deep fryers: Yes")] if a.get("has_deep_fryers") is True else []
+            facts += [f"{us_date(date.fromisoformat(c.date_of_loss))} claim: {claim_words(c)} "
+                      f"({c.source.short()})" for c in fire_claims]
+            flags.append(Flag(code="kitchen_fire_suppression", group="coverage",
+                              severity="high" if fire_claims else "medium",
+                              title="Cooks with grease, so carriers will ask about the hood fire-suppression system."
+                              if not fire_claims else "Has had a kitchen fire, and cooks with grease.",
+                              detail="Ask the owner whether the cooking line has an automatic (UL 300) hood "
+                                     "suppression system, when it was last serviced, and how often the hood and "
+                                     "ducts are cleaned.",
+                              basis="; ".join(facts)))
 
     if a.get("num_employees"):
         why = ("Texas lets most private employers opt out, but going without it is risky."

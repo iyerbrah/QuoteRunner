@@ -330,3 +330,20 @@ def test_scripted_roofing_conversation_reaches_done_with_valid_submission(monkey
     assert any("40 ft" in f for f in sub.flags) and any("Torch-down" in f for f in sub.flags)
     assert "Commercial Auto" in [r.policy for r in sub.recommended_coverage]
     assert state.questions_asked == 12  # 13 customer messages; the last one finished it
+
+
+def test_the_prompt_treats_a_helper_added_to_a_headcount_as_uncertain():
+    """The owner-cases miss: "2 full time plus my wife helps" was recorded as 2 instead of asked."""
+    from app.agent.intake import EXTRACT_PROMPT
+    assert '"2 full time plus my\n  wife helps"' in EXTRACT_PROMPT
+    assert "uncertain_fields, so the agent checks whether that person counts" in EXTRACT_PROMPT
+
+
+def test_a_headcount_marked_uncertain_is_checked_not_recorded(monkeypatch):
+    run(monkeypatch, ext({"num_employees": 2}, uncertain=["num_employees"]))
+    state = new_state()
+    state.last_asked = "num_employees"
+    reply = handle_message(state, "2 full time plus my wife helps")
+    assert "num_employees" not in state.answers
+    assert state.pending == {"num_employees": 2}
+    assert reply.startswith("Just to check, I have Employees: 2.")

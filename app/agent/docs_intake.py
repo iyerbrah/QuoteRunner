@@ -47,8 +47,11 @@ Rules:
   ("$1.2M" -> 1200000, "twelve" -> 12), YYYY-MM-DD for dates, two-letter codes for
   states, true or false for yes/no facts.
 - effective_date: the date the new policy should start, as the document states it
-  ("effective 1/1/2027", "renews on March 3, 2027", "eff 02/01/2027"). Not the dates of
-  an expiring policy's period on a declarations page.
+  ("effective 1/1/2027", "renews on March 3, 2027", "eff 02/01/2027"). A renewal date
+  IS the effective date: "renews on December 24, 2026" -> 2026-12-24, whatever its year,
+  even though the current policy ends that day. Always record it when a letter or email
+  states it. Only a declarations page's printed policy period ("Policy period: A to B")
+  is not an effective date.
 - A prior policy's declarations page: record the named insured (business_name), mailing
   address, FEIN, the carrier (prior_carrier), policy number (expiring_policy_number),
   premium (expiring_premium), limits, deductible, and any rating figures it shows

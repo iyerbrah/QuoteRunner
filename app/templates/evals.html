@@ -65,6 +65,41 @@
   </section>
   {% endif %}
 
+  {% set fe = latest_report("followups") %}
+  {% if fe %}
+  {% set fs = fe.summary %}
+  <section class="block" aria-labelledby="followups-h">
+    <h2 id="followups-h">When a carrier asks for more (E7)</h2>
+    <p class="sub">Each approved application goes through the app's own API: approved, sent to all 5 portals in
+      {{ "headless Chromium" if fe.config.driver == "browser" else "plain HTTP" }}, and every carrier that answers "needs info"
+      is one case. Code checks that the question names the missing facts and goes to the right person, that bad answers
+      are refused and change nothing, that the answer is stored with its source and audited, and that only that carrier
+      is tried again, with the decision its rules dictate. Follow-ups run {{ fe.created_at[:10] }}, on the applications
+      of document run {{ fe.config.docs_run }}.</p>
+    <div class="grid c4">
+      <div class="card stat {% if fs.cases_all_checks_passed < fs.cases %}warn{% endif %}"><div class="n">{{ fs.cases_all_checks_passed }}/{{ fs.cases }}</div><div class="d">carrier questions with every check passed</div>
+        <div class="s">{{ fs.checks_passed }}/{{ fs.checks_run }} checks · {{ fs.businesses_with_a_question }} of {{ fs.businesses }} businesses had a question</div></div>
+      <div class="card stat"><div class="n">{{ fs.per_check.routed_right.passed }}/{{ fs.per_check.routed_right.of }}</div><div class="d">asked of the right person</div>
+        <div class="s">{{ fs.to_owner }} to the owner · {{ fs.to_broker }} to the broker</div></div>
+      <div class="card stat {% if fs.invented_after_resubmit %}bad{% endif %}"><div class="n">{{ fs.invented_after_resubmit }}</div><div class="d">invented values after resubmitting</div>
+        <div class="s">{{ fs.values_correct_after_resubmit | pct(1) }} of {{ fs.values_checked_after_resubmit }} values right · {{ fs.per_check.only_that_carrier.passed }}/{{ fs.per_check.only_that_carrier.of }} resent to that carrier only</div></div>
+      <div class="card stat"><div class="n">{{ fs.businesses_quoted_only_after_a_followup }}</div><div class="d">businesses quoted only after a follow-up</div>
+        <div class="s">{{ fs.outcomes.quoted }} quoted · {{ fs.outcomes.declined }} declined · {{ fs.outcomes.needs_info }} asked again after the answer</div></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th>Check</th><th class="num">Passed</th></tr></thead>
+      <tbody>{% for name, c in fs.per_check.items() %}<tr><td class="mono">{{ name }}</td>
+        <td class="num mono">{{ c.passed }}/{{ c.of }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if fs.failed %}<p class="sub" style="margin-top:12px">Misses: {{ fs.failed | join("; ") }}.</p>{% endif %}
+    <ul class="eval-notes">
+      <li>{{ fs.asked_again_for_a_fact_already_answered }} of {{ fs.cases }} questions asked for a fact already answered for
+        another carrier on the same submission: the loop asks once per carrier, not once per fact.</li>
+      {% for n in fe.config.notes %}<li>{{ n }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if a %}
   <section class="block" aria-labelledby="appetite-h">
     <h2 id="appetite-h">Choosing carriers (E4)</h2>

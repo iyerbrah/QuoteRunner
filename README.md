@@ -48,7 +48,7 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 | 1 | Receive the submission | Read the email, the prior policy, the loss runs | Reads each document (text PDFs, emails) with page and character offsets |
 | 2 | Build the application | Re-key 30–60 fields into the agency system | Extracts every fact with its source; flags documents that disagree; computes loss totals from the claim rows |
 | 3 | Fill the gaps | Email the client, wait, re-key | Sends the owner a link to a chat that asks only for what's missing |
-| 4 | Check it | Eyeball it | Review page: each value opens the document at the highlighted words; edit, settle conflicts, approve |
+| 4 | Check it | Eyeball it | Review page: each value opens the document with the cited words underlined; edit, settle conflicts, approve |
 | 5 | Pick markets | From memory of each carrier's appetite | Checks every carrier's published guide: send, skip with the rule, or unsure |
 | 6 | Submit | Log in to each portal and type it all again | Works every portal in a browser, from the approved application only, live on screen; a carrier's follow-up question goes back to the owner or the broker |
 | 7 | Advise | Read every quote against the request and the loss run | Compares premium, limits, deductible, exclusions and expiry; the memo flags gaps and problems and recommends one, for the broker to sign off |

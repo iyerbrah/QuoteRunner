@@ -62,7 +62,7 @@ documents -> cited application -> owner fills gaps -> broker approves
 ### Reading documents: `app/agent/documents.py`
 `parse()` turns an upload into a `ParsedDocument`: text plus the character
 offset where each page starts. Offsets exist so a quote can be shown as "page
-2" and highlighted in place. Text PDFs go through pdfplumber (`read_pdf()`),
+2" and underlined in place. Text PDFs go through pdfplumber (`read_pdf()`),
 emails through the standard library (`read_email()`). A PDF with no text layer
 is refused instead of guessed at. `detect_kind()` labels each document email,
 prior policy or loss run from its own words.

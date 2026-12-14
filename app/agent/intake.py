@@ -135,6 +135,10 @@ Rules:
   "my accountant would know"), list the field in unknown_fields and leave it
   out of values.
 - A plain "no", "none" or "zero" IS an answer (false or 0), not unknown.
+- A count with someone added on whose status is unclear ("2 full time plus my
+  wife helps", "4 and my son pitches in", "6, more in summer") is uncertain:
+  record the number they gave in values AND list the field in
+  uncertain_fields, so the agent checks whether that person counts.
 - Yes/no questions: record true or false only when the reply clearly answers
   the question as asked. If it is mixed, conditional, or leaves it open
   ("kind of", "depends what you mean", "does that count?"), record your best
