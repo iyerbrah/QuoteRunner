@@ -50,6 +50,25 @@ def coverage_gaps(memo: dict) -> list[dict]:
             if f.get("group") == "coverage" and (f.get("id") or f.get("code")) not in dismissed]
 
 
+def us_date(iso: str) -> str:
+    """'2027-01-24' -> '01/24/2027' (how the carriers write dates); anything else as it is."""
+    parts = str(iso or "").split("-")
+    return f"{parts[1]}/{parts[2]}/{parts[0]}" if len(parts) == 3 and all(x.isdigit() for x in parts) else str(iso or "")
+
+
+def expiry_warnings(state: SubmissionState, memo: dict, shown: list[dict]) -> dict[str, str]:
+    """carrier slug -> the sentence for an option whose quote runs out before the policy would
+    start (the memo's quote_expires_before_effective flag, unless the broker dismissed it)."""
+    dismissed = set(memo.get("dismissed") or [])
+    flagged = {f.get("carrier") for f in memo.get("flags") or []
+               if f.get("code") == "quote_expires_before_effective"
+               and (f.get("id") or f"{f.get('code')}:{f.get('carrier')}") not in dismissed}
+    start = us_date(state.answers.get("effective_date", ""))
+    return {r["slug"]: f"This quote is valid until {r['expires_on']}, before the policy would start on {start}; "
+                       f"your broker will ask the carrier for a later expiry."
+            for r in shown if r["slug"] in flagged and r["expires_on"] and start}
+
+
 def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
     memo = as_dict(memo)
     quoted = options(state)
@@ -63,12 +82,19 @@ def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
         f"General liability: {money(req['limit_per_occurrence'])} each occurrence, {money(req['limit_aggregate'])} "
         f"aggregate, with a {money(req['deductible'])} deductible."), new_x="LMARGIN", new_y="NEXT")
 
+    expiring: dict[str, str] = {}
     pdf.section(f"Your options ({len(quoted)})")
     if quoted:
         pdf.table(["Carrier", "Annual premium", "Each occurrence", "Aggregate", "Deductible", "Valid until"],
                   [[r["carrier"], money(r["premium"]), money(r["limit_per_occurrence"]), money(r["limit_aggregate"]),
                     money(r["deductible"]), r["expires_on"] or "-"] for r in quoted],
                   [44, 28, 30, 28, 26, 30])
+        expiring = expiry_warnings(state, memo, quoted)
+        for r in quoted:
+            if r["slug"] in expiring:
+                pdf.ln(1)
+                pdf.set_font(FONT, "B", 8.5)
+                pdf.multi_cell(0, 4.5, latin(f"{r['carrier']}: {expiring[r['slug']]}"), new_x="LMARGIN", new_y="NEXT")
         notes = memo.get("exclusion_notes") or {}
         for r in quoted:
             if not r["exclusions"]:
@@ -111,6 +137,10 @@ def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
 
     pdf.section("Next steps")
     pdf.set_font(FONT, "", 9)
-    for i, step in enumerate(NEXT_STEPS, 1):
+    steps = list(NEXT_STEPS)
+    for r in quoted:
+        if r["slug"] in expiring:
+            steps.insert(1, f"Your broker asks {r['carrier']} to extend its quote past {us_date(state.answers.get('effective_date', ''))}.")
+    for i, step in enumerate(steps, 1):
         pdf.multi_cell(0, 4.5, latin(f"{i}. {step}"), new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())

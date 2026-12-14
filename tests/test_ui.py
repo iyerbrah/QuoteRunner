@@ -290,3 +290,24 @@ def test_the_desk_links_to_the_replay(client):
     page = client.get("/").text
     assert 'href="/replay"' in page and "Watch it work" in page
     assert client.get("/replay").status_code == 200
+
+
+def test_the_proposal_says_when_a_quote_runs_out_before_the_policy_starts():
+    state = quoted_state()
+    state.answers["effective_date"] = "2027-01-24"
+    state.quotes[0]["expires_on"] = "01/13/2027"
+    memo = FakeMemo(True)
+    memo.data["flags"].append({"code": "quote_expires_before_effective", "id": "quote_expires_before_effective:granite",
+                               "group": "quote", "severity": "high", "carrier": "granite",
+                               "title": "Granite: valid until 01/13/2027", "detail": "", "basis": ""})
+    text = pdf_text(proposal.proposal_pdf("Golden Kitchen", state, memo))
+    assert ("This quote is valid until 01/13/2027, before the policy would start on 01/24/2027; "
+            "your broker will ask the carrier for a later expiry.") in " ".join(text.split())
+    assert "Your broker asks Granite to extend its quote past 01/24/2027." in " ".join(text.split())
+    memo.data["dismissed"] = ["quote_expires_before_effective:granite"]
+    assert "later expiry" not in pdf_text(proposal.proposal_pdf("Golden Kitchen", state, memo))
+
+
+def pdf_text(body: bytes) -> str:
+    with pdfplumber.open(io.BytesIO(body)) as pdf:
+        return "\n".join(p.extract_text() for p in pdf.pages)
