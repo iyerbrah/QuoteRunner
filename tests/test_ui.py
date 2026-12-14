@@ -235,3 +235,38 @@ def test_a_carriers_question_shows_on_review_and_on_the_owner_page(client):
     assert 'class="followups"' in review and question in review
     owner = TestClient(app).get(view["owner"]["url"]).text
     assert 'class="followups"' in owner and question in owner and "Send to your broker" in owner
+
+
+# ---------------------------------------------------------------------------
+# The evals page reads the newer reports (numbers come from the files)
+# ---------------------------------------------------------------------------
+def test_evals_shows_the_unseen_advice_and_owner_case_reports():
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from app import eval_reports
+    from app.main import app
+    page = html.unescape(TestClient(app).get("/evals").text)
+    unseen = eval_reports.unseen_report()
+    advice = web.latest_report("advice")
+    cases = web.latest_report("owner-cases")
+    assert unseen and advice and cases
+    assert "A portal the agent has never seen (E6)" in page
+    assert f"{unseen['summary']['statuses_as_the_rules_dictate']}/{unseen['summary']['packets']}" in page
+    assert f"{advice['summary']['true_positives']}/{advice['summary']['n_expected']}" in page
+    assert f"{cases['summary']['passed']}/{cases['summary']['cases']}" in page
+    for miss in (r for r in cases["results"] if not r["passed"]):     # misses are shown, not hidden
+        assert miss["case"] in page and miss["problem"] in page
+    assert json.loads((eval_reports.REPORTS_DIR / "owner-cases-1.json").read_text())   # the file it read
+
+
+def test_latest_report_is_none_without_files(tmp_path, monkeypatch):
+    from app import eval_reports
+    monkeypatch.setattr(eval_reports, "REPORTS_DIR", tmp_path)
+    assert web.latest_report("advice") is None
+
+
+def test_iso_utc_adds_z_only_when_there_is_no_offset():
+    assert web.iso_utc("2026-12-14T09:48:21+00:00") == "2026-12-14T09:48:21+00:00"
+    assert web.iso_utc("2026-12-14T09:48:21") == "2026-12-14T09:48:21Z"

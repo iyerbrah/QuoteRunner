@@ -28,7 +28,7 @@
       {% if memo and memo.approved %}<a class="btn ghost sm" href="/submissions/{{ s.id }}/proposal.pdf">Client proposal</a>{% endif %}
       {% if s.approved %}
       {% set approval = s.events | selectattr("action", "equalto", "approved") | first %}
-      <span class="notice ok">Approved by you{% if approval %} at <time class="mono" datetime="{{ approval.at }}Z">{{ approval.at[11:16] }}</time> UTC{% endif %}. Nothing goes to a carrier before this.</span>
+      <span class="notice ok">Approved by you{% if approval %} at <time class="mono" datetime="{{ approval.at | iso_utc }}">{{ approval.at[11:16] }}</time> UTC{% endif %}. Nothing goes to a carrier before this.</span>
       {% else %}
       <button class="btn go" id="approve" type="button" {% if s.blockers %}disabled{% endif %}>Approve application</button>
       {% endif %}
@@ -228,7 +228,7 @@
     <div class="section-title"><h3>Audit trail</h3><span class="muted mono" style="font-size:12px">{{ s.events | length }} events</span></div>
     <ul class="timeline">
       {% for e in s.events %}
-      <li><time datetime="{{ e.at }}Z">{{ e.at[11:16] }}</time>
+      <li><time datetime="{{ e.at | iso_utc }}">{{ e.at[11:16] }}</time>
         <div><span class="who">{{ e.actor | actor }}</span>{{ e.action }}{% if e.field %} <strong>{{ e.field }}</strong>{% endif %}
           {% if e.old or e.new %}<span class="mono">{% if e.old %}{{ e.old }} → {% endif %}{{ e.new or "" }}</span>{% endif %}
           {% if e.detail %}<div class="muted" style="font-size:13px">{{ e.detail | friendly }}</div>{% endif %}</div></li>

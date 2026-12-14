@@ -73,7 +73,7 @@
             <td><a href="/submissions/{{ r.id }}">{{ r.name }}</a>{% if r.sample %} <span class="muted">· sample</span>{% endif %}</td>
             <td><span class="badge" data-s="{{ r.status }}">{{ r.status | status }}</span></td>
             <td class="num">{% if m.carriers_sent %}{{ m.quotes }}/{{ m.carriers_sent }}{% else %}–{% endif %}</td>
-            <td class="mono"><time datetime="{{ r.created_at.isoformat() }}Z">{{ r.created_at.strftime("%d %b %H:%M") }} UTC</time></td>
+            <td class="mono"><time datetime="{{ r.created_at | iso_utc }}">{{ r.created_at.strftime("%d %b %H:%M") }} UTC</time></td>
           </tr>
         {% endfor %}
         </tbody>

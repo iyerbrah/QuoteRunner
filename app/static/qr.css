@@ -417,3 +417,5 @@ table.compare th[scope=row] { text-align: left; font-weight: 400; }
 .followup-error { margin-top: 8px; }
 .owner-page .followup-form { max-width: none; }
 .owner-page .followup-form input, .owner-page .followup-form select { font-size: 16px; min-height: 44px; }
+.eval-notes { margin: 12px 0 0; padding-left: 20px; max-width: 90ch; color: var(--ink-2); font-size: 14.5px; }
+.eval-notes li { margin-top: 6px; }

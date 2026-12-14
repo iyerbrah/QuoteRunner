@@ -98,6 +98,26 @@ def memo_for(submission) -> Optional[dict]:
         return None
 
 
+def latest_report(prefix: str) -> Optional[dict]:
+    """The newest committed eval report evals/reports/<prefix>-N.json, or None. The evals page
+    reads every number from these files; none is typed into a template."""
+    import json
+
+    from app import eval_reports
+    paths = [p for p in eval_reports.REPORTS_DIR.glob(f"{prefix}-*.json")
+             if re.fullmatch(rf"{re.escape(prefix)}-\d+\.json", p.name)]
+    if not paths:
+        return None
+    newest = max(paths, key=lambda p: int(p.stem.rsplit("-", 1)[1]))
+    return json.loads(newest.read_text())
+
+
+def iso_utc(value) -> str:
+    """A <time datetime> value: stored times may or may not carry their offset; add Z only if not."""
+    text = value.isoformat() if hasattr(value, "isoformat") else str(value or "")
+    return text if re.search(r"(Z|[+-]\d\d:\d\d)$", text) else text + "Z"
+
+
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters["pct"] = lambda x, digits=0: f"{x * 100:.{digits}f}%"
 templates.env.filters["label"] = label
@@ -106,11 +126,13 @@ templates.env.filters["status"] = humanize
 templates.env.filters["industry"] = industry
 templates.env.filters["friendly"] = friendly
 templates.env.filters["actor"] = actor
+templates.env.filters["iso_utc"] = iso_utc
 templates.env.globals["label"] = label
 templates.env.globals["site_url"] = config.SITE_URL
 templates.env.globals["production_model"] = config.PRODUCTION_MODEL
 templates.env.globals["status_labels"] = {**STATUS_LABELS, **{f"industry:{k}": v for k, v in INDUSTRY_LABELS.items()}}
 templates.env.globals["memo_for"] = memo_for
+templates.env.globals["latest_report"] = latest_report
 
 
 def error(status_code: int, message: str) -> JSONResponse:
