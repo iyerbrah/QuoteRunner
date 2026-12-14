@@ -1,0 +1,3423 @@
+{
+  "created_at": "2026-12-14T13:51:25+00:00",
+  "config": {
+    "agent_model": "gpt-6-luna",
+    "offline": false,
+    "driver": "browser",
+    "hazards": true,
+    "docs_run": 7,
+    "git_commit": "bca0e11",
+    "broker_retry_max": 2500,
+    "notes": [
+      "Cases are the carriers that answered 'needs info' to an approved application; the true facts come from the packets, as the owner or broker would look them up.",
+      "The model only maps portal fields here (as in E5); the follow-up loop itself is code, so the checks measure that code end to end through the app's API.",
+      "Known weakness, counted in asked_again_for_a_fact_already_answered: when several carriers ask for the same fact, each question goes to the owner or broker, even after the first answer.",
+      "'not sure' is only tried on fields with a format (numbers, dates, yes/no, choices); a free-text answer such as an address has nothing to check it against.",
+      "The expected routing (OWNER_KNOWS in evals/followup_eval.py) was written by the same author as app/agent/followups.py."
+    ]
+  },
+  "summary": {
+    "businesses": 50,
+    "businesses_with_a_question": 21,
+    "cases": 58,
+    "to_owner": 50,
+    "to_broker": 8,
+    "unanswerable": 0,
+    "asked_again_for_a_fact_already_answered": 32,
+    "resubmitted": 58,
+    "outcomes": {
+      "quoted": 31,
+      "declined": 22,
+      "needs_info": 5,
+      "not_offered": 0,
+      "error": 0
+    },
+    "cases_all_checks_passed": 58,
+    "checks_passed": 865,
+    "checks_run": 865,
+    "per_check": {
+      "question_opened": {
+        "passed": 58,
+        "of": 58
+      },
+      "names_the_missing_fields": {
+        "passed": 58,
+        "of": 58
+      },
+      "routed_right": {
+        "passed": 58,
+        "of": 58
+      },
+      "question_audited": {
+        "passed": 58,
+        "of": 58
+      },
+      "bad_answers_refused": {
+        "passed": 58,
+        "of": 58
+      },
+      "refusals_changed_nothing": {
+        "passed": 58,
+        "of": 58
+      },
+      "answer_accepted": {
+        "passed": 58,
+        "of": 58
+      },
+      "answer_is_the_truth": {
+        "passed": 58,
+        "of": 58
+      },
+      "answer_cited": {
+        "passed": 58,
+        "of": 58
+      },
+      "answer_audited": {
+        "passed": 58,
+        "of": 58
+      },
+      "resubmitted": {
+        "passed": 58,
+        "of": 58
+      },
+      "only_that_carrier": {
+        "passed": 58,
+        "of": 58
+      },
+      "outcome_as_the_rules": {
+        "passed": 58,
+        "of": 58
+      },
+      "answered_fact_reached_the_carrier": {
+        "passed": 53,
+        "of": 53
+      },
+      "resubmit_audited": {
+        "passed": 58,
+        "of": 58
+      }
+    },
+    "values_checked_after_resubmit": 701,
+    "values_correct_after_resubmit": 0.9943,
+    "invented_after_resubmit": 0,
+    "businesses_quoted_only_after_a_followup": 16,
+    "failed": [],
+    "setup_failures": 0,
+    "cost_usd": 0.01423,
+    "minutes": 6.4
+  },
+  "setup_failures": [],
+  "rows": [
+    {
+      "packet_id": 1,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 6350,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 1,
+      "industry": "daycare",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 9380,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 1,
+      "industry": "daycare",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Transporting children needs a commercial auto policy we don't write.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "children_capacity": "correct",
+        "swimming_pool": "correct",
+        "transports_children": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 2,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "needs_info",
+      "expected_outcome": "needs_info",
+      "premium": null,
+      "reason": "Granite Mutual needs: Annual revenue.",
+      "fields": {},
+      "answered_at_carrier": {}
+    },
+    {
+      "packet_id": 2,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 2,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 11070,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct",
+        "incurred_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "gross_sales_thousands": "correct"
+      }
+    },
+    {
+      "packet_id": 2,
+      "industry": "restaurant",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 17950,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "total_incurred": "correct",
+        "open_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "annual_revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 2,
+      "industry": "restaurant",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 9180,
+      "reason": "",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "seats": "correct",
+        "prior_losses": "correct",
+        "open_claims": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 4,
+      "industry": "roofing",
+      "carrier": "ridgeline",
+      "round": 1,
+      "missing_fields": [
+        "subcontracted_pct"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Ridgeline Contractors needs one more fact: work subcontracted (%).",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "not_a_value": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than half the work subcontracted.",
+      "fields": {
+        "firm_name": "correct",
+        "fein": "correct",
+        "state": "correct",
+        "trade": "correct",
+        "years_experience": "correct",
+        "crew_size": "correct",
+        "receipts": "correct",
+        "max_roof_height": "correct",
+        "torch_applied": "correct",
+        "subs_used": "correct",
+        "subs_pct": "correct",
+        "effective": "correct",
+        "occ": "correct",
+        "agg": "correct",
+        "ded": "correct",
+        "claims_3yr": "correct",
+        "open_claims": "correct"
+      },
+      "answered_at_carrier": {
+        "subs_pct": "correct"
+      }
+    },
+    {
+      "packet_id": 5,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "needs_info",
+      "expected_outcome": "needs_info",
+      "premium": null,
+      "reason": "Granite Mutual needs: Annual revenue.",
+      "fields": {},
+      "answered_at_carrier": {}
+    },
+    {
+      "packet_id": 5,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 2,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 9100,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct",
+        "incurred_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "gross_sales_thousands": "correct"
+      }
+    },
+    {
+      "packet_id": 5,
+      "industry": "daycare",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 15230,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "total_incurred": "correct",
+        "open_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "annual_revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 5,
+      "industry": "daycare",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Transporting children needs a commercial auto policy we don't write.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "children_capacity": "correct",
+        "swimming_pool": "correct",
+        "transports_children": "correct",
+        "prior_losses": "correct",
+        "open_claims": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 6,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 2300,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct",
+        "incurred_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "mailing_address": "correct"
+      }
+    },
+    {
+      "packet_id": 13,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Losses incurred above $50,000 in 3 years.",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct",
+        "incurred_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "mailing_address": "correct"
+      }
+    },
+    {
+      "packet_id": 14,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 9280,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 14,
+      "industry": "restaurant",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 18180,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "liquor_percent": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 14,
+      "industry": "restaurant",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Alcohol above 40% of sales is outside our BOP program.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "seats": "correct",
+        "alcohol_percent": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 15,
+      "industry": "other",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 1 loss in 3 years is outside our appetite.",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 15,
+      "industry": "other",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 1680,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 15,
+      "industry": "other",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "We only write restaurants, daycares, retail stores and offices.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 16,
+      "industry": "roofing",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Working heights above 40 ft are outside our appetite.",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "max_height_ft": "correct",
+        "hot_work": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 16,
+      "industry": "roofing",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 28990,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "roof_height_ft": "correct",
+        "torch_down": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 16,
+      "industry": "roofing",
+      "carrier": "ridgeline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr",
+        "open_claims"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Ridgeline Contractors needs 2 more facts: claims in last 3 years and open claims.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "not_a_value": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 24330,
+      "reason": "",
+      "fields": {
+        "firm_name": "correct",
+        "fein": "correct",
+        "state": "correct",
+        "trade": "correct",
+        "years_experience": "correct",
+        "crew_size": "correct",
+        "receipts": "correct",
+        "max_roof_height": "correct",
+        "torch_applied": "correct",
+        "subs_used": "correct",
+        "effective": "correct",
+        "occ": "correct",
+        "agg": "correct",
+        "ded": "wrong",
+        "claims_3yr": "correct",
+        "open_claims": "correct"
+      },
+      "answered_at_carrier": {
+        "claims_3yr": "correct",
+        "open_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 29,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 1 loss in 3 years is outside our appetite.",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 29,
+      "industry": "daycare",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 14800,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 29,
+      "industry": "daycare",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "We don't write daycares with a pool.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "children_capacity": "correct",
+        "swimming_pool": "correct",
+        "transports_children": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 34,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 1 loss in 3 years is outside our appetite.",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 34,
+      "industry": "restaurant",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 68630,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "wrong"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 34,
+      "industry": "restaurant",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Our BOP program is for businesses under $5M in revenue.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "seats": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 36,
+      "industry": "roofing",
+      "carrier": "ridgeline",
+      "round": 1,
+      "missing_fields": [
+        "subcontracted_pct"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Ridgeline Contractors needs one more fact: work subcontracted (%).",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "not_a_value": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than half the work subcontracted.",
+      "fields": {
+        "firm_name": "correct",
+        "fein": "correct",
+        "state": "correct",
+        "trade": "correct",
+        "years_experience": "correct",
+        "crew_size": "correct",
+        "receipts": "correct",
+        "max_roof_height": "correct",
+        "torch_applied": "correct",
+        "subs_used": "correct",
+        "subs_pct": "correct",
+        "effective": "correct",
+        "occ": "correct",
+        "agg": "correct",
+        "ded": "correct",
+        "claims_3yr": "correct",
+        "open_claims": "correct"
+      },
+      "answered_at_carrier": {
+        "subs_pct": "correct"
+      }
+    },
+    {
+      "packet_id": 37,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "We don't write risks in California or New York.",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 37,
+      "industry": "daycare",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 11020,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 37,
+      "industry": "daycare",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "We don't write daycares with a pool.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "children_capacity": "correct",
+        "swimming_pool": "correct",
+        "transports_children": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 38,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "needs_info",
+      "expected_outcome": "needs_info",
+      "premium": null,
+      "reason": "Granite Mutual needs: Annual revenue.",
+      "fields": {},
+      "answered_at_carrier": {}
+    },
+    {
+      "packet_id": 38,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 2,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 1 loss in 3 years is outside our appetite.",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct",
+        "incurred_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "gross_sales_thousands": "correct"
+      }
+    },
+    {
+      "packet_id": 38,
+      "industry": "restaurant",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 24220,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "total_incurred": "correct",
+        "open_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "annual_revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 38,
+      "industry": "restaurant",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 2 losses in 3 years.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "seats": "correct",
+        "prior_losses": "correct",
+        "open_claims": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 39,
+      "industry": "other",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 5340,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 39,
+      "industry": "other",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 7260,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "wrong"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 39,
+      "industry": "other",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "We only write restaurants, daycares, retail stores and offices.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 40,
+      "industry": "roofing",
+      "carrier": "ridgeline",
+      "round": 1,
+      "missing_fields": [
+        "subcontracted_pct"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Ridgeline Contractors needs one more fact: work subcontracted (%).",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "not_a_value": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 7980,
+      "reason": "",
+      "fields": {
+        "firm_name": "correct",
+        "fein": "correct",
+        "state": "correct",
+        "trade": "correct",
+        "years_experience": "correct",
+        "crew_size": "correct",
+        "receipts": "correct",
+        "max_roof_height": "correct",
+        "torch_applied": "correct",
+        "subs_used": "correct",
+        "subs_pct": "correct",
+        "effective": "correct",
+        "occ": "correct",
+        "agg": "correct",
+        "ded": "correct",
+        "claims_3yr": "correct",
+        "open_claims": "correct"
+      },
+      "answered_at_carrier": {
+        "subs_pct": "correct"
+      }
+    },
+    {
+      "packet_id": 42,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 5270,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 42,
+      "industry": "restaurant",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 8030,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 42,
+      "industry": "restaurant",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 3380,
+      "reason": "",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "seats": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 43,
+      "industry": "other",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "needs_info",
+      "expected_outcome": "needs_info",
+      "premium": null,
+      "reason": "Granite Mutual needs: Annual revenue.",
+      "fields": {},
+      "answered_at_carrier": {}
+    },
+    {
+      "packet_id": 43,
+      "industry": "other",
+      "carrier": "granite",
+      "round": 2,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 8150,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct",
+        "incurred_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "gross_sales_thousands": "correct"
+      }
+    },
+    {
+      "packet_id": 43,
+      "industry": "other",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 11120,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "total_incurred": "correct",
+        "open_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "wrong"
+      },
+      "answered_at_carrier": {
+        "annual_revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 43,
+      "industry": "other",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "We only write restaurants, daycares, retail stores and offices.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "prior_losses": "correct",
+        "open_claims": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 45,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 1520,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 45,
+      "industry": "daycare",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 2240,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 45,
+      "industry": "daycare",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 1310,
+      "reason": "",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "children_capacity": "correct",
+        "swimming_pool": "correct",
+        "transports_children": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 46,
+      "industry": "restaurant",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 1 loss in 3 years is outside our appetite.",
+      "fields": {
+        "insured_name": "correct",
+        "fein": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "losses_3yr": "correct"
+      }
+    },
+    {
+      "packet_id": 46,
+      "industry": "restaurant",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 36490,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_claims": "correct"
+      }
+    },
+    {
+      "packet_id": 46,
+      "industry": "restaurant",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "prior_claims_3yr"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: claims in last 3 years.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "prior_claims_3yr"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "More than 2 losses in 3 years.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "seats": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "prior_losses": "correct"
+      }
+    },
+    {
+      "packet_id": 49,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 1,
+      "missing_fields": [
+        "mailing_address"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: mailing address.",
+      "asked": "broker",
+      "expected_asked": "broker",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "owner_on_broker_question": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "needs_info",
+      "expected_outcome": "needs_info",
+      "premium": null,
+      "reason": "Granite Mutual needs: Annual revenue.",
+      "fields": {},
+      "answered_at_carrier": {}
+    },
+    {
+      "packet_id": 49,
+      "industry": "daycare",
+      "carrier": "granite",
+      "round": 2,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Granite Mutual needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 30100,
+      "reason": "",
+      "fields": {
+        "insured_name": "correct",
+        "mailing_address": "correct",
+        "risk_state": "correct",
+        "business_class": "correct",
+        "yrs_in_business": "correct",
+        "full_time_employees": "correct",
+        "gross_sales_thousands": "correct",
+        "owned_autos": "correct",
+        "policy_effective": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct",
+        "losses_3yr": "correct"
+      },
+      "answered_at_carrier": {
+        "gross_sales_thousands": "correct"
+      }
+    },
+    {
+      "packet_id": 49,
+      "industry": "daycare",
+      "carrier": "harborline",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Harborline Specialty needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "quoted",
+      "expected_outcome": "quoted",
+      "premium": 44450,
+      "reason": "",
+      "fields": {
+        "applicant_legal_name": "correct",
+        "location_state": "correct",
+        "operations": "correct",
+        "class_code": "correct",
+        "effective_date": "correct",
+        "annual_revenue": "correct",
+        "headcount": "correct",
+        "prior_claims": "correct",
+        "each_occurrence": "correct",
+        "general_aggregate": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "annual_revenue": "correct"
+      }
+    },
+    {
+      "packet_id": 49,
+      "industry": "daycare",
+      "carrier": "lakeside",
+      "round": 1,
+      "missing_fields": [
+        "annual_revenue_usd"
+      ],
+      "checks": {
+        "question_opened": true,
+        "names_the_missing_fields": true,
+        "routed_right": true,
+        "question_audited": true,
+        "bad_answers_refused": true,
+        "refusals_changed_nothing": true,
+        "answer_accepted": true,
+        "answer_is_the_truth": true,
+        "answer_cited": true,
+        "answer_audited": true,
+        "resubmitted": true,
+        "only_that_carrier": true,
+        "outcome_as_the_rules": true,
+        "answered_fact_reached_the_carrier": true,
+        "resubmit_audited": true
+      },
+      "notes": [],
+      "question": "Lakeside Commercial needs one more fact: annual revenue.",
+      "asked": "owner",
+      "expected_asked": "owner",
+      "already_answered": [
+        "annual_revenue_usd"
+      ],
+      "refused": {
+        "empty": true,
+        "edit_unasked_field": true
+      },
+      "outcome": "declined",
+      "expected_outcome": "declined",
+      "premium": null,
+      "reason": "Our BOP program is for businesses under $5M in revenue.",
+      "fields": {
+        "business_name": "correct",
+        "state": "correct",
+        "business_type": "correct",
+        "years_operating": "correct",
+        "start_date": "correct",
+        "revenue": "correct",
+        "employees": "correct",
+        "children_capacity": "correct",
+        "swimming_pool": "correct",
+        "transports_children": "correct",
+        "prior_losses": "correct",
+        "occurrence_limit": "correct",
+        "aggregate_limit": "correct",
+        "deductible": "correct"
+      },
+      "answered_at_carrier": {
+        "revenue": "correct"
+      }
+    }
+  ]
+}
