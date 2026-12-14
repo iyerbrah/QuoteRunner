@@ -65,3 +65,19 @@ def test_every_static_script_and_stylesheet_carries_the_commit():
         for ref in re.findall(r'/static/[\w\-/]+\.(?:css|js)[^"\']*', page.read_text()):
             assert "?v={{ asset_v }}" in ref, f"{page}: {ref}"
     assert templates.env.globals["asset_v"] == COMMIT
+
+
+def test_the_landing_demo_is_a_silent_loop_that_waits_to_be_seen():
+    """The hero video: muted, looping, inline on phones, never autoplay in the markup (site.js plays
+    it only while visible, and not at all under prefers-reduced-motion), every file stamped."""
+    from pathlib import Path
+    page = Path("app/templates/queue.html").read_text()
+    video = page[page.index("<video"):page.index("</video>")]
+    for attr in ("muted", "loop", "playsinline", 'poster="/static/demo/run-poster.jpg?v={{ asset_v }}"'):
+        assert attr in video
+    assert "autoplay" not in video
+    assert 'src="/static/demo/run.webm?v={{ asset_v }}"' in video and 'src="/static/demo/run.mp4?v={{ asset_v }}"' in video
+    js = Path("app/static/site.js").read_text()
+    assert "prefers-reduced-motion: reduce" in js and "IntersectionObserver" in js
+    for name in ("run.webm", "run.mp4", "run-poster.jpg"):
+        assert (Path("app/static/demo") / name).stat().st_size < 1_500_000

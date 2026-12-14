@@ -19,7 +19,6 @@
   --bad: #a3261f;
   --bad-bg: #f8e3e0;
   --focus: var(--accent);
-  --mark: #f5dd7a;
   --sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --wrap: 1180px;
@@ -31,7 +30,7 @@
   :root {
     --paper: #12110e; --paper-2: #1a1915; --card: #1c1b17; --ink: #f1eee6; --ink-2: #d3cfc4;
     --muted: #a09b8f; --line: #2e2c26; --accent: #8fa8ff; --accent-bg: #1b2240; --ok: #5fd3a5; --ok-bg: #16302a;
-    --warn: #f0b35a; --warn-bg: #33270f; --bad: #ff8a80; --bad-bg: #3a1b18; --mark: #6b5a12;
+    --warn: #f0b35a; --warn-bg: #33270f; --bad: #ff8a80; --bad-bg: #3a1b18;
   }
 }
 
@@ -110,6 +109,10 @@ label { font-weight: 500; }
 .hero { padding: 56px 0 24px; }
 .hero h1 { font-size: clamp(36px, 6vw, 64px); max-width: 18ch; letter-spacing: -0.035em; }
 .hero h1 em { font-style: normal; color: var(--accent); }
+.hero-demo { margin: 32px 0 0; }
+.hero-demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line);
+  border-radius: var(--r); background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgba(22, 21, 15, .35); }
+.hero-demo figcaption { margin-top: 8px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
 h1 { letter-spacing: -0.035em; }
 .lede { margin-top: 18px; font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); max-width: 64ch; }
 .cta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -197,9 +200,14 @@ tr.err td { background: var(--bad-bg); }
 .doc-tabs button { font: 500 13px/1 var(--mono); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--paper); color: var(--ink-2); cursor: pointer; }
 .doc-tabs button[aria-selected=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.doc { font: 400 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card);
-  border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-height: 70vh; overflow: auto; }
-.doc mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.doc { position: relative; font: 400 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 14px 24px;
+  max-height: 70vh; overflow: auto; }
+/* The cited words: underlined in the accent, with a bar in the margin beside their lines (no highlighter). */
+.doc mark { background: none; color: inherit; text-decoration: underline 2px var(--accent);
+  text-underline-offset: 3px; text-decoration-skip-ink: none; }
+.doc .cite-bar { position: absolute; left: 9px; width: 3px; border-radius: 2px; background: var(--accent);
+  pointer-events: none; }
 .doc .page-break { display: block; border-top: 1px dashed var(--line); margin: 10px 0; color: var(--muted); }
 
 .timeline { list-style: none; margin: 0; padding: 0; font-size: 14px; }

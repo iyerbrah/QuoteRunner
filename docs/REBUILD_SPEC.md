@@ -103,7 +103,7 @@ source for every value whichever way it arrived.
 
 - **Queue page:** every submission with its state, gaps, conflicts, appetite
   result and age. A submission opens to the application with a source chip on
-  each value; clicking it shows the highlighted span in the document.
+  each value; clicking it shows the cited span, underlined, in the document.
 - **Edit and approve.** The broker can edit any value (the new source becomes
   `broker edit`), resolve conflicts, and approve. Nothing is sent to a carrier
   before approval: the submit endpoint refuses any other state, and a test

@@ -80,3 +80,18 @@ def test_persona_flag_selects_one(monkeypatch):
     fake_agent(monkeypatch, finish_after=1)
     report = runner.main(["--persona", "7", "--workers", "1"])
     assert [c["persona"]["id"] for c in report["conversations"]] == [7]
+
+
+
+def test_a_fresh_database_never_overwrites_a_committed_report(monkeypatch, tmp_path):
+    """The chat runner numbered reports from the database alone; on a new database it wrote run-1.json again."""
+    from sqlmodel import Session
+    from app.db import EvalRun, get_engine
+    from evals import run as runner
+    (tmp_path / "run-8.json").write_text("{}")
+    monkeypatch.setattr(runner, "REPORTS_DIR", tmp_path)
+    with Session(get_engine()) as db:
+        assert runner.next_run_id(db) == 9                  # the database has no runs yet
+        db.add(EvalRun(id=12, note=None, config_json="{}"))
+        db.commit()
+        assert runner.next_run_id(db) == 13                 # a newer run in the database wins

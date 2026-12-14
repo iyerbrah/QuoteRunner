@@ -12,7 +12,10 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 
 **[Try it with a sample packet →](https://quoterunner.ramiyer.tech/)** · [Watch it work](https://quoterunner.ramiyer.tech/replay) · [How it's built](https://quoterunner.ramiyer.tech/how-it-works) · [Eval results](https://quoterunner.ramiyer.tech/evals) · Built by [Ram Iyer](https://github.com/iyerbrah)
 
-<!-- Screenshots: the lead refreshes these images at the end of the sprint. Keep the file names. -->
+![The recorded Golden Kitchen run, sped up: documents read with sources, the owner's answers, the broker's approval, six carrier portals worked side by side (one never seen before), and the broker memo](docs/run.gif)
+
+<sub>The recorded Golden Kitchen run from [/replay](https://quoterunner.ramiyer.tech/replay), sped up (14 s, made from the replay: no model calls).</sub>
+
 
 | The broker desk | Every value with its source | The agent working the portals |
 | --- | --- | --- |
@@ -22,18 +25,16 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 | --- | --- | --- |
 | ![The quote comparison and the broker memo](docs/compare.jpg) | ![A multi-page carrier portal](docs/portal.jpg) | ![The owner's questions on a phone, with the delivery answer recorded correctly](docs/mobile.jpg) |
 
-<!-- TODO(lead): a GIF of /replay or a live run, e.g. docs/run.gif, once recorded. -->
-
 ## Highlights
 
-- **A source for every value, checked in code.** The model returns each fact with the words that state it. Code keeps it only if those words are really in the document *and* code can read the same value back out of them. Across 50 generated packets: **99.1%–99.2%** of values extracted correctly, **0** invented, and **100.0%** of citations support their value, judged by an independent checker.
+- **A source for every value, checked in code.** The model returns each fact with the words that state it. Code keeps it only if those words are really in the document *and* code can read the same value back out of them. Across 50 generated packets: **99.8%** of values extracted correctly, **0** invented, and **100.0%** of citations support their value, judged by an independent checker.
 - **The broker approves before anything leaves.** Values are edited, conflicts between documents are settled and the application is approved on one page; the submit endpoint refuses anything unapproved, and every action is in an append-only audit trail.
 - **Carriers picked by appetite, in code.** Plain rules check each carrier's published guide: on the 50 packets, **0** quotes were lost by a skip, and the hit ratio is **75%** against 55% when sending to every carrier.
-- **A browser agent for portals with problems.** Headless Chromium signs in, fills multi-page forms, signs in again when a session expires, resubmits after a 503, and retries a declined deductible once, only within the broker's limit. **100.0%** of 2,039 values reached each portal exactly as approved, **0** invented, **130** portal problems recovered.
+- **A browser agent for portals with problems.** Headless Chromium signs in, fills multi-page forms, signs in again when a session expires, resubmits after a 503, and retries a declined deductible once, only within the broker's limit. **100.0%** of 2,081 values reached each portal exactly as approved, **0** invented, **126** portal problems recovered. When a carrier needs a fact, the question goes to the owner or the broker and only that carrier is resubmitted: **865 of 865** checks passed across **58** follow-ups (E7).
 - **A portal it has never seen.** A sixth carrier, Bramblecote, builds its portal differently on purpose. There the model may pick the next step from a short menu (sign in, fill, choose, tick, press, read the result), and code checks each one against the page before the browser does it; nothing that binds, buys, pays or signs is ever pressed.
 - **A broker's memo, written by rules.** Coverage gaps (liquor liability, workers' comp), quote checks (a quote that expires before the policy starts, a premium far below the expiring one, limits cut) and loss-history flags, each with the fact it rests on. The broker edits it and signs off before the client proposal PDF exists.
 - **The cheapest model that passes.** Three models ran the same smoke evals cheapest first; `gpt-6-luna` was the cheapest to pass every hard bar, so it's pinned, and the numbers here are all on it.
-- **Shipped like a team.** 523 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
+- **Shipped like a team.** 541 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0017** of model cost per submission.
 
 **Stack:** Python 3.12 · FastAPI · Jinja2 + vanilla JS · Pydantic v2 · OpenAI `gpt-6-luna` (forced tool calls) · Postgres (SQLModel) · pdfplumber · fpdf2 · Playwright · pytest · GitHub Actions · nginx + systemd on an Ubuntu VPS
 
@@ -48,7 +49,7 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 | 1 | Receive the submission | Read the email, the prior policy, the loss runs | Reads each document (text PDFs, emails) with page and character offsets |
 | 2 | Build the application | Re-key 30–60 fields into the agency system | Extracts every fact with its source; flags documents that disagree; computes loss totals from the claim rows |
 | 3 | Fill the gaps | Email the client, wait, re-key | Sends the owner a link to a chat that asks only for what's missing |
-| 4 | Check it | Eyeball it | Review page: each value opens the document at the highlighted words; edit, settle conflicts, approve |
+| 4 | Check it | Eyeball it | Review page: each value opens the document with the cited words underlined; edit, settle conflicts, approve |
 | 5 | Pick markets | From memory of each carrier's appetite | Checks every carrier's published guide: send, skip with the rule, or unsure |
 | 6 | Submit | Log in to each portal and type it all again | Works every portal in a browser, from the approved application only, live on screen; a carrier's follow-up question goes back to the owner or the broker |
 | 7 | Advise | Read every quote against the request and the loss run | Compares premium, limits, deductible, exclusions and expiry; the memo flags gaps and problems and recommends one, for the broker to sign off |
@@ -90,7 +91,7 @@ flowchart LR
 
 ## Evaluation
 
-All reports are committed in [evals/reports/](evals/reports/) and shown on [/evals](https://quoterunner.ramiyer.tech/evals). Every headline is two full runs of the same agent code, so the ranges below show run-to-run variation.
+All reports are committed in [evals/reports/](evals/reports/) and shown on [/evals](https://quoterunner.ramiyer.tech/evals). Every headline is the latest full run on the final code (14 Dec 2026); earlier runs stay in each history table, so you can see run-to-run variation and what each fix changed.
 
 ### Model choice
 
@@ -106,17 +107,17 @@ All reports are committed in [evals/reports/](evals/reports/) and shown on [/eva
 
 ### Documents (E1 extraction and E2 gap-fill)
 
-`python -m evals.docs_eval` generates 50 submission packets (130 documents: emails in 4 styles, declarations pages and loss runs as text PDFs, some with planted conflicts and some with facts left out) from seeded businesses, runs the real extraction, then has a simulated owner answer the gap-filling chat. Latest runs (2026-12-14, docs runs 4 and 5):
+`python -m evals.docs_eval` generates 50 submission packets (130 documents: emails in 4 styles, declarations pages and loss runs as text PDFs, some with planted conflicts and some with facts left out) from seeded businesses, runs the real extraction, then has a simulated owner answer the gap-filling chat. Latest run (2026-12-14, docs run 7):
 
 | Metric | How it's measured | Result | Bar |
 | --- | --- | --- | --- |
-| Values extracted correctly | Every fact the documents state, against the truth | **99.1%–99.2%** of 912 | ≥ 97% |
+| Values extracted correctly | Every fact the documents state, against the truth | **99.8%** of 912 | ≥ 97% |
 | Invented values | A value for a fact no document states | **0** | 0 |
-| Citations supported | The cited words contain the exact text the generator wrote for that fact, checked independently of the agent | **100.0%** of 1,206–1,218 | 100% |
+| Citations supported | The cited words contain the exact text the generator wrote for that fact, checked independently of the agent | **100.0%** of 1,217 | 100% |
 | Conflicts flagged | Planted disagreements between documents shown to the broker | **100%** of 11 | ≥ 95% |
 | Loss totals | Claims, incurred and open in the last 3 years, computed from the rows | **100%** exact | 100% |
-| Final application | After the owner fills the gaps | **99.5%–99.8%** right, **0** invented, 4.2 owner messages when needed | 0 invented |
-| Cost | Extraction + gap-fill per submission (the simulated owner not included) | **$0.0015** | report |
+| Final application | After the owner fills the gaps | **99.5%** right, **0** invented, 4.4 owner messages when needed | 0 invented |
+| Cost | Extraction + gap-fill per submission (the simulated owner not included) | **$0.0017** | report |
 
 <details>
 <summary><b>What each run caught</b></summary>
@@ -128,22 +129,24 @@ All reports are committed in [evals/reports/](evals/reports/) and shown on [/eva
 | docs 3 | checker fixed. **Failed**: loss runs' insured names were attached as sources for the description | 99.0% | 0 | 99.8% | 99.5% | fail |
 | docs 4 | names never count as evidence of the operations, from any document | 99.2% | 0 | 100.0% | 99.8% | pass |
 | docs 5 | names never count as evidence of the operations, from any document; same code, run again | 99.1% | 0 | 100.0% | 99.5% | pass |
+| docs 6 | the prompt now says a renewal date IS the effective date (6 of docs 5's 7 misses were the effective date, every December renewal among them). **Failed** E2: in one owner chat a bare "Yes." to the summary turned an unknown claim count into 0, the owner couldn't mark it unknown there, and "not sure if own drivers or apps" was recorded as apps | 100.0% | 0 | 100.0% | 99.6% | fail |
+| docs 7 | fixed in code: a number changed at the summary must be one the owner typed, unknown is allowed there, a detail the owner is unsure of isn't recorded | 99.8% | 0 | 100.0% | 99.5% | pass |
 
-Each failure was 1 to 3 citations out of more than 1,200, and each was a real lesson: "Harbor Roofing" is what the business is called, not proof of what it does. The values were right; the sources weren't good enough (once, the checker was the one that was wrong), and in insurance the source is the point.
+Runs 1–3 each failed on 1 to 3 citations out of more than 1,200, and each was a real lesson: "Harbor Roofing" is what the business is called, not proof of what it does. The values were right; the sources weren't good enough (once, the checker was the one that was wrong), and in insurance the source is the point.
 
 </details>
 
 ### The owner chat on its own (E3)
 
-`python -m evals.run` plays 50 simulated owners against the chat the owner link uses, starting from an empty application: each has known facts, 1–2 facts they don't know, and one of 7 speaking styles (terse, rambling, typos, many facts at once, vague numbers, state names spelled out, changing an answer). Runs 7 and 8:
+`python -m evals.run` plays 50 simulated owners against the chat the owner link uses, starting from an empty application: each has known facts, 1–2 facts they don't know, and one of 7 speaking styles (terse, rambling, typos, many facts at once, vague numbers, state names spelled out, changing an answer). Run 9, the first full run with the simulated owner on `gpt-5.4-nano`, a different model from the agent (runs 7 and 8 used the agent's own model, which made it easier):
 
 | Metric | Result | Bar |
 | --- | --- | --- |
-| Field accuracy | **100.0%** | ≥ 95% |
+| Field accuracy | **98.8%** | ≥ 95% |
 | Invented values | **0** in 50 conversations | 0 |
-| Conversations finished | **100%** | ≥ 90% |
-| Questions asked | **7.7** on average, instead of a 25-field form | report |
-| Cost | **$0.0019** per conversation | report |
+| Conversations finished | **98%** | ≥ 90% |
+| Questions asked | **6.4** on average, instead of a 25-field form | report |
+| Cost | **$0.0018** per conversation | report |
 
 <details>
 <summary><b>Run history</b></summary>
@@ -155,6 +158,7 @@ Each failure was 1 to 3 citations out of more than 1,200, and each was a real le
 | run 4 | same code as run 3, run again (gpt-5-nano) | 99.3% | 0 | 90% | 7.5 |
 | run 7 | gpt-6-luna, the pinned model, starting from an empty application | 100.0% | 0 | 100% | 7.7 |
 | run 8 | same, run again | 100.0% | 0 | 100% | 7.7 |
+| run 9 | the final code; the simulated owner now on `gpt-5.4-nano`, which asked over and over to delete a correct "Industry: daycare" (the one unfinished chat) and once called commercial work "residential, and commercial too" | 98.8% | 0 | 98% | 6.4 |
 
 Runs 2–4 were on `gpt-5-nano`, which is no longer offered, so they can't be reproduced; they stay as history. Runs 5–6 were the bake-off's smoke sets.
 
@@ -173,18 +177,18 @@ Runs 2–4 were on `gpt-5-nano`, which is no longer offered, so they can't be re
 
 ### Submitting through the portals (E5)
 
-`python -m evals.quotes` sends the applications from the latest docs run to all 5 portals in headless Chromium, with each portal's problems on: Granite's session expires after page 1, Harborline's page 2 returns a 503 once, Lakeside's page 2 is slow, Ridgeline insists on its money format. The field mappings are learned fresh by the model, and every value each portal **received** is checked against the truth. When a carrier needs a fact nobody stated, the owner "looks it up" and the agent resubmits once. Quotes runs 10 and 11:
+`python -m evals.quotes` sends the applications from the latest docs run to all 5 portals in headless Chromium, with each portal's problems on: Granite's session expires after page 1, Harborline's page 2 returns a 503 once, Lakeside's page 2 is slow, Ridgeline insists on its money format. The field mappings are learned fresh by the model, and every value each portal **received** is checked against the truth. When a carrier needs a fact nobody stated, the owner "looks it up" and the agent resubmits once (E7 below tests that loop properly). Quotes run 12, on docs run 7's applications:
 
 | Metric | Result | Bar |
 | --- | --- | --- |
-| Values passed on exactly as the broker approved them | **100.0%** of 2,039 | 100% |
-| Values right against the truth | **99.8%**: the 5 other values were wrong or missing on the approved application itself (one packet's industry, an E2 miss: see Known limitations), and the agent passed them on as approved | report |
-| Invented values at carriers | **0** across 318 portal submissions | 0 |
-| Decisions | **100%** match each carrier's rules applied to the approved application (100% applied to the truth) | 100% |
-| Portal problems recovered | **130** (sessions, 503s, formats), 0 errors | all |
+| Values passed on exactly as the broker approved them | **100.0%** of 2,081 | 100% |
+| Values right against the truth | **99.8%**: the 5 other values were wrong or missing on the approved application itself (one daycare filed as "other", an E2 miss: see Known limitations), and the agent passed them on as approved | report |
+| Invented values at carriers | **0** across 303 portal submissions | 0 |
+| Decisions | **100%** match each carrier's rules applied to the approved application (99.7% applied to the truth: the same daycare) | 100% |
+| Portal problems recovered | **126** (sessions, 503s, formats), 0 errors | all |
 | Deductible retries | **21**, each within the broker's approved limit | report |
-| Businesses with a quote | **49 of 50** | report |
-| Speed and cost | **3.8–3.9 s** per business in the browser once mapped; mapping learned for **$0.0138–$0.0142** | report |
+| Businesses with a quote | **50 of 50** | report |
+| Speed and cost | **4.15 s** per business in the browser once mapped; mapping learned for **$0.0142** | report |
 
 <details>
 <summary><b>Run history</b></summary>
@@ -202,6 +206,7 @@ Runs 2–4 were on `gpt-5-nano`, which is no longer offered, so they can't be re
 | quotes 9 | same code, run again: two samples sent Prairie "Service business" for businesses that are only "other" to us | 99.7% of 2,065 | 2 | 99% |
 | quotes 10 | code sends "other" only to a catch-all option ("Other", "General small business") | 99.8% of 2,039 | 0 | 100% |
 | quotes 11 | same code, run again | 99.8% of 2,039 | 0 | 100% |
+| quotes 12 | the final code, on docs run 7's applications | 99.8% of 2,081 | 0 | 100% |
 
 In the old design a single mapping call sent 11 invented values to carriers (roofers filed as restaurants); keeping only what 2 of 3 samples agree on took it to 0, and that design carried over. Quotes run 5 showed consensus isn't enough on its own: two samples agreed on the same wrong field. The fix is a rule in code, so a wrong mapping can't reach a carrier whatever the model does (run 6: 0 invented, though Lakeside then couldn't quote), plus one line in the prompt so the model gets it right in the first place (run 8). Run 9 found the same kind of slip in a dropdown (our "other" filed as a specific class), fixed the same way.
 
@@ -209,17 +214,19 @@ In the old design a single mapping call sent 11 invented values to carriers (roo
 
 ### New this sprint
 
-Three smaller evals for what the latest sprint added. Each is one run, so read them as a first measurement, not a range.
+Smaller evals for what the latest sprints added. Each is one run, so read them as a first measurement, not a range.
 
 | Eval | What it measures | Report | Result |
 | --- | --- | --- | --- |
-| Owner chat, hard answers | 12 owner answers a form gets wrong (delivery through apps vs own drivers, "we used to", BYOB, "my wife helps"), each sent to the real chat agent: the right value recorded, or a follow-up asked when the answer can't settle it | [evals/reports/owner-cases-1.json](evals/reports/owner-cases-1.json) | **11 of 12** passed, **$0.0028** of agent cost for all 12 |
-| Broker memo | The memo's flags and recommendation on the three sample packets and the live Golden Kitchen case, with hand-written quotes, against flags a broker would expect; plain rules, no model | [evals/reports/advice-1.json](evals/reports/advice-1.json) | **27 of 27** expected flags raised, **0** extra, recommendation right in **4 of 4** cases |
-| Unfamiliar portal | 8 packets through Bramblecote Mutual's portal, which the agent has never seen, in Chromium with the real model choosing each step | [evals/reports/unseen-1.json](evals/reports/unseen-1.json) | **8 of 8** outcomes as Bramblecote's rules dictate, **7 of 7** premiums matching its rating, **90 of 90** values as approved, **0** invented, **0** steps refused, **$0.0068** |
+| Owner chat, hard answers | 12 owner answers a form gets wrong (delivery through apps vs own drivers, "we used to", BYOB, "my wife helps"), each sent to the real chat agent: the right value recorded, or a follow-up asked when the answer can't settle it | [evals/reports/owner-cases-2.json](evals/reports/owner-cases-2.json) | **12 of 12** passed, **$0.0056** of agent cost for all 12 |
+| Broker memo | The memo's flags and recommendation on the three sample packets and the live Golden Kitchen case, with hand-written quotes, against flags a broker would expect; plain rules, no model | [evals/reports/advice-2.json](evals/reports/advice-2.json) | **29 of 29** expected flags raised, **0** extra, recommendation right in **4 of 4** cases |
+| Unfamiliar portal | 8 packets through Bramblecote Mutual's portal, which the agent has never seen, in Chromium with the real model choosing each step | [evals/reports/unseen-2.json](evals/reports/unseen-2.json) | **8 of 8** outcomes as Bramblecote's rules dictate, **7 of 7** premiums matching its rating, **90 of 90** values as approved, **0** invented, **0** steps refused, **1** miss, **$0.0068** |
+| Carrier follow-ups (E7) | Every carrier that answered "needs info" to an approved application in the 50 packets: the question opened and routed to the owner or the broker, bad answers refused without changing anything, the true answer accepted with a citation, only that carrier resubmitted, its outcome as its rules dictate; scored in code, through the app's API, with the real model mapping the portals | [evals/reports/followups-1.json](evals/reports/followups-1.json) | **58** questions from **21 of 50** businesses, **865 of 865** checks passed, **0** invented after resubmitting, **16** businesses quoted only after a follow-up, **32** asked again for a fact already answered, **$0.0142** |
 
-- **The owner-chat miss:** told "2 full time plus my wife helps", the agent recorded 2 employees instead of asking whether the wife counts. The simulated owner in the E3 runs now plays on `gpt-5.4-nano` (`SIM_MODEL` in [app/config.py](app/config.py)), a different model from the agent, so the agent isn't graded by a copy of itself.
-- **The memo's caveat:** the expected flags were written by the same author as the rules, so this checks the rules do what they say, not that a second broker would agree; and 4 cases are too few to say anything about unseen businesses. A gap it doesn't cover yet: no rule asks about a kitchen's fire suppression, though Golden Kitchen has deep fryers and a grease-fire claim.
-- **The portal's near miss:** an earlier run of the same 8 packets the same day read one decline from the "Outcome" row ("Not eligible") instead of the underwriter's note, so the broker wouldn't have seen the carrier's reason; the scorer now checks the reference number and the decline reason. No model step was refused in either run; the refusal paths (a button that isn't there, anything that binds or pays, the step limit) are covered by [tests/test_fallback.py](tests/test_fallback.py) with a scripted model.
+- **The owner-chat miss, fixed:** in the first run (owner-cases-1, 11 of 12), told "2 full time plus my wife helps", the agent recorded 2 employees instead of asking whether the wife counts. A prompt rule now marks a headcount with someone of unclear status as uncertain, so code holds it and asks. The simulated owner in the E3 runs now plays on `gpt-5.4-nano` (`SIM_MODEL` in [app/config.py](app/config.py)), a different model from the agent, so the agent isn't graded by a copy of itself.
+- **The memo's caveat:** the expected flags were written by the same author as the rules, so this checks the rules do what they say, not that a second broker would agree; and 4 cases are too few to say anything about unseen businesses. The kitchen fire-suppression rule (deep fryers or a grease-fire claim: ask about the hood system) was the gap advice-1 named; it was added to the expected flags in the same change as the rule, by the same author.
+- **The unfamiliar portal's miss:** the rerun on the final code (unseen-2) read Cedar Cantina's decline from the "Outcome" row ("Not eligible") instead of the underwriter's note, so the broker wouldn't have seen the carrier's reason. unseen-1 read it right; an earlier, overwritten run the same day made the same slip, so it is 1 run in 3. Statuses, premiums and values matched in every run. No model step was refused in any run; the refusal paths (a button that isn't there, anything that binds or pays, the step limit) are covered by [tests/test_fallback.py](tests/test_fallback.py) with a scripted model.
+- **The follow-up loop's weakness:** when several carriers ask for the same fact, each question goes to the owner or the broker again, even after the first answer: 32 of the 58 questions asked for something already answered for another carrier. It is published, not fixed. After resubmitting, 99.4% of 701 values equal the true facts; the other 4 are deductibles raised within the broker's $2,500 retry limit. The expected routing was written by the same author as the code.
 
 ### Business metrics
 
@@ -233,8 +240,9 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 
 - **Generated documents are cleaner than real ones.** Text PDFs and emails only; no scans, handwriting or tables split across pages.
 - **The carriers are fictional,** because real carrier portals are only open to appointed brokers. Their portals are built to have real portals' problems, but they're still ours, and the "unfamiliar" one was written by the same person as the agent.
-- **Industry words are a fixed list.** In docs run 5, whose applications the E5 runs use, a packet whose documents say "childcare center" was classed as "other", and that wrong class reached the carriers it was sent to; the broker sees it on review, but the agent missed it.
+- **Industry words are a fixed list.** In docs runs 5 and 7, whose applications the E5 runs use, a packet whose documents say "childcare center" was classed as "other", and that wrong class reached the carriers it was sent to; the broker sees it on review, but the agent missed it.
 - **Simulated owners are easier than real people,** and results vary between identical runs; the numbers above are ranges.
+- **Follow-ups repeat themselves.** When two carriers ask for the same fact, the owner or broker is asked twice (32 of 58 follow-up questions in E7); the agent doesn't yet reuse an answer across carriers.
 - **The memo is only as good as its rules.** It flags what its rules know about (a few coverage gaps, quote checks and loss patterns); it isn't licensed advice, and a broker signs off on every line.
 - **The replay is one run,** recorded locally, with captions written for visitors; it shows what the agent did that time, not an average.
 - **One model, `gpt-6-luna`, has no dated snapshot,** so OpenAI could change it; `/healthz` shows the model, and the evals would show a change.
@@ -245,6 +253,7 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 - **A measured by-hand baseline,** so the time a broker saves can be claimed from a report instead of guessed.
 - **A real job queue for portal runs.** Today a run is a thread in the worker that took the request; a restart cuts it off and the run is marked stale.
 - **Messier documents:** scanned PDFs with OCR and a stricter quote check, and loss runs whose tables split across pages.
+- **Answer a follow-up once:** reuse an owner's or broker's answer, with its citation, for every carrier that asks for the same fact.
 - **More unfamiliar portals in the eval,** so the fallback's numbers rest on more than one carrier's design.
 - **Industry classes from a code list** (NAICS or carrier class codes) instead of a fixed set of words.
 
@@ -263,7 +272,7 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 | [`app/llm.py`](app/llm.py), [`app/config.py`](app/config.py) | The only LLM client (cost per call, spend caps) and the pinned model |
 | [`evals/`](evals/) | Packet generator, the evals, the bake-off, reference mappings, the PR check and every report |
 | [`docs/`](docs/) | [How one submission flows](docs/INTAKE_FLOW.md), [a tour of the project](docs/PROJECT_WALKTHROUGH.md), [interview questions with honest answers](docs/INTERVIEW_PREP.md), the [design spec](docs/DESIGN.md) |
-| [`tests/`](tests/) | 523 tests with a fake model |
+| [`tests/`](tests/) | 541 tests with a fake model |
 | [`deploy/`](deploy/) | systemd unit, nginx configs, deploy script and the server runbook |
 
 ## Run locally
@@ -282,7 +291,7 @@ cp .env.example .env                        # then add OPENAI_API_KEY
 .venv/bin/pytest -q                              # all tests, no API key: the model is faked
 .venv/bin/python -m evals.check                  # the PR eval check, offline, in Chromium
 .venv/bin/python -m evals.docs_eval --limit 5    # 5 packets against the real model
-.venv/bin/python -m evals.docs_eval              # all 50 (about $0.0015 each, plus the simulated owner)
+.venv/bin/python -m evals.docs_eval              # all 50 (about $0.0017 each, plus the simulated owner)
 .venv/bin/python -m evals.quotes                 # the latest docs run's applications through the portals
 ```
 

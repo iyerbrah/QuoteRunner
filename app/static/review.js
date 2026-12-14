@@ -7,7 +7,8 @@
   const docName = document.getElementById("doc-name");
   const failed = document.getElementById("failed");
 
-  // Render a document's text, with page markers and the cited span highlighted.
+  // Render a document's text, with page markers and the cited span underlined, plus a bar in the
+  // margin beside its lines.
   // Built from text nodes, so document text can never become HTML.
   function showDoc(docId, start, end) {
     const doc = docs.find((d) => d.id === docId) || docs[0];
@@ -18,7 +19,7 @@
     const cuts = new Set([0, doc.text.length, ...doc.page_starts]);
     if (start != null && end != null) { cuts.add(start); cuts.add(end); }
     const points = [...cuts].filter((n) => n >= 0 && n <= doc.text.length).sort((a, b) => a - b);
-    let mark = null;
+    const marks = [];
     for (let i = 0; i < points.length - 1; i++) {
       const a = points[i], b = points[i + 1];
       const page = doc.page_starts.indexOf(a);
@@ -33,18 +34,40 @@
         const m = document.createElement("mark");
         m.textContent = piece;
         view.appendChild(m);
-        mark = mark || m;
+        marks.push(m);
       } else {
         view.appendChild(document.createTextNode(piece));
       }
     }
-    if (mark) {
-      const top = mark.offsetTop - view.offsetTop - 40;
+    cited = marks;
+    placeBar();
+    if (marks.length) {
+      const top = marks[0].offsetTop - view.offsetTop - 40;
       view.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     } else {
       view.scrollTop = 0;
     }
   }
+
+  // The margin bar runs from the top of the first cited line to the bottom of the last, in the
+  // document's own coordinates, so it scrolls with the text. Lines rewrap on resize: place it again.
+  let cited = [];
+  function placeBar() {
+    view.querySelectorAll(".cite-bar").forEach((b) => b.remove());
+    if (!cited.length) return;
+    const box = view.getBoundingClientRect();
+    const first = cited[0].getClientRects()[0];
+    const lastRects = cited[cited.length - 1].getClientRects();
+    const last = lastRects[lastRects.length - 1];
+    if (!first || !last) return;
+    const bar = document.createElement("span");
+    bar.className = "cite-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.style.top = (first.top - box.top + view.scrollTop) + "px";
+    bar.style.height = (last.bottom - first.top) + "px";
+    view.appendChild(bar);
+  }
+  window.addEventListener("resize", placeBar);
 
   document.querySelectorAll("[data-tab]").forEach((t) => t.addEventListener("click", () => showDoc(t.dataset.tab)));
   document.querySelectorAll("button.chip[data-doc]").forEach((c) =>

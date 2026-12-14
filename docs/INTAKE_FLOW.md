@@ -192,7 +192,7 @@ the review page as "Owner chat, message N".
 
 **Review page:** `review()` at `/submissions/{id}`. `submission_view()` and
 `field_view()` build each value with its sources; a document source opens the
-text at the highlighted span.
+text at the underlined span.
 
 **Approval:** `approve()` (`POST /api/submissions/{id}/approve`):
 

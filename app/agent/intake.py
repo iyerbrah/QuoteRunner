@@ -30,6 +30,7 @@ from app.agent.questions import (ACORD_QUESTIONS, BASE_QUESTIONS, DETAILS, INDUS
                                  PRIORITY, Question, applicable_industry_questions,
                                  industry_categories, next_question, validate_answer, validate_detail)
 from app.agent.rules import recommend_coverage, risk_flags
+from app.agent.citations import numbers_in
 from app.agent.schema import BASE_FIELD_GROUP, GROUPS, US_STATES, Submission, validate_base_field
 
 GREETING = ("Hi! I'll help you put together a business insurance application. "
@@ -135,6 +136,10 @@ Rules:
   "my accountant would know"), list the field in unknown_fields and leave it
   out of values.
 - A plain "no", "none" or "zero" IS an answer (false or 0), not unknown.
+- A count with someone added on whose status is unclear ("2 full time plus my
+  wife helps", "4 and my son pitches in", "6, more in summer") is uncertain:
+  record the number they gave in values AND list the field in
+  uncertain_fields, so the agent checks whether that person counts.
 - Yes/no questions: record true or false only when the reply clearly answers
   the question as asked. If it is mixed, conditional, or leaves it open
   ("kind of", "depends what you mean", "does that count?"), record your best
@@ -224,8 +229,10 @@ def apply_extraction(state: IntakeState, ext: Extraction) -> list[str]:
     # 1. "I don't know": mark it, keep the field empty, never ask again.
     #    It's an answer to a question, so we only accept it for what we just
     #    asked; otherwise the model could skip questions by marking them unknown.
+    #    At the summary every value is on screen, so any of them may be marked unknown there.
     for field in ext.unknown_fields:
-        if field in just_asked(state) and field not in state.unknown:
+        at_summary = state.last_asked == "summary" and field in state.answers
+        if (field in just_asked(state) or at_summary) and field not in state.unknown:
             state.unknown.append(field)
             state.answers.pop(field, None)
             state.pending.pop(field, None)
@@ -260,6 +267,8 @@ def apply_extraction(state: IntakeState, ext: Extraction) -> list[str]:
             continue
         if field in TEXT_FIELDS and not grounded(value, latest_message):
             continue  # text the customer didn't type (e.g. copied from our summary)
+        if state.last_asked == "summary" and not number_said(value, latest_message):
+            continue  # a number changed at the summary must be one the customer typed
         if state.answers.get(field) == value:
             continue  # an echo of what we already have: nothing to do
         if field in state.answers and field not in can_change:
@@ -317,6 +326,14 @@ def record_details(state: IntakeState, ext: Extraction, message: str) -> None:
 
 
 TEXT_FIELDS = {"description", "business_name"}
+NONE_WORDS = re.compile(r"\b(no|none|zero|never|nil)\b", re.I)
+
+
+def number_said(value, message: str) -> bool:
+    """True unless value is a number the message doesn't state ("Yes." doesn't say 0)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        return True
+    return value in numbers_in(message) or (value == 0 and bool(NONE_WORDS.search(message)))
 
 
 def grounded(value: str, message: str) -> bool:

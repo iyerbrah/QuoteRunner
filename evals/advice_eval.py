@@ -9,7 +9,9 @@ set reproduces the live case: $8,880, valid until 01/13/2027, for a 01/24/2027 s
 against $22,140 expiring, with 2 open claims.
 
 The expected flags and recommendation were written by hand from the facts, before
-looking at what the rules return. Pure Python, no model calls, free to run:
+looking at what the rules return, except kitchen_fire_suppression: that one was added with
+its rule, as the gap advice-1 named (see the report's limitations). Pure Python, no model
+calls, free to run:
 
     .venv/bin/python -m evals.advice_eval        writes evals/reports/advice-<n>.json
 """
@@ -83,7 +85,7 @@ CASES = [
                          exclusions=["Assault and battery"])],
                expected=["liquor_liability", "workers_comp", "quote_expires_before_effective:granite",
                          "premium_far_below_expiring:granite", "limits_changed:lakeside", "open_claims",
-                         "claim_frequency", "loss_trend", "large_loss"],
+                         "claim_frequency", "loss_trend", "large_loss", "kitchen_fire_suppression"],
                recommend="prairie"),
     # The same restaurant delivering through apps (the owner-chat miss), before any carrier has quoted:
     # one declined. No quote checks, nothing to recommend.
@@ -91,7 +93,7 @@ CASES = [
                changes={"offers_delivery": True, "delivery_method": "third-party apps"},
                quotes=[q("harborline", None, "", None, None, status="declined")],
                expected=["liquor_liability", "workers_comp", "hired_non_owned_auto", "open_claims",
-                         "claim_frequency", "loss_trend", "large_loss"],
+                         "claim_frequency", "loss_trend", "large_loss", "kitchen_fire_suppression"],
                recommend=None),
 ]
 
@@ -159,9 +161,10 @@ def run_eval() -> dict:
                             "are measured by the docs and chat evals, not here.",
                             "4 cases, 3 industries: too few to say anything about precision on unseen "
                             "businesses.",
-                            "Known gap, not in the expected sets: no rule yet for kitchen fire suppression "
-                            "(Golden Kitchen has deep fryers and a grease-fire claim; a broker would ask "
-                            "about the hood system)."],
+                            "kitchen_fire_suppression was added to both Golden Kitchen cases' expected flags "
+                            "in the same change that added the rule, by the same author: it was the known gap "
+                            "in advice-1 (deep fryers and a grease-fire claim, so a broker asks about the hood "
+                            "system), so its passing here shows the rule fires, not that it was predicted."],
             "summary": summary, "cases": rows}
 
 

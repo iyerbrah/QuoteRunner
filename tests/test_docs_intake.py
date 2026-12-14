@@ -105,3 +105,22 @@ def test_a_name_from_another_document_is_not_a_source_for_the_operations():
     out = check("d1", doc, ext, names=["Pioneer Roofing Co"])
     assert out.facts == [] and {d.field for d in out.dropped} == {"industry_category", "description"}
     assert {f for f, _, _ in check("d1", doc, ext).facts} == {"industry_category", "description"}  # without the name
+
+
+def test_the_prompt_says_a_renewal_date_is_the_effective_date():
+    """The live miss: "renews on December 24, 2026" was left out because the old rule told the
+    model to skip the expiring period's dates, and a renewal date is the day that period ends."""
+    from app.agent.docs_intake import EXTRACT_PROMPT
+    assert "A renewal date\n  IS the effective date" in EXTRACT_PROMPT
+    assert '"renews on December 24, 2026" -> 2026-12-24' in EXTRACT_PROMPT
+    assert 'Only a declarations page\'s printed policy period ("Policy period: A to B")' in EXTRACT_PROMPT
+
+
+def test_a_renewal_date_this_year_is_kept_with_its_email_source(monkeypatch):
+    packets = build_packets(30)
+    december = next(p for p in packets if p.email_style in ("owner_casual", "forwarded")
+                    and p.effective_date.startswith("2026-12"))
+    state = run(december, monkeypatch, ReferenceDocReader(packets))
+    assert state.answers["effective_date"] == december.effective_date
+    source = state.sources["effective_date"][0]
+    assert source.document_name.endswith(".eml") and "renews on December" in source.quote

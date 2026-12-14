@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text()
 REPORTS = ROOT / "evals" / "reports"
 
-DOCS = (4, 5)       # the two headline docs runs (E1, E2)
-CHAT = (7, 8)       # the two headline chat runs (E3)
-QUOTES = (10, 11)   # the two headline portal runs (E5)
+DOCS = (7, 7)       # the headline docs run (E1, E2): the latest full run on the final code
+CHAT = (9, 9)       # the headline chat run (E3)
+QUOTES = (12, 12)   # the headline portal run (E5)
 
 
 def load(name: str) -> dict:
@@ -123,31 +123,44 @@ def sprint_row(report: str) -> str:
 
 
 def test_owner_chat_cases_match_the_report():
-    s = load("owner-cases-1.json")["summary"]
-    line = sprint_row("owner-cases-1.json")
+    s = load("owner-cases-2.json")["summary"]
+    line = sprint_row("owner-cases-2.json")
     assert f"**{s['passed']} of {s['cases']}** passed" in line
     assert f"**${s['cost_agent_usd']:.4f}**" in line
     for case in s["failed"]:          # every miss is quoted in the README, in the owner's words
-        says = next(r["says"] for r in load("owner-cases-1.json")["results"] if r["case"] == case)
+        says = next(r["says"] for r in load("owner-cases-2.json")["results"] if r["case"] == case)
         assert f'"{says}"' in README, case
     from app import config
-    assert load("owner-cases-1.json")["config"]["models"]["customer_sim"] == config.SIM_MODEL
+    assert load("owner-cases-2.json")["config"]["models"]["customer_sim"] == config.SIM_MODEL
     assert f"`{config.SIM_MODEL}`" in README and config.SIM_MODEL != config.PRODUCTION_MODEL
 
 
 def test_advice_memo_matches_the_report():
-    s = load("advice-1.json")["summary"]
-    line = sprint_row("advice-1.json")
+    s = load("advice-2.json")["summary"]
+    line = sprint_row("advice-2.json")
     assert f"**{s['true_positives']} of {s['n_expected']}** expected flags raised" in line
     assert f"**{len(s['extra'])}** extra" in line
     assert f"**{s['recommendations_correct']} of {s['cases']}** cases" in line
 
 
 def test_unseen_portal_matches_the_report():
-    s = load("unseen-1.json")["summary"]
-    line = sprint_row("unseen-1.json")
+    s = load("unseen-2.json")["summary"]
+    line = sprint_row("unseen-2.json")
     assert f"**{s['statuses_as_the_rules_dictate']} of {s['packets']}** outcomes" in line
     assert f"**{s['premiums_matching_the_rating']} of {s['expected_quotes']}** premiums" in line
     assert f"**{s['values_as_approved']} of {s['values_sent']}** values as approved" in line
     assert f"**{s['invented_values']}** invented" in line and f"**{s['refused_actions']}** steps refused" in line
+    assert f"**{s['misses']}** miss" in line
     assert f"**${s['cost_usd']:.4f}**" in line
+
+
+def test_followups_match_the_report():
+    s = load("followups-1.json")["summary"]
+    line = sprint_row("followups-1.json")
+    assert f"**{s['cases']}** questions from **{s['businesses_with_a_question']} of {s['businesses']}** businesses" in line
+    assert f"**{s['checks_passed']} of {s['checks_run']}** checks passed" in line
+    assert f"**{s['invented_after_resubmit']}** invented" in line
+    assert f"**{s['businesses_quoted_only_after_a_followup']}** businesses quoted only after" in line
+    assert f"**{s['asked_again_for_a_fact_already_answered']}** asked again" in line
+    assert f"**${s['cost_usd']:.4f}**" in line
+    assert f"{s['values_correct_after_resubmit']:.1%} of {s['values_checked_after_resubmit']} values" in README
