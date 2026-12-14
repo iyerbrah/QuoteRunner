@@ -284,3 +284,9 @@ def test_site_js_reveals_the_proposal_on_memo_sign_off():
     from app.main import app
     js = TestClient(app).get("/static/site.js").text
     assert '"memo:change"' in js and "[data-proposal-link]" in js
+
+
+def test_the_desk_links_to_the_replay(client):
+    page = client.get("/").text
+    assert 'href="/replay"' in page and "Watch it work" in page
+    assert client.get("/replay").status_code == 200
