@@ -39,7 +39,9 @@
   .rec { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-bg); }
   .rec ul { margin: 6px 0 0; padding-left: 18px; font-size: 14.5px; }
   #replay-run { margin-top: 22px; }
-  #replay-run .frame { display: none; }      /* a reconstructed run has no screenshots */
+  #replay-run .frame { display: none; }      /* screenshots need the run's workspace, so they're left out */
+  /* Six lanes don't fit side by side at reading size: wrap them, at least 260px each (one column on a phone). */
+  #replay-lanes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
   .run-summary { margin-bottom: 10px; }
   @media (max-width: 600px) {
     .controls { top: 56px; }
@@ -54,7 +56,10 @@
     <h1>Watch it work: {{ rec.title }}</h1>
     <p class="lede">One submission from documents to a signed-off memo, replayed from a file. No model is called and no
       portal is touched while you watch.</p>
-    {% if not rec.recorded %}
+    {% if rec.recorded %}
+    <div class="provenance muted"><span class="mono">Recorded</span> {{ rec.provenance | replace("recorded ", "", 1) }}.
+      <details><summary>What is real and what was written for you</summary><p>{{ rec.provenance_note }}</p></details></div>
+    {% else %}
     <div class="notice warn provenance"><strong>Reconstructed, not a live recording.</strong>
       <details><summary>How this file was made</summary><p>{{ rec.provenance_note }}</p></details></div>
     {% endif %}

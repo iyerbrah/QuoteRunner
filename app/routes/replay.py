@@ -7,8 +7,9 @@ A recording (app/static/replay/<id>.json) is a list of beats on one clock:
   {"t": ..., "step": Step}                          one line of the live run feed, the same
                                                     JSON the run page gets (app/agent/run_feed.py)
 The page draws steps with the run page's own theatre (app/static/run.js), so the replay
-looks exactly like a live run. "recorded": false means the file was assembled by hand
-from the real code paths, and the page says so.
+looks exactly like a live run. "recorded": true means the steps are a real run's feed
+(provenance says which run); false means the file was assembled by hand from the real
+code paths, and the page warns about it.
 """
 
 import json
@@ -62,7 +63,7 @@ class Recording(BaseModel):
     id: str
     title: str
     recorded: bool
-    provenance: Literal["recorded", "reconstructed"]
+    provenance: str                      # e.g. "recorded from a local run on 2026-12-14, gpt-6-luna"
     provenance_note: str
     stages: int
     beats: list[Beat]

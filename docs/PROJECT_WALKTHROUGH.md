@@ -293,8 +293,7 @@ measurement, not a range.
 
 Built this sprint without an eval of their own: the live run feed (the "run
 theatre"), carrier follow-up questions routed to the owner or broker, the
-client proposal PDF, and the `/replay` page (a reconstructed recording, and it
-says so).
+client proposal PDF, and the `/replay` page (one real local run's feed, replayed from a file).
 
 ## Known limits, said plainly
 

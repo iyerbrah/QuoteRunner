@@ -39,7 +39,7 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 
 ## Watch it work
 
-[/replay](https://quoterunner.ramiyer.tech/replay) plays one submission, Golden Kitchen (a Thai restaurant with open claims), from documents to the broker's sign-off: the cited values, the owner's chat, the approval gate, appetite, two portals worked side by side (one of them unfamiliar), and the memo's flags. It replays a file, so no model is called while you watch. The current file is reconstructed from the real code paths and the page says so; Harborline's lines are the real run feed's.
+[/replay](https://quoterunner.ramiyer.tech/replay) plays one submission, Golden Kitchen (a Thai restaurant with open claims), from documents to the broker's sign-off: the cited values, the owner's chat, the approval gate, appetite, all six portals worked side by side (one of them unfamiliar), and the memo's flags. The portal lines are the feed of a real local run on the pinned model, at their real times; the page replays them from a file, so no model is called while you watch.
 
 ## How a submission flows
 
@@ -236,7 +236,7 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 - **Industry words are a fixed list.** In docs run 5, whose applications the E5 runs use, a packet whose documents say "childcare center" was classed as "other", and that wrong class reached the carriers it was sent to; the broker sees it on review, but the agent missed it.
 - **Simulated owners are easier than real people,** and results vary between identical runs; the numbers above are ranges.
 - **The memo is only as good as its rules.** It flags what its rules know about (a few coverage gaps, quote checks and loss patterns); it isn't licensed advice, and a broker signs off on every line.
-- **The replay is reconstructed for now,** from the real code paths, until a live run is recorded; the page says so.
+- **The replay is one run,** recorded locally, with captions written for visitors; it shows what the agent did that time, not an average.
 - **One model, `gpt-6-luna`, has no dated snapshot,** so OpenAI could change it; `/healthz` shows the model, and the evals would show a change.
 - **It's a demo:** no binding, payments or advice, and uploads are for fictional documents only.
 

@@ -1,9 +1,9 @@
 {
  "id": "golden-kitchen",
  "title": "Golden Kitchen, a Thai restaurant in Milford, Montana",
- "recorded": false,
- "provenance": "reconstructed",
- "provenance_note": "Harborline's steps are the lines the real portal loop wrote when the Golden Kitchen application from docs run 5 was replayed offline against the portals, with the reference field mappings standing in for the model; the appetite decisions and the memo lines come from the real rules on the same application. Bramblecote's steps (the unseen portal) are reconstructed from app/agent/fallback.py, and the timing is paced for reading.",
+ "recorded": true,
+ "provenance": "recorded from a local run on 2026-12-14, gpt-6-luna",
+ "provenance_note": "The portal lines are the run feed of a real local run (the pinned model, all six carriers, Bramblecote through the fallback), at their real times from the start of the run; screenshots are left out. The owner's chat lines, the appetite decisions and the memo lines are from the same run. The captions, and the pacing before the portals, are written for visitors.",
  "stages": 9,
  "beats": [
   {
@@ -66,7 +66,7 @@
      [
       "Incurred, last 3 years",
       "$133,600",
-      "summed in code: $32,100 + $43,900 + $57,600"
+      "summed in code from the same rows"
      ]
     ]
    }
@@ -76,7 +76,7 @@
    "caption": {
     "stage": 3,
     "title": "The owner answers only the gaps",
-    "text": "Three facts weren't in any document, so the owner gets a link to a short chat. A rough answer is read back for a yes before it goes on the application, and each answer keeps the owner's message as its source.",
+    "text": "Three facts weren't in any document, so the owner gets a link to a short chat. A rough answer is read back for a yes, and \"delivery through apps\" is kept apart from the business's own drivers, because that changes the cover a broker should ask about. Each answer keeps the owner's message as its source.",
     "chat": [
      [
       "agent",
@@ -84,31 +84,39 @@
      ],
      [
       "owner",
-      "About 60 seats."
+      "about 40 seats"
      ],
      [
       "agent",
-      "Just to check, I have Seats: 60. Is that right? If not, what's the exact figure?"
+      "Just to check, I have Seats: 40. Is that right? If not, what's the exact figure?"
      ],
      [
       "owner",
-      "Yes, 60 seats is right."
+      "yes we do delivery through swiggy-type apps, not our own drivers"
+     ],
+     [
+      "agent",
+      "Here's what I have: - Seats: 40 - Alcohol share of sales (%): 15 - Offers delivery: Yes (through third-party apps)"
+     ],
+     [
+      "owner",
+      "yes"
      ]
     ],
     "facts": [
      [
       "Seats",
-      "60",
+      "40",
       "owner's message"
      ],
      [
       "Alcohol share of sales",
-      "10%",
+      "15%",
       "owner's message"
      ],
      [
       "Offers delivery",
-      "No",
+      "Yes, through third-party apps",
       "owner's message"
      ]
     ]
@@ -127,7 +135,7 @@
    "caption": {
     "stage": 5,
     "title": "Carriers picked by appetite, in code",
-    "text": "Each carrier publishes an appetite guide. Plain rules check the approved application against each one. A skip names the carrier's own rule and the fact it failed on; the broker can override any of them.",
+    "text": "Each carrier publishes an appetite guide. Plain rules check the approved application against each one, and a skip names the carrier's own rule and the fact it failed on. The rules said send to two carriers and skip four. For this run the broker overrode them and sent to all six, so you can watch what each skip would have saved.",
     "facts": [
      [
       "Harborline Specialty",
@@ -157,7 +165,7 @@
      [
       "Prairie Mutual",
       "skip",
-      "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Montana (MT))"
+      "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Montana (MT)); At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
      ]
     ]
    }
@@ -167,23 +175,23 @@
    "caption": {
     "stage": 6,
     "title": "The agent works the portals",
-    "text": "Headless Chromium, one lane per carrier. For each page the model only says which of our fields each box wants (the mono lines: portal label → our field); code fills every value from the approved application. Harborline's portal fails once with a 503, and the agent submits the page again."
+    "text": "Headless Chromium, one lane per carrier, a few at a time. For each page the model only says which of our fields each box wants (the mono lines: portal label → our field); code fills every value from the approved application. Granite ends the session after page 1 and Harborline fails once with a 503; the agent signs in again and submits again. These are the run's own lines, at the run's own times."
    }
   },
   {
-   "t": 44.6,
+   "t": 44.2,
    "step": {
     "seq": 1,
     "carrier": null,
     "carrier_name": "",
     "kind": "start",
-    "text": "Submitting the approved application to Harborline Specialty and Bramblecote Mutual.",
+    "text": "Submitting the approved application to Granite Mutual, Harborline Specialty, Lakeside Commercial, Ridgeline Contractors, Prairie Mutual and Bramblecote Mutual.",
     "shot": null,
     "status": null
    }
   },
   {
-   "t": 45.2,
+   "t": 44.57,
    "step": {
     "seq": 2,
     "carrier": "harborline",
@@ -195,19 +203,19 @@
    }
   },
   {
-   "t": 45.8,
+   "t": 44.57,
    "step": {
     "seq": 3,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
     "kind": "start",
-    "text": "Opening Bramblecote Mutual's portal.",
+    "text": "Opening Granite Mutual's portal.",
     "shot": null,
     "status": null
    }
   },
   {
-   "t": 46.3,
+   "t": 44.62,
    "step": {
     "seq": 4,
     "carrier": "harborline",
@@ -219,29 +227,33 @@
    }
   },
   {
-   "t": 46.8,
-   "caption": {
-    "stage": 7,
-    "title": "A portal the agent has never seen",
-    "text": "Bramblecote built its portal its own way: a producer sign-in, an eligibility gate, carrier jargon for labels. On a page it doesn't recognise, the model picks one next step from a short menu; code checks it against the page before the browser does it, and never ticks or presses anything that binds, buys, pays or signs."
-   }
-  },
-  {
-   "t": 46.9,
+   "t": 44.62,
    "step": {
     "seq": 5,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "fallback",
-    "text": "Unfamiliar page: signed in as the agency, “Producer ID” and “Access code” (validated)",
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "login",
+    "text": "Signed in with the agency's portal login.",
     "shot": null,
     "status": null
    }
   },
   {
-   "t": 47.4,
+   "t": 44.81,
    "step": {
     "seq": 6,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "page",
+    "text": "Page 1 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 44.81,
+   "step": {
+    "seq": 7,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "page",
@@ -251,9 +263,9 @@
    }
   },
   {
-   "t": 48.5,
+   "t": 47.14,
    "step": {
-    "seq": 7,
+    "seq": 8,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -263,9 +275,9 @@
    }
   },
   {
-   "t": 48.95,
+   "t": 47.14,
    "step": {
-    "seq": 8,
+    "seq": 9,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -275,19 +287,7 @@
    }
   },
   {
-   "t": 49.0,
-   "step": {
-    "seq": 9,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "fallback",
-    "text": "Unfamiliar page: chose “Commercial general liability (monoline)” (validated)",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 49.4,
+   "t": 47.14,
    "step": {
     "seq": 10,
     "carrier": "harborline",
@@ -299,7 +299,7 @@
    }
   },
   {
-   "t": 49.85,
+   "t": 47.14,
    "step": {
     "seq": 11,
     "carrier": "harborline",
@@ -311,7 +311,7 @@
    }
   },
   {
-   "t": 50.3,
+   "t": 47.14,
    "step": {
     "seq": 12,
     "carrier": "harborline",
@@ -323,7 +323,7 @@
    }
   },
   {
-   "t": 50.75,
+   "t": 47.14,
    "step": {
     "seq": 13,
     "carrier": "harborline",
@@ -335,21 +335,9 @@
    }
   },
   {
-   "t": 51.1,
+   "t": 47.25,
    "step": {
     "seq": 14,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "fallback",
-    "text": "Unfamiliar page: pressed “Continue” (validated)",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 51.85,
-   "step": {
-    "seq": 15,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "page",
@@ -359,9 +347,105 @@
    }
   },
   {
-   "t": 52.95,
+   "t": 49.79,
+   "step": {
+    "seq": 15,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Named insured → business_name",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.79,
    "step": {
     "seq": 16,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "FEIN → fein",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.79,
+   "step": {
+    "seq": 17,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Mailing address → mailing_address",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.79,
+   "step": {
+    "seq": 18,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "State of operations → state",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.79,
+   "step": {
+    "seq": 19,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Business class → industry_category",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.79,
+   "step": {
+    "seq": 20,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Years in business → years_in_business",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.79,
+   "step": {
+    "seq": 21,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "fill",
+    "text": "Filled 6 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.91,
+   "step": {
+    "seq": 22,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "recover",
+    "text": "The portal ended the session. Signed in again.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.94,
+   "step": {
+    "seq": 23,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -371,21 +455,9 @@
    }
   },
   {
-   "t": 53.2,
+   "t": 49.94,
    "step": {
-    "seq": 17,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Named insured → business_name",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 53.4,
-   "step": {
-    "seq": 18,
+    "seq": 24,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -395,21 +467,9 @@
    }
   },
   {
-   "t": 53.65,
+   "t": 49.94,
    "step": {
-    "seq": 19,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Class of business → industry_category",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 53.85,
-   "step": {
-    "seq": 20,
+    "seq": 25,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -419,21 +479,9 @@
    }
   },
   {
-   "t": 54.1,
+   "t": 49.94,
    "step": {
-    "seq": 21,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Risk state (postal code) → state",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 54.3,
-   "step": {
-    "seq": 22,
+    "seq": 26,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -443,21 +491,9 @@
    }
   },
   {
-   "t": 54.55,
+   "t": 49.94,
    "step": {
-    "seq": 23,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Proposed effective → effective_date",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 54.75,
-   "step": {
-    "seq": 24,
+    "seq": 27,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -467,21 +503,9 @@
    }
   },
   {
-   "t": 55.0,
+   "t": 49.94,
    "step": {
-    "seq": 25,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Gross receipts (prior 12 mo.) → annual_revenue_usd",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 55.2,
-   "step": {
-    "seq": 26,
+    "seq": 28,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -491,21 +515,9 @@
    }
   },
   {
-   "t": 55.45,
+   "t": 49.94,
    "step": {
-    "seq": 27,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Full-time equivalents → num_employees",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 55.65,
-   "step": {
-    "seq": 28,
+    "seq": 29,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "fill",
@@ -515,31 +527,19 @@
    }
   },
   {
-   "t": 55.9,
-   "step": {
-    "seq": 29,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Years under current ownership → years_in_business",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 56.35,
+   "t": 50.0,
    "step": {
     "seq": 30,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Loss count, 36 mo. → prior_claims_3yr",
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "page",
+    "text": "Page 2 of 3",
     "shot": null,
     "status": null
    }
   },
   {
-   "t": 56.75,
+   "t": 50.07,
    "step": {
     "seq": 31,
     "carrier": "harborline",
@@ -551,57 +551,9 @@
    }
   },
   {
-   "t": 56.8,
+   "t": 50.08,
    "step": {
     "seq": 32,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Liquor receipts, % of gross → alcohol_sales_pct",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 57.25,
-   "step": {
-    "seq": 33,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Per-occurrence limit sought → limit_per_occurrence",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 57.7,
-   "step": {
-    "seq": 34,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Aggregate limit sought → limit_aggregate",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 58.15,
-   "step": {
-    "seq": 35,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "map",
-    "text": "Deductible, per claim → deductible",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 58.35,
-   "step": {
-    "seq": 36,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "fill",
@@ -611,21 +563,9 @@
    }
   },
   {
-   "t": 58.6,
+   "t": 50.19,
    "step": {
-    "seq": 37,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "fallback",
-    "text": "Unfamiliar page: filled 12 boxes from the approved application (validated)",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 59.45,
-   "step": {
-    "seq": 38,
+    "seq": 33,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "page",
@@ -635,7 +575,67 @@
    }
   },
   {
-   "t": 60.55,
+   "t": 51.66,
+   "step": {
+    "seq": 34,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Number of employees → num_employees",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 51.66,
+   "step": {
+    "seq": 35,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Annual gross sales → annual_revenue_usd",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 51.66,
+   "step": {
+    "seq": 36,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Owned autos → num_vehicles",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 51.66,
+   "step": {
+    "seq": 37,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "fill",
+    "text": "Filled 3 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 51.76,
+   "step": {
+    "seq": 38,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "page",
+    "text": "Page 3 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 52.14,
    "step": {
     "seq": 39,
     "carrier": "harborline",
@@ -647,21 +647,9 @@
    }
   },
   {
-   "t": 60.7,
+   "t": 52.14,
    "step": {
     "seq": 40,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "fallback",
-    "text": "Unfamiliar page: ticked “Bind request? No, indication only” (validated)",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 61.0,
-   "step": {
-    "seq": 41,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -671,9 +659,9 @@
    }
   },
   {
-   "t": 61.45,
+   "t": 52.14,
    "step": {
-    "seq": 42,
+    "seq": 41,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "map",
@@ -683,9 +671,9 @@
    }
   },
   {
-   "t": 61.9,
+   "t": 52.14,
    "step": {
-    "seq": 43,
+    "seq": 42,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "fill",
@@ -695,21 +683,9 @@
    }
   },
   {
-   "t": 62.8,
+   "t": 52.25,
    "step": {
-    "seq": 44,
-    "carrier": "bramblecote",
-    "carrier_name": "Bramblecote Mutual",
-    "kind": "fallback",
-    "text": "Unfamiliar page: pressed “Request indication” (validated)",
-    "shot": null,
-    "status": null
-   }
-  },
-  {
-   "t": 63.0,
-   "step": {
-    "seq": 45,
+    "seq": 43,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "page",
@@ -719,9 +695,9 @@
    }
   },
   {
-   "t": 64.1,
+   "t": 52.36,
    "step": {
-    "seq": 46,
+    "seq": 44,
     "carrier": "harborline",
     "carrier_name": "Harborline Specialty",
     "kind": "result",
@@ -731,9 +707,701 @@
    }
   },
   {
-   "t": 64.9,
+   "t": 52.62,
+   "step": {
+    "seq": 45,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "start",
+    "text": "Opening Lakeside Commercial's portal.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 52.64,
+   "step": {
+    "seq": 46,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "login",
+    "text": "Signed in with the agency's portal login.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 52.78,
    "step": {
     "seq": 47,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "page",
+    "text": "Page 1 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.61,
+   "step": {
+    "seq": 48,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Business name → business_name",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.61,
+   "step": {
+    "seq": 49,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "State → state",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.61,
+   "step": {
+    "seq": 50,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Type of business → industry_category",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.61,
+   "step": {
+    "seq": 51,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Years operating → years_in_business",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.61,
+   "step": {
+    "seq": 52,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Coverage start date → effective_date",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.61,
+   "step": {
+    "seq": 53,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "fill",
+    "text": "Filled 5 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.74,
+   "step": {
+    "seq": 54,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Proposed effective date → effective_date",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.75,
+   "step": {
+    "seq": 55,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Each occurrence limit → limit_per_occurrence",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.75,
+   "step": {
+    "seq": 56,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "General aggregate limit → limit_aggregate",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.75,
+   "step": {
+    "seq": 57,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Deductible → deductible",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.75,
+   "step": {
+    "seq": 58,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Losses in the past 3 years → prior_claims_3yr",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.75,
+   "step": {
+    "seq": 59,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "map",
+    "text": "Total incurred on those losses → total_incurred_3yr",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.75,
+   "step": {
+    "seq": 60,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "fill",
+    "text": "Filled 6 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.88,
+   "step": {
+    "seq": 61,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "page",
+    "text": "Review page: ticked the confirmation and submitted.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.99,
+   "step": {
+    "seq": 62,
+    "carrier": "granite",
+    "carrier_name": "Granite Mutual",
+    "kind": "result",
+    "text": "Declined: More than 1 loss in 3 years is outside our appetite.",
+    "shot": null,
+    "status": "declined"
+   }
+  },
+  {
+   "t": 56.22,
+   "step": {
+    "seq": 63,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "start",
+    "text": "Opening Ridgeline Contractors's portal.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 56.24,
+   "step": {
+    "seq": 64,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "login",
+    "text": "Signed in with the agency's portal login.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 56.36,
+   "step": {
+    "seq": 65,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "page",
+    "text": "Page 1 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 56.72,
+   "step": {
+    "seq": 66,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "page",
+    "text": "Page 2 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.94,
+   "step": {
+    "seq": 67,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "map",
+    "text": "Firm name → business_name",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.94,
+   "step": {
+    "seq": 68,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "map",
+    "text": "Federal employer ID → fein",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.94,
+   "step": {
+    "seq": 69,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "map",
+    "text": "Home state → state",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.94,
+   "step": {
+    "seq": 70,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "map",
+    "text": "Trade → roofing_work_type",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.94,
+   "step": {
+    "seq": 71,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "map",
+    "text": "Years in business → years_in_business",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.94,
+   "step": {
+    "seq": 72,
+    "carrier": "ridgeline",
+    "carrier_name": "Ridgeline Contractors",
+    "kind": "result",
+    "text": "Ridgeline Contractors's form has no “Trade” that fits a restaurant business, so nothing was sent.",
+    "shot": null,
+    "status": "not_offered"
+   }
+  },
+  {
+   "t": 58.18,
+   "step": {
+    "seq": 73,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "start",
+    "text": "Opening Prairie Mutual's portal.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.2,
+   "step": {
+    "seq": 74,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "login",
+    "text": "Signed in with the agency's portal login.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.31,
+   "step": {
+    "seq": 75,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Annual revenue ($) → annual_revenue_usd",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.31,
+   "step": {
+    "seq": 76,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Employees → num_employees",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.31,
+   "step": {
+    "seq": 77,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Seats → seating_capacity",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.31,
+   "step": {
+    "seq": 78,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Alcohol as % of sales → alcohol_sales_pct",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.31,
+   "step": {
+    "seq": 79,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "fill",
+    "text": "Filled 4 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.32,
+   "step": {
+    "seq": 80,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "page",
+    "text": "Page 1 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.42,
+   "step": {
+    "seq": 81,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "page",
+    "text": "Page 3 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 59.72,
+   "step": {
+    "seq": 82,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "map",
+    "text": "Insured name → business_name",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 59.72,
+   "step": {
+    "seq": 83,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "map",
+    "text": "Physical location state → state",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 59.72,
+   "step": {
+    "seq": 84,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "map",
+    "text": "Category → industry_category",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 59.72,
+   "step": {
+    "seq": 85,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "map",
+    "text": "Years under current ownership or longer → years_in_business",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 59.72,
+   "step": {
+    "seq": 86,
+    "carrier": "prairie",
+    "carrier_name": "Prairie Mutual",
+    "kind": "result",
+    "text": "Prairie Mutual's form has no “Physical location state” option for MT, so nothing was sent.",
+    "shot": null,
+    "status": "not_offered"
+   }
+  },
+  {
+   "t": 59.95,
+   "step": {
+    "seq": 87,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "start",
+    "text": "Opening Bramblecote Mutual's portal.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 61.4,
+   "caption": {
+    "stage": 7,
+    "title": "A portal the agent has never seen",
+    "text": "Bramblecote built its portal its own way: a producer sign-in, an eligibility gate, carrier jargon for labels. On a page it doesn't recognise, the model picks one next step from a short menu; code checks it against the page before the browser does it, and never ticks or presses anything that binds, buys, pays or signs."
+   }
+  },
+  {
+   "t": 61.4,
+   "step": {
+    "seq": 88,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: signed in as the agency, “Producer ID” and “Access code” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 63.33,
+   "step": {
+    "seq": 89,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: chose “Commercial general liability (monoline)” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 64.41,
+   "step": {
+    "seq": 90,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: pressed “Continue” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.51,
+   "step": {
+    "seq": 91,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Prior losses (3 years) → prior_claims_3yr",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.51,
+   "step": {
+    "seq": 92,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Open claims → open_claims",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.51,
+   "step": {
+    "seq": 93,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Each occurrence limit ($) → limit_per_occurrence",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.51,
+   "step": {
+    "seq": 94,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Aggregate limit ($) → limit_aggregate",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.52,
+   "step": {
+    "seq": 95,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "map",
+    "text": "Property and liability deductible → deductible",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.52,
+   "step": {
+    "seq": 96,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "fill",
+    "text": "Filled 5 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.62,
+   "step": {
+    "seq": 97,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "page",
+    "text": "Review page: ticked the confirmation and submitted.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 65.75,
+   "step": {
+    "seq": 98,
+    "carrier": "lakeside",
+    "carrier_name": "Lakeside Commercial",
+    "kind": "result",
+    "text": "Declined: More than 2 losses in 3 years.",
+    "shot": null,
+    "status": "declined"
+   }
+  },
+  {
+   "t": 67.69,
+   "step": {
+    "seq": 99,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: filled 12 boxes from the approved application (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 68.85,
+   "step": {
+    "seq": 100,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: ticked “Bind request? No, indication only” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 69.87,
+   "step": {
+    "seq": 101,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: pressed “Request indication” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 71.02,
+   "step": {
+    "seq": 102,
     "carrier": "bramblecote",
     "carrier_name": "Bramblecote Mutual",
     "kind": "fallback",
@@ -743,9 +1411,9 @@
    }
   },
   {
-   "t": 67.0,
+   "t": 71.02,
    "step": {
-    "seq": 48,
+    "seq": 103,
     "carrier": "bramblecote",
     "carrier_name": "Bramblecote Mutual",
     "kind": "result",
@@ -755,24 +1423,29 @@
    }
   },
   {
-   "t": 69.4,
+   "t": 71.04,
    "step": {
-    "seq": 49,
+    "seq": 104,
     "carrier": null,
     "carrier_name": "",
     "kind": "done",
-    "text": "Done: 2 quotes.",
+    "text": "Done: 2 quotes, 2 declines, 2 carriers don't write this business.",
     "shot": null,
     "status": "quoted"
    }
   },
   {
-   "t": 71.9,
+   "t": 73.54,
    "caption": {
     "stage": 8,
     "title": "Quotes checked before anyone presents them",
-    "text": "Plain rules read the quotes against the application and the loss run and write the broker's memo; no model is involved. These are the memo's own lines for this run.",
+    "text": "Plain rules read the quotes against the application and the loss run and write the broker's memo; no model is involved. These are lines from the memo on this run.",
     "flags": [
+     [
+      "high",
+      "Serves alcohol, and general liability usually excludes liquor liability.",
+      "Quote liquor liability separately before you present the options."
+     ],
      [
       "high",
       "Harborline Specialty: valid until 01/13/2027, 11 days before the policy would start on 01/24/2027.",
@@ -785,13 +1458,8 @@
      ],
      [
       "high",
-      "Bramblecote Mutual: limits $1,000,000 / $2,000,000, not the $2,000,000 / $4,000,000 requested.",
-      "Lower than asked: an umbrella or another market may be needed."
-     ],
-     [
-      "high",
-      "Serves alcohol, and general liability usually excludes liquor liability.",
-      "Quote liquor liability separately before you present the options."
+      "2 open claims on the loss run.",
+      "Open claims can still grow; carriers will ask for status and reserves."
      ],
      [
       "high",
@@ -806,14 +1474,14 @@
     ],
     "recommendation": [
      "Harborline Specialty",
-     "$8,880, not the cheapest ($4,920), but the cheaper quotes have problems below.",
+     "$8,880, not the cheapest ($4,920): the cheaper quotes failed a quote check.",
      "Requested limits $2,000,000 / $4,000,000.",
-     "Excludes assault and battery."
+     "Excludes: Assault and battery."
     ]
    }
   },
   {
-   "t": 81.4,
+   "t": 83.04,
    "caption": {
     "stage": 9,
     "title": "The broker signs off",

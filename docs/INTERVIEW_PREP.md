@@ -393,8 +393,7 @@ Added this sprint, with what each one's first eval found:
 
 Built this sprint without an eval of their own: the live run feed (the "run
 theatre"), carrier follow-up questions routed to the owner or broker, the
-client proposal PDF, and the `/replay` page (a reconstructed recording, and it
-says so).
+client proposal PDF, and the `/replay` page (one real local run's feed, replayed from a file).
 
 After that, in order:
 

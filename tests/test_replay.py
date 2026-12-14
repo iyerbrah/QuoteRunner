@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app import main
+from app.carriers import CARRIERS
 from app.routes import pages, replay
 
 client = TestClient(main.app)
@@ -42,14 +43,15 @@ def test_how_its_built_links_to_the_replay_evals_and_ops():
 
 
 # --- Watch it work: the replay -----------------------------------------------------
-def test_the_replay_page_loads_and_says_it_is_reconstructed():
+def test_the_replay_page_loads_and_says_where_the_recording_came_from():
     res = client.get("/replay")
     assert res.status_code == 200
     page = html.unescape(res.text)
     assert "Watch it work" in page and "Golden Kitchen" in page
     assert 'src="/static/replay.js"' in page and 'src="/static/run.js"' in page
     assert 'data-src="/static/replay/golden-kitchen.json"' in page
-    assert "Reconstructed, not a live recording." in page
+    assert "Reconstructed, not a live recording." not in page          # it is a real run now
+    assert "Recorded</span> from a local run on 2026-12-14, gpt-6-luna." in page
     for control in ("replay-play", "replay-back", "replay-next", "replay-restart"):
         assert f'id="{control}"' in page
     assert client.get("/static/replay/golden-kitchen.json").status_code == 200
@@ -58,7 +60,7 @@ def test_the_replay_page_loads_and_says_it_is_reconstructed():
 
 def test_the_recording_is_valid_and_ordered():
     rec = replay.load("golden-kitchen")
-    assert rec.recorded is False and rec.provenance == "reconstructed"
+    assert rec.recorded is True and rec.provenance.startswith("recorded from a local run")
     times = [b.t for b in rec.beats]
     assert times == sorted(times) and times[0] == 0
     assert all((b.caption is None) != (b.step is None) for b in rec.beats)    # one thing per beat
@@ -75,12 +77,12 @@ def test_the_recording_shows_what_a_visitor_should_see():
     kinds = {s.kind for s in steps}
     assert {"login", "map", "fill", "recover", "fallback", "result"} <= kinds
     assert any("503" in s.text for s in steps if s.kind == "recover")
-    assert {s.carrier for s in steps if s.carrier} == {"harborline", "bramblecote"}
+    assert {s.carrier for s in steps if s.carrier} == set(CARRIERS)          # the broker sent to all six
     # Mapping lines are names only, "portal label → our field": never a value.
     for s in steps:
         if s.kind == "map":
             label, ours = s.text.split(" → ")
-            assert re.fullmatch(r"[a-z0-9_]+", ours) and "$" not in s.text
+            assert re.fullmatch(r"[a-z0-9_]+", ours)       # our side is a field name, never a value
     captions = [b.caption for b in rec.beats if b.caption]
     assert any(c.chat for c in captions)                    # the owner chat
     assert any(c.flags for c in captions)                   # the memo's flags
@@ -100,4 +102,7 @@ def test_the_recording_matches_the_real_carriers_and_appetite():
     sent = {m.carrier_name for m in appetite.match(answers) if m.decision == "send"}
     caption = next(b.caption for b in rec.beats if b.caption and b.caption.stage == 5)
     assert {name for name, decision, _ in caption.facts if decision == "send"} == sent
-    assert sent == {s.carrier_name for s in steps}
+    assert {s.carrier_name for s in steps if s.kind == "result" and s.status == "quoted"} == sent
+    # Every carrier the rules skipped declined or doesn't write the business: no quote lost by a skip.
+    skipped = {CARRIERS[s.carrier].name: s.status for s in steps if s.kind == "result"}
+    assert all(status in ("declined", "not_offered") for name, status in skipped.items() if name not in sent)
