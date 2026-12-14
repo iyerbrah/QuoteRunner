@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="/static/qr.css">
+  <link rel="stylesheet" href="/static/qr.css?v={{ asset_v }}">
   {#- Before first paint, so details under the hood don't flash. -#}
   <script>try { if (localStorage.getItem("qr-hood") === "1") document.documentElement.classList.add("hood-on"); } catch (e) {}
     window.QR_LABELS = {{ status_labels | tojson }};</script>
@@ -70,7 +70,7 @@
     </div>
   </footer>
   {% endblock %}
-  <script src="/static/site.js"></script>
+  <script src="/static/site.js?v={{ asset_v }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

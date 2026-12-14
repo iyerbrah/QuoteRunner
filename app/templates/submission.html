@@ -239,4 +239,4 @@
 </div>
 <script type="application/json" id="docs-data">{{ s.documents | tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="/static/review.js"></script>{% endblock %}
+{% block scripts %}<script src="/static/review.js?v={{ asset_v }}"></script>{% endblock %}

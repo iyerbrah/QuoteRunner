@@ -39,4 +39,4 @@
   <button type="submit">{{ "Continue" if page.number < carrier.pages | length else "Review" }}</button>
 </form>
 {% endblock %}
-{% block scripts %}<script src="/static/portal.js"></script>{% endblock %}
+{% block scripts %}<script src="/static/portal.js?v={{ asset_v }}"></script>{% endblock %}

@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
 from app import config, limits
+from app.version import COMMIT
 from app.agent.intake import label
 
 HERE = Path(__file__).parent
@@ -136,6 +137,9 @@ templates.env.filters["iso_utc"] = iso_utc
 templates.env.filters["hhmm"] = hhmm
 templates.env.globals["label"] = label
 templates.env.globals["site_url"] = config.SITE_URL
+# Added to every /static URL, so a deploy never meets a stylesheet or script the CDN cached
+# for the code before it (Cloudflare keeps /static files for hours).
+templates.env.globals["asset_v"] = COMMIT
 templates.env.globals["production_model"] = config.PRODUCTION_MODEL
 templates.env.globals["status_labels"] = {**STATUS_LABELS, **{f"industry:{k}": v for k, v in INDUSTRY_LABELS.items()}}
 templates.env.globals["memo_for"] = memo_for

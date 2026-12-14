@@ -85,7 +85,7 @@ def test_the_run_page_has_a_lane_per_chosen_carrier(client):
     assert page.count('<section class="lane') == len(chosen)
     for c in chosen:
         assert f'data-carrier="{c["slug"]}"' in page and html.escape(c["name"]) in page
-    assert '<script src="/static/run.js"></script>' in page
+    assert '<script src="/static/run.js?v=' in page
     assert 'data-feed="1"' in page
 
 

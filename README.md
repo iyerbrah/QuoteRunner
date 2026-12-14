@@ -33,7 +33,7 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 - **A portal it has never seen.** A sixth carrier, Bramblecote, builds its portal differently on purpose. There the model may pick the next step from a short menu (sign in, fill, choose, tick, press, read the result), and code checks each one against the page before the browser does it; nothing that binds, buys, pays or signs is ever pressed.
 - **A broker's memo, written by rules.** Coverage gaps (liquor liability, workers' comp), quote checks (a quote that expires before the policy starts, a premium far below the expiring one, limits cut) and loss-history flags, each with the fact it rests on. The broker edits it and signs off before the client proposal PDF exists.
 - **The cheapest model that passes.** Three models ran the same smoke evals cheapest first; `gpt-6-luna` was the cheapest to pass every hard bar, so it's pinned, and the numbers here are all on it.
-- **Shipped like a team.** 522 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
+- **Shipped like a team.** 523 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
 
 **Stack:** Python 3.12 · FastAPI · Jinja2 + vanilla JS · Pydantic v2 · OpenAI `gpt-6-luna` (forced tool calls) · Postgres (SQLModel) · pdfplumber · fpdf2 · Playwright · pytest · GitHub Actions · nginx + systemd on an Ubuntu VPS
 
@@ -263,7 +263,7 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 | [`app/llm.py`](app/llm.py), [`app/config.py`](app/config.py) | The only LLM client (cost per call, spend caps) and the pinned model |
 | [`evals/`](evals/) | Packet generator, the evals, the bake-off, reference mappings, the PR check and every report |
 | [`docs/`](docs/) | [How one submission flows](docs/INTAKE_FLOW.md), [a tour of the project](docs/PROJECT_WALKTHROUGH.md), [interview questions with honest answers](docs/INTERVIEW_PREP.md), the [design spec](docs/DESIGN.md) |
-| [`tests/`](tests/) | 522 tests with a fake model |
+| [`tests/`](tests/) | 523 tests with a fake model |
 | [`deploy/`](deploy/) | systemd unit, nginx configs, deploy script and the server runbook |
 
 ## Run locally
