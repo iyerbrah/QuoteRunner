@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
 from app import config, llm, tracing
-from app.agent import appetite, outputs, owner_chat, submit_browser
+from app.agent import appetite, outputs, owner_chat, run_feed, submit_browser
 from app.agent.docs_intake import extract_packet, validate_any
 from app.agent.documents import KIND_LABELS, DocumentError, ParsedDocument, parse
 from app.agent.intake import find_question, format_value, label
@@ -573,8 +573,31 @@ def final_status(results: list[dict]) -> str:
     return "quoted" if "quoted" in statuses else "declined"
 
 
-def run_submission(submission_id: str) -> None:
-    """The background job: submit to each chosen carrier, saving each result as it arrives."""
+def run_summary(results: list[dict], failure: Optional[str]) -> str:
+    """The run feed's last line: how the run ended, counted from the results."""
+    if failure:
+        return failure
+    counts = {s: sum(r["status"] == s for r in results) for s in ("quoted", "declined", "needs_info",
+                                                                   "not_offered", "error")}
+    words = {"quoted": ("quote", "quotes"), "declined": ("decline", "declines"),
+             "needs_info": ("carrier needs one more fact", "carriers need one more fact"),
+             "not_offered": ("carrier doesn't write this business", "carriers don't write this business"),
+             "error": ("portal failed", "portals failed")}
+    parts = [f"{n} {words[s][n != 1]}" for s, n in counts.items() if n]
+    return "Done: " + (", ".join(parts) if parts else "no results") + "."
+
+
+def start_run_feed(submission_id: str, carriers: list[str]) -> None:
+    """The run's first line, written before the request returns, so the run page never sees an
+    older run's last line as this run's end."""
+    names = [CARRIERS[c].name for c in carriers]
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
+    run_feed.emit(submission_id, None, "start", f"Submitting the approved application to {listed}.")
+
+
+def run_submission(submission_id: str, only: Optional[list[str]] = None) -> None:
+    """The background job: submit to each chosen carrier (or only some, for a resubmit),
+    saving each result as it arrives."""
     with Session(get_engine()) as db:
         row = db.get(BrokerSubmission, submission_id)
         state = state_of(row)
@@ -596,15 +619,16 @@ def run_submission(submission_id: str) -> None:
             db.commit()
 
     try:
-        submit_browser.submit_all(state.carriers, state.answers, make_driver,
+        submit_browser.submit_all(only or state.carriers, state.answers, make_driver,
                                   retry_deductible_max=state.retry_deductible_max,
-                                  session_id=llm_session(submission_id), on_result=saved)
+                                  session_id=llm_session(submission_id), on_result=saved,
+                                  feed=run_feed.Feed(submission_id))
         failure = None
     except BudgetExceeded:
         failure = "The demo's daily spending limit was reached. Try again tomorrow."
-    except Exception as e:     # e.g. the browser didn't start
+    except Exception:     # e.g. the browser didn't start; the log keeps the exception's type
         log.exception("Submission %s failed", submission_id)
-        failure = f"The submission agent stopped ({type(e).__name__})."
+        failure = "The submission agent stopped before finishing. Submit again."
     with Session(get_engine()) as db:
         row = db.get(BrokerSubmission, submission_id)
         state = state_of(row)
@@ -613,6 +637,8 @@ def run_submission(submission_id: str) -> None:
         log_event(db, row.id, "agent", "submission finished", new=row.status, detail=failure or "")
         save(db, row, state)
         db.commit()
+        results, status = [q for q in state.quotes if not only or q["carrier"] in only], row.status
+    run_feed.emit(submission_id, None, "done", run_summary(results, failure), status=status)
 
 
 @router.post("/api/submissions/{submission_id}/submit")
@@ -638,7 +664,8 @@ def submit_to_carriers(submission_id: str, request: Request):
                   detail=", ".join(CARRIERS[c].name for c in state.carriers))
         save(db, row, state)
         db.commit()
-        row_id = row.id
+        row_id, carriers = row.id, list(state.carriers)
+    start_run_feed(row_id, carriers)
     job = tracing.run_in_context(lambda: run_submission(row_id))
     if config.SUBMIT_IN_BACKGROUND:
         threading.Thread(target=job, daemon=True, name=f"submit-{row_id}").start()
@@ -646,7 +673,8 @@ def submit_to_carriers(submission_id: str, request: Request):
         job()
     with Session(get_engine()) as db:
         row = db.get(BrokerSubmission, row_id)
-        return submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+        view = submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+    return {**view, "run_url": f"/submissions/{row_id}/run"}
 
 
 # ---------------------------------------------------------------------------
