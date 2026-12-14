@@ -16,11 +16,11 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 
 | The broker desk | Every value with its source | The agent working the portals |
 | --- | --- | --- |
-| ![The broker desk with three sample packets](docs/home.jpg) | ![The review page: each value shows the document and words it came from](docs/review.jpg) | ![Carriers worked in a browser, with quotes, a decline and a retry](docs/quotes.jpg) |
+| ![The broker desk with three sample packets](docs/home.jpg) | ![The review page: each value shows the document and words it came from](docs/review.jpg) | ![The run theatre: six carriers worked live, including a portal the agent had never seen](docs/quotes.jpg) |
 
 | Quotes side by side, with the broker's memo | A carrier's portal (fictional) | On a phone |
 | --- | --- | --- |
-| ![The quote comparison and the broker memo](docs/compare.jpg) | ![A multi-page carrier portal](docs/portal.jpg) | ![The review page on a phone](docs/mobile.jpg) |
+| ![The quote comparison and the broker memo](docs/compare.jpg) | ![A multi-page carrier portal](docs/portal.jpg) | ![The owner's questions on a phone, with the delivery answer recorded correctly](docs/mobile.jpg) |
 
 <!-- TODO(lead): a GIF of /replay or a live run, e.g. docs/run.gif, once recorded. -->
 
