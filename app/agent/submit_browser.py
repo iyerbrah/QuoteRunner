@@ -36,6 +36,7 @@ from typing import Callable, Optional
 from app import config, llm, tracing
 from app.agent.submit import (FieldMap, Payload, QuoteResult, apply_transform, build_payload, date_format,
                               get_mapping, read_form)
+from app.agent import fallback
 from app.carriers import CARRIERS
 
 MAX_LOGINS = 3
@@ -310,8 +311,11 @@ def run(slug: str, answers: dict, driver: Driver, result: QuoteResult, session_i
             read_result(page.html, result)
             tracing.log_portal_step(slug, "submit", started, ok=True)
             return
-        else:
-            raise RuntimeError(f"unexpected page at {page.url}")
+        else:   # a page this loop doesn't recognise: the bounded model fallback picks one checked action
+            page = fallback.step(slug, page, driver, answers, result, session_id,
+                                 report=lambda text: say(feed, slug, "fallback", text, driver=driver))
+            if page is None:      # finished there: a result read, info needed, or a broker needed
+                return
     raise RuntimeError("too many steps")
 
 

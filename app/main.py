@@ -103,5 +103,6 @@ def healthz():
     return {"status": "ok", "model": config.PRODUCTION_MODEL, "commit": COMMIT}
 
 
-for module in (broker, pages, evals, ops, portals, advice, run, ui, replay, unseen_portal):
+# unseen_portal before portals: its /portals/bramblecote/... deep link must win over the shared routes.
+for module in (broker, pages, evals, ops, unseen_portal, portals, advice, run, ui, replay):
     app.include_router(module.router)

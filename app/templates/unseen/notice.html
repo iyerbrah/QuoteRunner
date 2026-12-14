@@ -1,0 +1,9 @@
+{% extends "unseen/base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block body %}
+<h2>{{ heading }}</h2>
+<table class="bc">
+  {% for label, value in rows %}<tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+</table>
+<p class="foot"><a href="/bramblecote/ind/new">Start another indication</a></p>
+{% endblock %}

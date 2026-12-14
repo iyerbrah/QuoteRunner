@@ -39,7 +39,7 @@ from sqlmodel import Session, delete, select
 
 from app import config, llm
 from app.agent import appetite, submit_browser
-from app.carriers import CARRIERS, validate_form
+from app.carriers import CARRIERS, UNSEEN, validate_form  # UNSEEN: measured by evals/unseen_eval.py
 from app.db import PortalMapping, PortalSubmission, get_engine, utc_now
 from evals.packets import build_packets
 from evals.reference_mappings import DATE_FORMATS, REFERENCE_MAPPINGS
@@ -162,7 +162,7 @@ def mapping_accuracy() -> dict[str, float]:
         for row in db.exec(select(PortalMapping)):
             learned.setdefault(row.carrier, {}).update(json.loads(row.mapping_json))
     out = {}
-    for slug, reference in REFERENCE_MAPPINGS.items():
+    for slug, reference in ((s, r) for s, r in REFERENCE_MAPPINGS.items() if s not in UNSEEN):
         right = 0
         for name in (f.name for f in CARRIERS[slug].fields):
             spec, m = reference.get(name), learned[slug].get(name)
@@ -226,7 +226,7 @@ def replay(applications: list[dict], make_driver: Callable, session_id: str,
         known = {k: packet.truth[k] for k in app["answers"] if k in packet.truth}
         decisions = {m.carrier: m.decision for m in appetite.match(app["answers"])}
         start = time.perf_counter()
-        results = submit_browser.submit_all(list(CARRIERS), app["answers"], make_driver,
+        results = submit_browser.submit_all([c for c in CARRIERS if c not in UNSEEN], app["answers"], make_driver,
                                             retry_deductible_max=BROKER_RETRY_MAX, session_id=session_id)
         timings.append(time.perf_counter() - start)
         line = []
@@ -263,7 +263,7 @@ def summarize(rows: list[dict], businesses: int) -> dict:
     final = list({(r["packet_id"], r["carrier"]): r for r in rows}.values())
     statuses = ("quoted", "declined", "needs_info", "not_offered", "error")
     by_carrier = {slug: {s: sum(r["status"] == s for r in final if r["carrier"] == slug) for s in statuses}
-                  for slug in CARRIERS}
+                  for slug in CARRIERS if slug not in UNSEEN}
     sent = [r for r in final if r["appetite"] == "send"]
     submitted = [r for r in final if r["status"] in ("quoted", "declined")]
 

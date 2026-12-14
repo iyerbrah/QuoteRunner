@@ -24,7 +24,7 @@ from pathlib import Path
 
 from app.agent.appetite import match
 from app.agent.submit import build_payload
-from app.carriers import CARRIERS, validate_form
+from app.carriers import CARRIERS, UNSEEN, validate_form
 from evals.packets import build_packets
 from evals.reference_mappings import as_field_maps
 
@@ -51,6 +51,8 @@ def run(count: int = 50) -> dict:
     rows = []
     for packet in build_packets(count):
         for m in match(packet.truth):
+            if m.carrier in UNSEEN:     # the unseen portal is reported on its own (evals/unseen_eval.py)
+                continue
             outcome, reason = carrier_outcome(m.carrier, packet.truth)
             rows.append({"packet": packet.id, "industry": packet.truth.get("industry_category"),
                          "carrier": m.carrier, "decision": m.decision, "outcome": outcome,

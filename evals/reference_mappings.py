@@ -113,6 +113,21 @@ REFERENCE_MAPPINGS = {
         "agg_limit": ("limit_aggregate", "as_is"),
         "deductible": ("deductible", "as_is"),
     },
+    # The unseen portal (app/routes/unseen_portal.py): its risk-details page, in its own words.
+    "bramblecote": {
+        "insd_nm": ("business_name", "as_is"),
+        "cob": (INDUSTRY, "choice", {"restaurant": "5812 Eating places", "other": "8999 General commercial, NOC"}),
+        "risk_st": ("state", "as_is"),
+        "prop_eff": ("effective_date", "date"),
+        "gross_rcpts": ("annual_revenue_usd", "as_is"),
+        "fte": ("num_employees", "as_is"),
+        "yrs_cur_own": ("years_in_business", "as_is"),
+        "loss_ct_36": ("prior_claims_3yr", "as_is"),
+        "liq_pct": ("alcohol_sales_pct", "as_is"),
+        "occ_lmt": ("limit_per_occurrence", "as_is"),
+        "agg_lmt": ("limit_aggregate", "as_is"),
+        "ded": ("deductible", "as_is"),
+    },
 }
 
 

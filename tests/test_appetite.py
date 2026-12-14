@@ -13,7 +13,7 @@ def decisions(answers):
 
 def test_a_clean_low_roofer_goes_to_the_roofing_markets():
     assert decisions(ROOFER) == {"granite": "send", "harborline": "send", "lakeside": "skip",
-                                 "ridgeline": "send", "prairie": "skip"}
+                                 "ridgeline": "send", "prairie": "skip", "bramblecote": "skip"}
 
 
 def test_a_skip_says_which_rule_and_which_fact():
@@ -48,3 +48,10 @@ def test_e4_a_skip_never_loses_a_quote():
     summary = run(50)["summary"]
     assert summary["skipped_but_quoted"] == 0 and summary["invalid"] == 0
     assert summary["hit_ratio_send_only"] > summary["hit_ratio_send_all"]
+
+
+def test_the_unseen_carrier_takes_restaurants_and_skips_roofers():
+    restaurant = {"industry_category": "restaurant", "state": "OH", "prior_claims_3yr": 1,
+                  "annual_revenue_usd": 1_800_000}
+    assert decisions(restaurant)["bramblecote"] == "send"
+    assert decisions({**restaurant, "state": "NY"})["bramblecote"] == "skip"

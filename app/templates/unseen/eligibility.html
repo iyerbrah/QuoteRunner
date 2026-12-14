@@ -1,0 +1,16 @@
+{% extends "unseen/base.html" %}
+{% block title %}Eligibility{% endblock %}
+{% block body %}
+<p class="crumbs"><em>1 Eligibility</em> · 2 Risk details · 3 Review · 4 Indication</p>
+<h2>New indication {{ ref | upper }}: eligibility</h2>
+{% if message %}<div class="bc-msg">{{ message }}</div>{% endif %}
+<form method="post" action="/bramblecote/ind/{{ ref }}/eligibility">
+  <fieldset>
+    <legend>Which line are you indicating?</legend>
+    {% for value, text in lines.items() %}
+    <label class="opt"><input type="radio" name="line" value="{{ value }}"{% if chosen == value %} checked{% endif %}> {{ text }}</label>
+    {% endfor %}
+  </fieldset>
+  <button class="go" type="submit">Continue</button>
+</form>
+{% endblock %}

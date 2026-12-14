@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Producer Gateway{% endblock %} | {{ carrier.name }}</title>
+  <style>
+    body { margin: 0; font: 14px/1.45 Georgia, "Times New Roman", serif; color: #23261d; background: #f1efe6; }
+    .fiction { margin: 0; padding: 5px 10px; font: 12px system-ui, sans-serif; background: #e7e1c8; color: #4c4325; }
+    .bar { background: {{ carrier.color }}; color: #f6f3e6; padding: 10px 22px; display: flex; align-items: baseline; gap: 14px; }
+    .bar b { font-size: 18px; letter-spacing: 0.02em; }
+    .bar span { font-size: 13px; opacity: 0.8; }
+    .sheet { max-width: 720px; margin: 22px auto; background: #fffdf6; border: 1px solid #cfc8ad; padding: 18px 24px 24px; }
+    .crumbs { font: 12px system-ui, sans-serif; color: #6d6a58; margin: 0 0 10px; }
+    .crumbs em { font-style: normal; font-weight: 700; color: #23261d; }
+    h2 { font-size: 19px; margin: 0 0 12px; font-weight: normal; border-bottom: 1px solid #cfc8ad; padding-bottom: 6px; }
+    .ln { display: grid; grid-template-columns: 240px 1fr; gap: 4px 14px; align-items: center; margin: 8px 0; }
+    .ln label { font-size: 13px; text-align: right; color: #4c4a3c; }
+    .ln input, .ln select { font: inherit; padding: 4px 6px; border: 1px solid #a9a38a; background: #fff; }
+    .ln .bc-tip { grid-column: 2; font-size: 11px; color: #7a7764; }
+    .bc-err { grid-column: 2; color: #8c2116; font-size: 12px; }
+    .bc-msg { border-left: 4px solid #8c2116; background: #f8e9e4; padding: 8px 10px; margin-bottom: 12px; }
+    fieldset { border: 1px solid #cfc8ad; margin: 0 0 14px; padding: 8px 14px 12px; }
+    legend { font-weight: bold; padding: 0 4px; }
+    .opt { display: block; margin: 4px 0; }
+    table.bc { border-collapse: collapse; width: 100%; margin-bottom: 14px; }
+    table.bc th { text-align: left; font-weight: normal; color: #4c4a3c; width: 45%; }
+    table.bc th, table.bc td { border-bottom: 1px dotted #cfc8ad; padding: 5px 4px; }
+    .go { background: {{ carrier.color }}; color: #fff; border: 0; padding: 7px 20px; font: 14px Georgia, serif; cursor: pointer; }
+    .tick { display: block; margin: 6px 0; }
+    .foot { font: 12px system-ui, sans-serif; color: #6d6a58; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <p class="fiction">A fictional insurer's portal, made for the QuoteRunner demo. Not a real company.</p>
+  <div class="bar"><b>{{ carrier.name }}</b><span>Producer Gateway</span></div>
+  <div class="sheet">{% block body %}{% endblock %}</div>
+</body>
+</html>

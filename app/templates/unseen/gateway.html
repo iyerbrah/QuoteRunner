@@ -1,0 +1,13 @@
+{% extends "unseen/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<h2>Producer sign-in</h2>
+{% if message %}<div class="bc-msg">{{ message }}</div>{% endif %}
+<form method="post" action="/bramblecote/gateway">
+  <input type="hidden" name="back" value="{{ back }}">
+  <div class="ln"><label for="pid">Producer ID</label><input id="pid" name="producer_id" type="text" autocomplete="username"></div>
+  <div class="ln"><label for="acode">Access code</label><input id="acode" name="access_code" type="password" autocomplete="current-password"></div>
+  <div class="ln"><span></span><div><button class="go" type="submit">Continue</button></div></div>
+</form>
+<p class="foot">Appointed producers only. Forgotten your access code? Call producer services.</p>
+{% endblock %}

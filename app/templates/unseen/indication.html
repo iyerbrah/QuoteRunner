@@ -1,0 +1,22 @@
+{% extends "unseen/base.html" %}
+{% block title %}Indication {{ r.reference }}{% endblock %}
+{% block body %}
+<p class="crumbs">1 Eligibility · 2 Risk details · 3 Review · <em>4 Indication</em></p>
+<h2>{% if r.status == "quoted" %}Indication{% else %}Not eligible{% endif %}</h2>
+<table class="bc">
+  <tr><th scope="row">Indication no.</th><td>{{ r.reference }}</td></tr>
+  {% if r.status == "quoted" %}
+  <tr><th scope="row">Indicated annual cost</th><td>${{ "{:,}".format(r.premium) }}</td></tr>
+  <tr><th scope="row">Each occurrence</th><td>${{ "{:,}".format(r.limit_per_occurrence) }}</td></tr>
+  <tr><th scope="row">General aggregate</th><td>${{ "{:,}".format(r.limit_aggregate) }}</td></tr>
+  <tr><th scope="row">Deductible</th><td>${{ "{:,}".format(r.deductible) }}</td></tr>
+  <tr><th scope="row">Exclusions</th><td>{{ r.exclusions | join("; ") if r.exclusions else "None" }}</td></tr>
+  {% if r.notes %}<tr><th scope="row">Remarks</th><td>{{ r.notes | join("; ") }}</td></tr>{% endif %}
+  <tr><th scope="row">Valid through</th><td>{{ r.valid_through }}</td></tr>
+  {% else %}
+  <tr><th scope="row">Outcome</th><td>Not eligible</td></tr>
+  <tr><th scope="row">Underwriting note</th><td>{{ r.reason }}</td></tr>
+  {% endif %}
+</table>
+<p class="foot">An indication is not a binder. <a href="/bramblecote/ind/{{ ref }}/bind">Request to bind this indication</a> · <a href="/bramblecote/ind/new">Start another indication</a></p>
+{% endblock %}

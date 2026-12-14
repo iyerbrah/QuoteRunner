@@ -25,6 +25,12 @@ class FakeLLM:
                 "properties"]["portal_field"]["enum"]
             return SimpleNamespace(content=None, tool_calls=[SimpleNamespace(function=SimpleNamespace(
                 name="map_fields", arguments=json.dumps(self.mapper(portal_fields))))])
+        if tools and tools[0]["function"]["name"] == "next_action":
+            # The unseen portal's fallback (app/agent/fallback.py): the reference navigator answers.
+            from evals.unseen_eval import reference_action
+            action = reference_action(json.loads(messages[-1]["content"]))
+            return SimpleNamespace(content=None, tool_calls=[SimpleNamespace(function=SimpleNamespace(
+                name="next_action", arguments=json.dumps(action)))])
         if tools:
             args = self.extractions.pop(0)
             arguments = args if isinstance(args, str) else json.dumps(args)
