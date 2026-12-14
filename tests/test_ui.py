@@ -67,6 +67,12 @@ def test_the_review_page_shows_the_industry_as_a_word(client):
     assert "play the owner" not in page and "know better" not in page
 
 
+def test_the_approval_says_when(client):
+    view = approved(client, "restaurant")
+    page = html.unescape(client.get(f"/submissions/{view['id']}").text)
+    assert "Approved by you at " in page and "Nothing goes to a carrier before this." in page
+
+
 # ---------------------------------------------------------------------------
 # The run theatre
 # ---------------------------------------------------------------------------

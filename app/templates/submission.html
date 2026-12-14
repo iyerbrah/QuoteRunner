@@ -27,7 +27,8 @@
       {% if s.quoted %}<a class="btn ghost sm" href="/submissions/{{ s.id }}/compare">Compare {{ s.quoted }} quote{{ "s" if s.quoted != 1 }}</a>{% endif %}
       {% if memo and memo.approved %}<a class="btn ghost sm" href="/submissions/{{ s.id }}/proposal.pdf">Client proposal</a>{% endif %}
       {% if s.approved %}
-      <span class="notice ok">Approved by you. Nothing goes to a carrier before this.</span>
+      {% set approval = s.events | selectattr("action", "equalto", "approved") | first %}
+      <span class="notice ok">Approved by you{% if approval %} at <time class="mono" datetime="{{ approval.at }}Z">{{ approval.at[11:16] }}</time> UTC{% endif %}. Nothing goes to a carrier before this.</span>
       {% else %}
       <button class="btn go" id="approve" type="button" {% if s.blockers %}disabled{% endif %}>Approve application</button>
       {% endif %}
