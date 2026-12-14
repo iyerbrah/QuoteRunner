@@ -88,13 +88,14 @@ def test_client_talks_to_openai(monkeypatch):
     assert "api.openai.com" in str(get_client().base_url)
 
 
-def test_one_pinned_model_serves_every_role():
+def test_the_pinned_model_serves_brokers_and_a_different_model_plays_the_owner():
     import importlib
     fresh = importlib.reload(config)  # the module as configured, without the fixture's test model
     try:
-        assert set(fresh.MODELS.values()) == {fresh.PRODUCTION_MODEL}
+        assert fresh.MODELS["agent"] == fresh.PRODUCTION_MODEL
+        assert fresh.MODELS["customer_sim"] != fresh.PRODUCTION_MODEL
         assert fresh.REASONING_EFFORT == fresh.PRODUCTION_REASONING
-        assert fresh.PRODUCTION_MODEL in fresh.PRICES
+        assert all(m in fresh.PRICES for m in fresh.MODELS.values())
     finally:
         importlib.reload(config)
 
