@@ -51,7 +51,9 @@
       premium.hidden = true;
       node.append(head, el("div", "sweep"), frame, premium, el("ol", "steps-log"));
       root.append(node);
-      root.style.setProperty("--lanes", root.querySelectorAll(".lane").length);
+      const count = root.querySelectorAll(".lane").length;
+      root.style.setProperty("--lanes", count);
+      root.classList.toggle("many", count >= 6);     // six or more: three to a row, wide enough to read
       return node;
     }
 

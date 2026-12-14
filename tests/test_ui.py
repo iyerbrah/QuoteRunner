@@ -311,3 +311,12 @@ def test_the_proposal_says_when_a_quote_runs_out_before_the_policy_starts():
 def pdf_text(body: bytes) -> str:
     with pdfplumber.open(io.BytesIO(body)) as pdf:
         return "\n".join(p.extract_text() for p in pdf.pages)
+
+
+def test_six_or_more_lanes_go_three_to_a_row(client, monkeypatch):
+    from app.agent.workflow import SubmissionState as State
+    from app.routes import ui
+    view = approved(client, "restaurant")
+    six = State(approved=True, carriers=["granite", "harborline", "lakeside", "ridgeline", "prairie", "bramblecote"])
+    monkeypatch.setattr(ui, "state_of", lambda row: six)
+    assert 'class="lanes many"' in client.get(f"/submissions/{view['id']}/run").text

@@ -15,7 +15,7 @@
     </div>
   </div>
   <p id="run-note" class="notice" hidden></p>
-  <div class="lanes" id="theatre" style="--lanes: {{ lanes | length }}">
+  <div class="lanes{% if lanes | length >= 6 %} many{% endif %}" id="theatre" style="--lanes: {{ lanes | length }}">
     {% for lane in lanes %}
     <section class="lane{% if live %} working{% endif %}" data-carrier="{{ lane.slug }}" aria-labelledby="lane-{{ lane.slug }}">
       <header class="lane-head">
