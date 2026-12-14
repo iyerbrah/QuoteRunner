@@ -23,6 +23,25 @@
     const plain = text.replace(/_/g, " ").trim();
     return plain.charAt(0).toUpperCase() + plain.slice(1);
   };
+  // The broker memo (memo.js) announces every change. When it's signed off, the "Client proposal"
+  // links appear at once (and go again if an edit withdraws the sign-off), and the sign-off line
+  // always carries its time.
+  function hhmm(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  document.addEventListener("memo:change", (e) => {
+    const memo = e.detail || {};
+    document.querySelectorAll("[data-proposal-link]").forEach((a) => { a.hidden = !memo.approved; });
+    const status = e.target.querySelector && e.target.querySelector(".memo-status");
+    if (!status || !memo.approved) return;
+    const time = status.querySelector(".mono");
+    if (time && time.textContent.trim()) return;
+    const at = hhmm(memo.approved_at);
+    status.replaceChildren(at ? "Signed off by you at " : "Signed off by you", ...(at ? [Object.assign(document.createElement("span"), { className: "mono", textContent: at })] : []),
+      ". The proposal can go to the owner.");
+  });
+
   // "The agent stopped (TimeoutError)." -> "The agent stopped."
   window.qrFriendly = function (text) {
     return String(text || "").replace(/\s*\((?:[A-Za-z_.]+\.)?[A-Z][A-Za-z]*(?:Error|Exception|Exceeded|Timeout)\)/g, "");

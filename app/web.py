@@ -118,6 +118,12 @@ def iso_utc(value) -> str:
     return text if re.search(r"(Z|[+-]\d\d:\d\d)$", text) else text + "Z"
 
 
+def hhmm(value) -> str:
+    """'2026-12-14T09:48:21+00:00' -> '09:48' (UTC as stored); '' if it isn't a time."""
+    match = re.search(r"T(\d\d:\d\d)", str(value or ""))
+    return match.group(1) if match else ""
+
+
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters["pct"] = lambda x, digits=0: f"{x * 100:.{digits}f}%"
 templates.env.filters["label"] = label
@@ -127,6 +133,7 @@ templates.env.filters["industry"] = industry
 templates.env.filters["friendly"] = friendly
 templates.env.filters["actor"] = actor
 templates.env.filters["iso_utc"] = iso_utc
+templates.env.filters["hhmm"] = hhmm
 templates.env.globals["label"] = label
 templates.env.globals["site_url"] = config.SITE_URL
 templates.env.globals["production_model"] = config.PRODUCTION_MODEL

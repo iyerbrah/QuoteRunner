@@ -17,7 +17,7 @@
       <a class="btn ghost sm" href="/submissions/{{ s.id }}/compare.csv">CSV</a>
       <a class="btn ghost sm" href="/submissions/{{ s.id }}/compare.pdf">PDF</a>
       <a class="btn ghost sm" href="/submissions/{{ s.id }}/run">The run</a>
-      {% if memo and memo.approved %}<a class="btn go sm" href="/submissions/{{ s.id }}/proposal.pdf">Client proposal</a>{% endif %}
+      {% if memo %}<a class="btn go sm" href="/submissions/{{ s.id }}/proposal.pdf" data-proposal-link {% if not memo.approved %}hidden{% endif %}>Client proposal</a>{% endif %}
     </div>
   </div>
   <div class="desk-grid{% if memo %} has-memo{% endif %}">

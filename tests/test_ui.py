@@ -158,7 +158,8 @@ def test_the_proposal_needs_the_brokers_sign_off(client, advice):
     res = client.get(f"/submissions/{view['id']}/proposal.pdf")
     assert res.status_code == 409 and "Sign off the broker memo first" in res.text
     page = client.get(f"/submissions/{view['id']}").text
-    assert "/proposal.pdf" not in page                    # no button before sign-off
+    # The button is there for memo.js's sign-off to reveal, but hidden until then.
+    assert 'proposal.pdf" data-proposal-link hidden>' in page
 
 
 def quoted_state() -> SubmissionState:
@@ -205,7 +206,7 @@ def test_the_proposal_route_after_sign_off(client, advice, monkeypatch):
     assert "proposal.pdf" in res.headers["content-disposition"]
     monkeypatch.setattr(broker, "state_of", lambda row: quoted_state())
     page = client.get(f"/submissions/{view['id']}/compare").text
-    assert f'href="/submissions/{view["id"]}/proposal.pdf"' in page
+    assert f'href="/submissions/{view["id"]}/proposal.pdf" data-proposal-link >' in page   # shown
 
 
 # ---------------------------------------------------------------------------
@@ -270,3 +271,16 @@ def test_latest_report_is_none_without_files(tmp_path, monkeypatch):
 def test_iso_utc_adds_z_only_when_there_is_no_offset():
     assert web.iso_utc("2026-12-14T09:48:21+00:00") == "2026-12-14T09:48:21+00:00"
     assert web.iso_utc("2026-12-14T09:48:21") == "2026-12-14T09:48:21Z"
+
+
+def test_hhmm_never_leaves_an_empty_time():
+    assert web.hhmm("2026-12-14T09:48:21.1+00:00") == "09:48"
+    assert web.hhmm("") == "" and web.hhmm(None) == ""
+
+
+def test_site_js_reveals_the_proposal_on_memo_sign_off():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    js = TestClient(app).get("/static/site.js").text
+    assert '"memo:change"' in js and "[data-proposal-link]" in js
