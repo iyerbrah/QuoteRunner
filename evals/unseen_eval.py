@@ -128,6 +128,10 @@ def score(packet, result, steps: list[dict]) -> dict:
         misses.append(f"premium read {result.premium}, the carrier's rating is {premium}")
     misses += [f"{k}: {v}" for k, v in sent_wrong.items()]
     misses += [f"{k}: approved value {expected[k]!r} not sent" for k in not_sent]
+    if result.status in ("quoted", "declined") and not result.reference:
+        misses.append("the carrier's reference number wasn't read")
+    if status == result.status == "declined" and result.reason != reason:
+        misses.append(f"decline reason read as {result.reason!r}, the carrier gave {reason!r}")
     refused = [s for s in steps if not s["ok"]]
     return {"packet": packet.id, "business": answers.get("business_name"),
             "industry": answers.get("industry_category"), "status": result.status, "expected_status": status,

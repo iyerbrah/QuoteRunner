@@ -93,6 +93,16 @@ def appetite_report() -> Optional[dict]:
     return report
 
 
+def unseen_report() -> Optional[dict]:
+    """The newest unseen-portal eval (evals/reports/unseen-N.json, E6), without its rows."""
+    paths = _numbered("unseen")
+    if not paths:
+        return None
+    report = json.loads(paths[-1].read_text())
+    report.pop("rows", None)
+    return report
+
+
 def model_selection() -> Optional[dict]:
     path = REPORTS_DIR / "model-selection.json"
     return json.loads(path.read_text()) if path.is_file() else None
@@ -104,4 +114,4 @@ def headline() -> dict:
     quotes = latest_quotes_report()
     return {"docs": latest_docs_report(), "appetite": appetite_report(),
             "quotes": quotes if quotes and "docs_run" in quotes.get("config", {}) else None,
-            "chat": chat, "selection": model_selection()}
+            "chat": chat, "selection": model_selection(), "unseen": unseen_report()}

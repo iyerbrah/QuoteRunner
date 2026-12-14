@@ -228,3 +228,12 @@ def test_the_unseen_eval_runs_offline(monkeypatch):
 def test_page_state_is_what_the_fallback_reads():
     page = PageState(url="/x", status=200, html=RESULT)
     assert page_kind(page) == "unknown" and "Indicated annual cost" in view(page.html).cells
+
+
+def test_the_committed_unseen_report_is_honest_about_values_and_cost():
+    from app import eval_reports
+    report = eval_reports.unseen_report()
+    s = report["summary"]
+    assert not report["config"]["offline"] and s["invented_values"] == 0
+    assert s["values_as_approved"] == s["values_sent"] and s["cost_usd"] <= unseen_eval.BUDGET_USD
+    assert eval_reports.headline()["unseen"]["summary"] == s
