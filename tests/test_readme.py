@@ -109,3 +109,21 @@ def test_test_count_in_the_readme_is_current():
                          capture_output=True, text=True).stdout
     count = int(re.search(r"(\d+) tests? collected", out).group(1))
     assert f"{count} tests" in README
+
+
+def test_the_architecture_diagram_is_the_one_the_site_shows():
+    assert "](docs/architecture.svg)" in README
+    from app.routes import pages
+    assert pages.ARCHITECTURE == ROOT / "docs" / "architecture.svg"
+
+
+def test_sprint_eval_slots_are_either_todo_or_backed_by_a_report():
+    """A row in "New this sprint" may only carry numbers once its report is committed."""
+    section = README.split("### New this sprint", 1)[1].split("\n### ", 1)[0]
+    for line in section.splitlines():
+        if line.startswith("| ") and not line.startswith(("| Eval", "| ---")):
+            report = re.search(r"evals/reports/[\w*.-]+\.json", line)
+            assert report, line
+            if "**TODO**" not in line:
+                matches = list(ROOT.glob(report.group(0)))
+                assert matches, f"no committed report for: {line}"

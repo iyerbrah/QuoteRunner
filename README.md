@@ -1,6 +1,8 @@
-# QuoteRunner: a broker's submission agent, from the client's email to carrier quotes
+# QuoteRunner: a broker's agent for small-business submissions
 
-A commercial insurance broker gets a new small-business account as an email, last year's declarations page and a few loss runs. QuoteRunner reads them into a verified ACORD 125-style application **with a source for every value**, asks the business owner only for what's missing, waits for the broker's approval, picks carriers by appetite, fills each carrier's portal in a headless browser and lines up the quotes side by side. The model only reads; code checks every value; nothing leaves without the broker.
+A commercial insurance broker gets a new small-business account as an email, last year's declarations page and a few loss runs. Today someone re-keys all of it into an application, chases the owner for what's missing, then types it again into every carrier's portal and copies the premiums into a spreadsheet.
+
+QuoteRunner does that work **for** the broker, and does it the way a careful broker would: it reads the documents into an ACORD 125-style application **with a source for every value**, asks the owner only for the gaps, waits for the broker's approval, picks carriers by their published appetite, works each carrier's portal in a headless browser (including one it has never seen), checks the quotes that come back, and drafts the broker's memo: what's missing from the coverage, which quote has a problem, what the loss history will cost. The model only reads; code checks every value; nothing leaves without the broker.
 
 [![CI](https://github.com/iyerbrah/QuoteRunner/actions/workflows/ci.yml/badge.svg)](https://github.com/iyerbrah/QuoteRunner/actions/workflows/ci.yml)
 [![Eval check](https://github.com/iyerbrah/QuoteRunner/actions/workflows/eval.yml/badge.svg)](https://github.com/iyerbrah/QuoteRunner/actions/workflows/eval.yml)
@@ -8,26 +10,36 @@ A commercial insurance broker gets a new small-business account as an email, las
 [![License: MIT](https://img.shields.io/badge/license-MIT-c99a12)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab)](pyproject.toml)
 
-**[Try it with a sample packet →](https://quoterunner.ramiyer.tech/)** · [How it works](https://quoterunner.ramiyer.tech/how-it-works) · [Eval results](https://quoterunner.ramiyer.tech/evals) · Built by [Ram Iyer](https://github.com/iyerbrah)
+**[Try it with a sample packet →](https://quoterunner.ramiyer.tech/)** · [Watch it work](https://quoterunner.ramiyer.tech/replay) · [How it's built](https://quoterunner.ramiyer.tech/how-it-works) · [Eval results](https://quoterunner.ramiyer.tech/evals) · Built by [Ram Iyer](https://github.com/iyerbrah)
 
-| The broker desk | Every value with its source | Carriers by appetite, quotes back |
-| --- | --- | --- |
-| ![The broker desk with three sample packets](docs/home.jpg) | ![The review page: each value shows the document and words it came from](docs/review.jpg) | ![Carriers picked by appetite, with quotes, a decline and a retry](docs/quotes.jpg) |
+<!-- Screenshots: the lead refreshes these images at the end of the sprint. Keep the file names. -->
 
-| Quotes side by side | A carrier's portal (fictional) | On a phone |
+| The broker desk | Every value with its source | The agent working the portals |
 | --- | --- | --- |
-| ![The quote comparison against what was requested](docs/compare.jpg) | ![A multi-page carrier portal](docs/portal.jpg) | ![The review page on a phone](docs/mobile.jpg) |
+| ![The broker desk with three sample packets](docs/home.jpg) | ![The review page: each value shows the document and words it came from](docs/review.jpg) | ![Carriers worked in a browser, with quotes, a decline and a retry](docs/quotes.jpg) |
+
+| Quotes side by side, with the broker's memo | A carrier's portal (fictional) | On a phone |
+| --- | --- | --- |
+| ![The quote comparison and the broker memo](docs/compare.jpg) | ![A multi-page carrier portal](docs/portal.jpg) | ![The review page on a phone](docs/mobile.jpg) |
+
+<!-- TODO(lead): a GIF of /replay or a live run, e.g. docs/run.gif, once recorded. -->
 
 ## Highlights
 
 - **A source for every value, checked in code.** The model returns each fact with the words that state it. Code keeps it only if those words are really in the document *and* code can read the same value back out of them. Across 50 generated packets: **99.1%–99.2%** of values extracted correctly, **0** invented, and **100.0%** of citations support their value, judged by an independent checker.
 - **The broker approves before anything leaves.** Values are edited, conflicts between documents are settled and the application is approved on one page; the submit endpoint refuses anything unapproved, and every action is in an append-only audit trail.
-- **Carriers picked by appetite, in code.** Plain rules check each of 5 carriers' published guides: on the 50 packets, **0** quotes were lost by a skip, and the hit ratio is **75%** against 55% when sending to every carrier.
+- **Carriers picked by appetite, in code.** Plain rules check each carrier's published guide: on the 50 packets, **0** quotes were lost by a skip, and the hit ratio is **75%** against 55% when sending to every carrier.
 - **A browser agent for portals with problems.** Headless Chromium signs in, fills multi-page forms, signs in again when a session expires, resubmits after a 503, and retries a declined deductible once, only within the broker's limit. **100.0%** of 2,039 values reached each portal exactly as approved, **0** invented, **130** portal problems recovered.
+- **A portal it has never seen.** A sixth carrier, Bramblecote, builds its portal differently on purpose. There the model may pick the next step from a short menu (sign in, fill, choose, tick, press, read the result), and code checks each one against the page before the browser does it; nothing that binds, buys, pays or signs is ever pressed.
+- **A broker's memo, written by rules.** Coverage gaps (liquor liability, workers' comp), quote checks (a quote that expires before the policy starts, a premium far below the expiring one, limits cut) and loss-history flags, each with the fact it rests on. The broker edits it and signs off before the client proposal PDF exists.
 - **The cheapest model that passes.** Three models ran the same smoke evals cheapest first; `gpt-6-luna` was the cheapest to pass every hard bar, so it's pinned, and the numbers here are all on it.
-- **Shipped like a team.** 366 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
+- **Shipped like a team.** 510 tests with a fake model, an offline eval check in Chromium on every PR, Postgres, per-request traces on a public [/ops](https://quoterunner.ramiyer.tech/ops) page and spend caps, at about **$0.0015** of model cost per submission.
 
 **Stack:** Python 3.12 · FastAPI · Jinja2 + vanilla JS · Pydantic v2 · OpenAI `gpt-6-luna` (forced tool calls) · Postgres (SQLModel) · pdfplumber · fpdf2 · Playwright · pytest · GitHub Actions · nginx + systemd on an Ubuntu VPS
+
+## Watch it work
+
+[/replay](https://quoterunner.ramiyer.tech/replay) plays one submission, Golden Kitchen (a Thai restaurant with open claims), from documents to the broker's sign-off: the cited values, the owner's chat, the approval gate, appetite, two portals worked side by side (one of them unfamiliar), and the memo's flags. It replays a file, so no model is called while you watch. The current file is reconstructed from the real code paths and the page says so; Harborline's lines are the real run feed's.
 
 ## How a submission flows
 
@@ -38,47 +50,42 @@ A commercial insurance broker gets a new small-business account as an email, las
 | 3 | Fill the gaps | Email the client, wait, re-key | Sends the owner a link to a chat that asks only for what's missing |
 | 4 | Check it | Eyeball it | Review page: each value opens the document at the highlighted words; edit, settle conflicts, approve |
 | 5 | Pick markets | From memory of each carrier's appetite | Checks every carrier's published guide: send, skip with the rule, or unsure |
-| 6 | Submit | Log in to each portal and type it all again | Fills every portal in a browser, from the approved application only |
-| 7 | Compare | Copy premiums into a spreadsheet | Premium, limits, deductible, exclusions and expiry against the request, as a page, CSV or PDF |
-
-```mermaid
-flowchart LR
-  D[Email + PDFs] --> X[LLM: facts with quotes]
-  X --> C[Code: quote in the document?<br/>value readable from it?]
-  C --> O[Owner chat:<br/>only the gaps]
-  C --> R[Broker review<br/>+ approval]
-  O --> R
-  R --> A[Code: appetite<br/>per carrier]
-  A --> M[LLM x3: map portal fields<br/>names only, never values]
-  M --> F[Code: fill, fix formats,<br/>sign in again, retry]
-  F --> Q[Quotes side by side]
-```
+| 6 | Submit | Log in to each portal and type it all again | Works every portal in a browser, from the approved application only, live on screen; a carrier's follow-up question goes back to the owner or the broker |
+| 7 | Advise | Read every quote against the request and the loss run | Compares premium, limits, deductible, exclusions and expiry; the memo flags gaps and problems and recommends one, for the broker to sign off |
+| 8 | Present | Build a proposal for the client | A client proposal PDF, only after the broker's sign-off |
 
 ## Architecture
+
+![The pipeline: documents in, cited extraction, owner gap-fill chat, broker approval gate, appetite rules, advice memo, portal agent, quote checks, broker sign-off, client proposal PDF; with the audit trail, LLM call log and traces alongside every step](docs/architecture.svg)
+
+Blue is the agent at work (the model reading, code checking what it read); plain boxes are rules in code; heavy boxes are the broker. The same diagram is on [/how-it-works](https://quoterunner.ramiyer.tech/how-it-works).
 
 ```mermaid
 flowchart LR
   B[Browser] -->|HTTPS| CF[Cloudflare] --> N[nginx]
-  N --> A[FastAPI app<br/>desk, review, owner chat, API]
-  A -->|read documents, ask the owner,<br/>map portal fields| O[OpenAI<br/>gpt-6-luna]
-  A --> W[Headless Chromium] -->|sign in, fill, submit| P[5 carrier portals<br/>fictional, same app]
-  A --> D[(Postgres<br/>submissions, audit trail,<br/>LLM calls, traces)]
+  N --> A[FastAPI app<br/>desk, review, owner chat, run theatre, API]
+  A -->|read documents, ask the owner,<br/>map portal fields, unfamiliar pages| O[OpenAI<br/>gpt-6-luna]
+  A --> W[Headless Chromium] -->|sign in, fill, submit| P[6 carrier portals<br/>fictional, same app]
+  A --> D[(Postgres<br/>submissions, audit trail, run steps,<br/>LLM calls, traces)]
   R[evals/reports/*.json] --> E["/evals and /how-it-works"]
 ```
 
-- **`POST /api/submissions`** starts a submission from a sample packet or up to 3 uploaded files; **`GET /submissions/{id}`** is the review page, and **`/api/submissions/{id}/...`** edits a value, settles a conflict, approves, chooses carriers and submits.
-- **`/owner/{token}`** is the owner's gap-filling chat; **`/portals/{carrier}/...`** are the five carriers' portals.
-- **`/submissions/{id}/application.pdf`** and **`/compare`** (also `.csv` and `.pdf`) are the take-aways.
+- **`POST /api/submissions`** starts a submission from a sample packet or up to 3 uploaded files; **`GET /submissions/{id}`** is the review page, and **`/api/submissions/{id}/...`** edits a value, settles a conflict, approves, chooses carriers, submits, answers a carrier's follow-up and edits the memo.
+- **`/submissions/{id}/run`** is the run theatre: one lane per carrier, fed by the `run_steps` table as server-sent events (two uvicorn workers, so the feed goes through the database, not memory).
+- **`/owner/{token}`** is the owner's gap-filling chat; **`/portals/{carrier}/...`** are five carriers' portals and **`/bramblecote/...`** is the unfamiliar one.
+- **`/submissions/{id}/application.pdf`**, **`/compare`** (also `.csv` and `.pdf`) and **`/proposal.pdf`** (after sign-off) are the take-aways.
 - **Limits:** 3 files of 2 MB, a rate limit per visitor and per workspace kept in Postgres, and LLM spend caps per submission and per day. Every LLM call is logged with tokens, cost and latency, per request, on [/ops](https://quoterunner.ramiyer.tech/ops) (no field values).
 
 ## Key decisions
 
-- **The model reads; code decides.** The model has three jobs, each a forced tool call: read a document's facts with quotes, read an owner's answer, and name which application field each portal field wants. It never writes a value anywhere; code validates, merges, computes and fills.
+- **The model reads; code decides.** The model's jobs are forced tool calls: read a document's facts with quotes, read an owner's answer, name which application field each portal field wants, and on an unfamiliar portal page pick one action from a fixed menu. It never writes a value anywhere; code validates, merges, computes and fills.
 - **Two checks per citation.** A quote must be found in the document, and code must read the value back out of it. Each eval failure became a rule here: a business name never counts as evidence of what the business does ([evaluation](#documents-e1-extraction-and-e2-gap-fill)).
 - **Conflicts go to the broker.** When two documents disagree (a dec page from last year, an email from this week), both values are shown with their sources; nothing picks one silently.
 - **An approval gate, enforced at the endpoint.** The submit endpoint checks the status, not the UI, and a test proves an unapproved submission can't reach a carrier.
 - **Appetite as data.** Each carrier's published guide is a list of rules with the fact it needs; a rule whose fact is missing says "unsure", never "skip".
 - **Consensus mapping, then code fills.** Each portal page is mapped by 3 independent samples; only what most agree on is kept and cached by the form's hash. The browser agent only fixes formats (a date's format, commas) and never changes a value, except one deductible retry inside the broker's approved limit.
+- **A bounded fallback for the unknown.** Pages the agent recognises are handled by code. Only on a page it can't place does the model choose a step, and code refuses any step whose element isn't on the page or that would bind, buy, pay or sign; a refused step costs one of a fixed number of steps, after which the agent hands the carrier to the broker.
+- **Advice as rules, not prose.** The memo's flags and recommendation are plain Python over the application, the claim rows and the quotes, so every line names the fact it rests on and the same packet always gets the same memo.
 - **Evals with exact ground truth.** Packets are generated from seeded businesses, so every field has a known answer, and the independent checker knows the exact words written for each fact.
 
 ## Evaluation
@@ -200,6 +207,16 @@ In the old design a single mapping call sent 11 invented values to carriers (roo
 
 </details>
 
+### New this sprint: not yet in the numbers above
+
+These parts were built in the latest sprint. Each gets a row here only from a committed report; until then the slot says so.
+
+| Eval | What it measures | Report | Result |
+| --- | --- | --- | --- |
+| Owner chat, delivery cases (E3) | The chat's answers about delivery: own drivers vs third-party apps, read into the right field | `evals/reports/run-*.json` | <!-- TODO(lead): fill from the committed E3 run with the delivery personas --> **TODO** |
+| Broker memo (advice) | Expected memo flags and the recommendation per sample packet, plain rules, no model | [evals/reports/advice-1.json](evals/reports/advice-1.json) | <!-- TODO(lead): fill from advice-1.json summary (precision, recall, recommendations correct, cases) --> **TODO** |
+| Unfamiliar portal (Bramblecote) | Quotes reached through the bounded fallback; steps refused; anything binding pressed | `evals/reports/unseen-*.json` | <!-- TODO(lead): fill from the committed unseen-portal report --> **TODO** |
+
 ### Business metrics
 
 Each submission shows its agent minutes, minutes from documents to quotes, model cost and hit ratio, and the desk shows medians. The time a broker saves needs a by-hand baseline measured by a person on the same packets; until `evals/reports/manual-baseline.json` exists, no time saved is claimed.
@@ -211,26 +228,38 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 ## Known limitations
 
 - **Generated documents are cleaner than real ones.** Text PDFs and emails only; no scans, handwriting or tables split across pages.
-- **The carriers are fictional,** because real carrier portals are only open to appointed brokers. Their portals are built to have real portals' problems, but they're still ours.
+- **The carriers are fictional,** because real carrier portals are only open to appointed brokers. Their portals are built to have real portals' problems, but they're still ours, and the "unfamiliar" one was written by the same person as the agent.
 - **Industry words are a fixed list.** In docs run 5, whose applications the E5 runs use, a packet whose documents say "childcare center" was classed as "other", and that wrong class reached the carriers it was sent to; the broker sees it on review, but the agent missed it.
 - **Simulated owners are easier than real people,** and results vary between identical runs; the numbers above are ranges.
+- **The memo is only as good as its rules.** It flags what its rules know about (a few coverage gaps, quote checks and loss patterns); it isn't licensed advice, and a broker signs off on every line.
+- **The replay is reconstructed for now,** from the real code paths, until a live run is recorded; the page says so.
 - **One model, `gpt-6-luna`, has no dated snapshot,** so OpenAI could change it; `/healthz` shows the model, and the evals would show a change.
 - **It's a demo:** no binding, payments or advice, and uploads are for fictional documents only.
+
+## What's next
+
+- **A measured by-hand baseline,** so the time a broker saves can be claimed from a report instead of guessed.
+- **A real job queue for portal runs.** Today a run is a thread in the worker that took the request; a restart cuts it off and the run is marked stale.
+- **Messier documents:** scanned PDFs with OCR and a stricter quote check, and loss runs whose tables split across pages.
+- **More unfamiliar portals in the eval,** so the fallback's numbers rest on more than one carrier's design.
+- **Industry classes from a code list** (NAICS or carrier class codes) instead of a fixed set of words.
 
 ## Repository tour
 
 | Path | What's there |
 | --- | --- |
 | [`app/agent/documents.py`](app/agent/documents.py), [`app/agent/citations.py`](app/agent/citations.py), [`app/agent/docs_intake.py`](app/agent/docs_intake.py) | Reading documents, the citation checks, extraction and merging with conflicts |
-| [`app/agent/intake.py`](app/agent/intake.py), [`app/agent/questions.py`](app/agent/questions.py), [`app/agent/schema.py`](app/agent/schema.py) | The owner chat, the questions, and the ACORD 125-style application validated by Pydantic |
+| [`app/agent/intake.py`](app/agent/intake.py), [`app/agent/owner_chat.py`](app/agent/owner_chat.py), [`app/agent/questions.py`](app/agent/questions.py), [`app/agent/schema.py`](app/agent/schema.py) | The owner chat, the questions, and the ACORD 125-style application validated by Pydantic |
 | [`app/agent/workflow.py`](app/agent/workflow.py) | Submission statuses, sources and the approval gate |
-| [`app/agent/appetite.py`](app/agent/appetite.py), [`app/carriers/`](app/carriers/) | Appetite matching, and the 5 fictional carriers: portal pages, guides, private rules, portal problems |
-| [`app/agent/submit.py`](app/agent/submit.py), [`app/agent/submit_browser.py`](app/agent/submit_browser.py) | Consensus field mapping, and the browser loop that fills, recovers and retries |
-| [`app/agent/outputs.py`](app/agent/outputs.py) | The application PDF, the quote comparison and the metrics |
-| [`app/routes/`](app/routes/), [`app/templates/`](app/templates/), [`app/static/`](app/static/) | The desk, review page, owner chat, portals, /evals and /ops |
+| [`app/agent/appetite.py`](app/agent/appetite.py), [`app/carriers/`](app/carriers/) | Appetite matching, and the fictional carriers: portal pages, guides, private rules, portal problems |
+| [`app/agent/submit.py`](app/agent/submit.py), [`app/agent/submit_browser.py`](app/agent/submit_browser.py), [`app/agent/fallback.py`](app/agent/fallback.py) | Consensus field mapping, the browser loop that fills, recovers and retries, and the bounded fallback for unfamiliar pages |
+| [`app/agent/run_feed.py`](app/agent/run_feed.py), [`app/agent/followups.py`](app/agent/followups.py) | The live run feed, and carrier follow-up questions routed to the owner or the broker |
+| [`app/agent/advice.py`](app/agent/advice.py), [`app/agent/proposal.py`](app/agent/proposal.py), [`app/agent/outputs.py`](app/agent/outputs.py) | The broker memo (rules), the client proposal PDF, the application PDF, the quote comparison and the metrics |
+| [`app/routes/`](app/routes/), [`app/templates/`](app/templates/), [`app/static/`](app/static/) | The desk, review page, run theatre, owner chat, portals, replay, /evals and /ops |
 | [`app/llm.py`](app/llm.py), [`app/config.py`](app/config.py) | The only LLM client (cost per call, spend caps) and the pinned model |
-| [`evals/`](evals/) | Packet generator, the five evals, the bake-off, reference mappings, the PR check and every report |
-| [`tests/`](tests/) | 366 tests with a fake model |
+| [`evals/`](evals/) | Packet generator, the evals, the bake-off, reference mappings, the PR check and every report |
+| [`docs/`](docs/) | [How one submission flows](docs/INTAKE_FLOW.md), [a tour of the project](docs/PROJECT_WALKTHROUGH.md), [interview questions with honest answers](docs/INTERVIEW_PREP.md), the [design spec](docs/DESIGN.md) |
+| [`tests/`](tests/) | 510 tests with a fake model |
 | [`deploy/`](deploy/) | systemd unit, nginx configs, deploy script and the server runbook |
 
 ## Run locally
