@@ -10,6 +10,16 @@
       application, asks the owner only for what's missing, waits for your approval, picks carriers by appetite,
       fills their portals in a browser and lines up the quotes. The model only reads; code checks every value.</p>
     <div class="cta"><a class="btn go" href="#samples-h">Start from a sample packet</a><a class="btn ghost" href="/replay">Watch it work</a><a class="btn ghost" href="/how-it-works">How it's built</a></div>
+    <figure class="hero-demo">
+      <video id="hero-demo" muted loop playsinline preload="metadata" width="1280" height="720"
+             poster="/static/demo/run-poster.jpg?v={{ asset_v }}"
+             aria-label="A 15-second silent loop of the recorded Golden Kitchen run: documents, the owner's answers, approval, then six carrier portals worked side by side and the broker memo">
+        <source src="/static/demo/run.webm?v={{ asset_v }}" type="video/webm">
+        <source src="/static/demo/run.mp4?v={{ asset_v }}" type="video/mp4">
+      </video>
+      <figcaption>The recorded Golden Kitchen run, sped up: no model is called while it plays.
+        <a href="/replay">Step through it</a>.</figcaption>
+    </figure>
   </section>
   {% else %}
   <div class="page-head">

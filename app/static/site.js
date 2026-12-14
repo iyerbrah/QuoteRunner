@@ -47,3 +47,19 @@
     return String(text || "").replace(/\s*\((?:[A-Za-z_.]+\.)?[A-Z][A-Za-z]*(?:Error|Exception|Exceeded|Timeout)\)/g, "");
   };
 })();
+
+// The landing page's demo loop: plays only while on screen, and never by itself for visitors who
+// asked for reduced motion (they get the poster and the browser's own play button).
+(function () {
+  const video = document.getElementById("hero-demo");
+  if (!video) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (still.matches) { video.controls = true; return; }
+  if (!("IntersectionObserver" in window)) { video.play().catch(() => {}); return; }
+  new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) video.play().catch(() => { video.controls = true; });
+      else video.pause();
+    }
+  }, { threshold: 0.25 }).observe(video);
+})();

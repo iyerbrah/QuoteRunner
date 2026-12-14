@@ -20,7 +20,7 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from sqlmodel import Session
+from sqlmodel import Session, func, select
 
 from app import config, llm
 from app.agent.intake import IntakeState, find_question, handle_message, new_state
@@ -63,13 +63,21 @@ def git_commit() -> str:
         return "unknown"
 
 
+def next_run_id(db: Session) -> int:
+    """After the newest run in the database AND the newest committed report, so a fresh
+    database never overwrites evals/reports/run-1.json."""
+    committed = [int(f.stem.split("-")[1]) for f in REPORTS_DIR.glob("run-*.json") if f.stem.split("-")[1].isdigit()]
+    newest = db.exec(select(func.max(EvalRun.id))).one() or 0
+    return max([newest, *committed]) + 1
+
+
 def run_eval(personas: list[Persona], workers: int, note: str | None = None, save_report: bool = True) -> dict:
     run_config = {"models": dict(config.MODELS), "reasoning_effort": config.REASONING_EFFORT,
                   "reasoning_by_role": dict(config.REASONING_BY_ROLE), "seed": SEED,
                   "personas": [p.id for p in personas], "max_customer_messages": MAX_CUSTOMER_MESSAGES,
                   "git_commit": git_commit(), "note": note}
     with Session(get_engine()) as db:
-        run = EvalRun(note=note, config_json=json.dumps(run_config))
+        run = EvalRun(id=next_run_id(db), note=note, config_json=json.dumps(run_config))
         db.add(run)
         db.commit()
         run_id, started_at = run.id, run.created_at.isoformat(timespec="seconds")

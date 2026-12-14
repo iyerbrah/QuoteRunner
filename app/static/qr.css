@@ -109,6 +109,10 @@ label { font-weight: 500; }
 .hero { padding: 56px 0 24px; }
 .hero h1 { font-size: clamp(36px, 6vw, 64px); max-width: 18ch; letter-spacing: -0.035em; }
 .hero h1 em { font-style: normal; color: var(--accent); }
+.hero-demo { margin: 32px 0 0; }
+.hero-demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line);
+  border-radius: var(--r); background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgba(22, 21, 15, .35); }
+.hero-demo figcaption { margin-top: 8px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
 h1 { letter-spacing: -0.035em; }
 .lede { margin-top: 18px; font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); max-width: 64ch; }
 .cta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }

@@ -149,11 +149,16 @@ def validate_detail(detail: Detail, value, message: str) -> str:
     text = TypeAdapter(str).validate_python(value).strip().lower()
     if text not in detail.choices:
         raise ValueError(f"{value!r} is not one of {list(detail.choices)}")
+    if UNSURE.search(message):
+        raise ValueError("the owner isn't sure")      # "not sure if own drivers or apps": ask, don't pick
     needed = [c for c in detail.choices if c != "both"] if text == "both" else [text]
     for choice in needed:
         if not any(said_plainly(word, message) for word in detail.choices[choice]):
             raise ValueError(f"the owner didn't say {choice!r}")
     return text
+
+
+UNSURE = re.compile(r"\b(not sure|unsure|don't know|dont know|do not know|no idea|not certain)\b", re.I)
 
 
 def said_plainly(word: str, message: str) -> bool:
