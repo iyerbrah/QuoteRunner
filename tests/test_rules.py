@@ -58,3 +58,16 @@ def test_each_flag():
     for answers, words in cases:
         [flag] = risk_flags(answers)
         assert words in flag
+
+
+def test_delivery_and_roofing_coverage():
+    assert "Hired and Non-Owned Auto" in policies({"offers_delivery": True})
+    assert "Hired and Non-Owned Auto" not in policies({"offers_delivery": False})
+    assert "Products and Completed Operations" in policies({"industry_category": "roofing"})
+
+
+def test_risk_flags_have_stable_codes():
+    from app.agent.rules import coded_risk_flags
+    answers = {"prior_claims_3yr": 3, "roof_max_height_ft": 45, "uses_torch_down": True}
+    assert [c for c, _ in coded_risk_flags(answers)] == ["multiple_claims", "roof_height", "hot_work"]
+    assert risk_flags(answers) == [t for _, t in coded_risk_flags(answers)]

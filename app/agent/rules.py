@@ -44,23 +44,41 @@ def recommend_coverage(a: dict) -> list[Recommendation]:
     if a.get("serves_alcohol") is True:
         recs.append(Recommendation(policy="Liquor Liability",
                                    why="Covers harm caused by customers you served alcohol to; GL excludes it."))
+
+    if a.get("offers_delivery") is True:
+        recs.append(Recommendation(policy="Hired and Non-Owned Auto",
+                                   why="Covers the business when someone drives for it in a car it doesn't own."))
+
+    if category == "roofing":
+        recs.append(Recommendation(policy="Products and Completed Operations",
+                                   why="Covers injury or damage from a job after it's finished, like a roof "
+                                       "that leaks a year later."))
     return recs
+
+
+def coded_risk_flags(a: dict) -> list[tuple[str, str]]:
+    """Facts that make a business hard to place with standard insurers, as (stable code, text)."""
+    flags = []
+    if (a.get("prior_claims_3yr") or 0) >= 2:
+        flags.append(("multiple_claims", "Multiple claims in the last 3 years: standard insurers may decline; "
+                                         "may need specialty (E&S) markets."))
+    if (a.get("roof_max_height_ft") or 0) > 40:
+        flags.append(("roof_height", "Roof work above 40 ft (about 3 stories): many standard roofing markets "
+                                     "decline."))
+    if a.get("uses_torch_down") is True:
+        flags.append(("hot_work", "Torch-down / hot work: often excluded or surcharged; confirm the carrier "
+                                  "accepts it."))
+    if (a.get("subcontracted_pct") or 0) > 50:
+        flags.append(("subcontractor_certificates", "Over half the work subcontracted: carrier will want "
+                                                    "certificates of insurance from subs."))
+    if a.get("has_pool") is True:
+        flags.append(("daycare_pool", "Pool at a daycare: drowning exposure; many childcare carriers decline."))
+    if (a.get("alcohol_sales_pct") or 0) > 50:
+        flags.append(("bar_exposure", "Alcohol over 50% of sales: rated as a bar; needs a liquor-liability "
+                                      "specialist market."))
+    return flags
 
 
 def risk_flags(a: dict) -> list[str]:
     """Facts that make a business hard to place with standard insurers."""
-    flags = []
-    if (a.get("prior_claims_3yr") or 0) >= 2:
-        flags.append("Multiple claims in the last 3 years: standard insurers may decline; "
-                     "may need specialty (E&S) markets.")
-    if (a.get("roof_max_height_ft") or 0) > 40:
-        flags.append("Roof work above 40 ft (about 3 stories): many standard roofing markets decline.")
-    if a.get("uses_torch_down") is True:
-        flags.append("Torch-down / hot work: often excluded or surcharged; confirm the carrier accepts it.")
-    if (a.get("subcontracted_pct") or 0) > 50:
-        flags.append("Over half the work subcontracted: carrier will want certificates of insurance from subs.")
-    if a.get("has_pool") is True:
-        flags.append("Pool at a daycare: drowning exposure; many childcare carriers decline.")
-    if (a.get("alcohol_sales_pct") or 0) > 50:
-        flags.append("Alcohol over 50% of sales: rated as a bar; needs a liquor-liability specialist market.")
-    return flags
+    return [text for _, text in coded_risk_flags(a)]
