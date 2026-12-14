@@ -63,9 +63,12 @@ sudo -u postgres psql -c "CREATE DATABASE quoterunner OWNER quoterunner;"
 The app creates its tables on start. Postgres listens on 127.0.0.1 only by default; keep it that way.
 
 **5. Secrets.** Copy the template, fill in the key, lock it down. Never commit it.
+On a server that already has a `.env` (the live one does, with a working
+`OPENAI_API_KEY`), keep it: `cp -n` won't overwrite it, and you only add
+`DATABASE_URL`.
 
 ```bash
-cp .env.example .env
+cp -n .env.example .env  # -n: never overwrite an existing .env
 nano .env                # OPENAI_API_KEY=..., DATABASE_URL=postgresql+psycopg://quoterunner:PASSWORD@127.0.0.1:5432/quoterunner,
                          # and a lower DAILY_COST_CAP_USD (e.g. 0.50) for the public site
 chmod 600 .env
