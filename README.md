@@ -12,7 +12,10 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 
 **[Try it with a sample packet →](https://quoterunner.ramiyer.tech/)** · [Watch it work](https://quoterunner.ramiyer.tech/replay) · [How it's built](https://quoterunner.ramiyer.tech/how-it-works) · [Eval results](https://quoterunner.ramiyer.tech/evals) · Built by [Ram Iyer](https://github.com/iyerbrah)
 
-<!-- Screenshots: the lead refreshes these images at the end of the sprint. Keep the file names. -->
+![The recorded Golden Kitchen run, sped up: documents read with sources, the owner's answers, the broker's approval, six carrier portals worked side by side (one never seen before), and the broker memo](docs/run.gif)
+
+<sub>The recorded Golden Kitchen run from [/replay](https://quoterunner.ramiyer.tech/replay), sped up (14 s, made from the replay: no model calls).</sub>
+
 
 | The broker desk | Every value with its source | The agent working the portals |
 | --- | --- | --- |
@@ -21,8 +24,6 @@ QuoteRunner does that work **for** the broker, and does it the way a careful bro
 | Quotes side by side, with the broker's memo | A carrier's portal (fictional) | On a phone |
 | --- | --- | --- |
 | ![The quote comparison and the broker memo](docs/compare.jpg) | ![A multi-page carrier portal](docs/portal.jpg) | ![The owner's questions on a phone, with the delivery answer recorded correctly](docs/mobile.jpg) |
-
-<!-- TODO(lead): a GIF of /replay or a live run, e.g. docs/run.gif, once recorded. -->
 
 ## Highlights
 
