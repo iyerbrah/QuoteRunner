@@ -1,0 +1,63 @@
+{#- Carrier follow-ups: a carrier asked for a fact before it can quote.
+    Works on the review page (s = submission_view(): answers go to the broker endpoint,
+    with a Resubmit button) and on the owner page (followups + followup_url set by the
+    owner route: only the owner's questions, no resubmit).
+    Needs: followups (list) and followup_url, or s (then both come from s). -#}
+{%- set fu_list = followups if followups is defined else (s.followups if s is defined else []) -%}
+{%- set fu_url = followup_url if followup_url is defined else ("/api/submissions/" ~ s.id ~ "/followups" if s is defined else "") -%}
+{%- set fu_broker = followup_url is not defined and s is defined -%}
+{% if fu_list %}
+<section class="followups" aria-label="Carrier questions" data-url="{{ fu_url }}"
+         {% if fu_broker %}data-resubmit="/api/submissions/{{ s.id }}/carriers"{% endif %}>
+  {% for f in fu_list %}
+  <div class="followup" data-carrier="{{ f.carrier }}" data-asked="{{ f.asked }}"
+       data-state="{{ 'sent' if f.resubmitted else ('answered' if f.resolved else 'open') }}">
+    <p class="followup-q">{{ f.question }}</p>
+    {% if not f.resolved %}
+      {% if f.fields and (fu_broker or f.asked == "owner") %}
+      <form class="followup-form" novalidate>
+        {% for fld in f.fields %}
+        <label for="fu-{{ f.carrier }}-{{ fld.field }}">{{ fld.label }}</label>
+        {% if fld.input.type == "choice" %}
+        <select id="fu-{{ f.carrier }}-{{ fld.field }}" name="{{ fld.field }}" required>
+          <option value=""></option>
+          {% for value, text in fld.input.choices %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+        </select>
+        {% elif fld.input.type == "bool" %}
+        <select id="fu-{{ f.carrier }}-{{ fld.field }}" name="{{ fld.field }}" required>
+          <option value=""></option><option value="yes">Yes</option><option value="no">No</option>
+        </select>
+        {% else %}
+        <input id="fu-{{ f.carrier }}-{{ fld.field }}" name="{{ fld.field }}" required
+               type="{{ 'date' if fld.input.type == 'date' else 'text' }}"
+               {% if fld.input.type == "int" %}inputmode="numeric"{% endif %} autocomplete="off">
+        {% endif %}
+        {% endfor %}
+        {% if fu_broker %}
+        <label for="fu-{{ f.carrier }}-note">Where it came from <span class="muted">(optional)</span></label>
+        <input id="fu-{{ f.carrier }}-note" name="_note" type="text" maxlength="300" autocomplete="off">
+        {% endif %}
+        <button class="btn sm" type="submit">{{ "Send to your broker" if not fu_broker else "Save answer" }}</button>
+        <p class="followup-error notice bad" role="alert" hidden></p>
+      </form>
+      {% elif f.asked == "owner" %}
+      <p class="muted">Waiting for the owner's answer on their link.</p>
+      {% else %}
+      <p class="muted">Answer this on the application, then resubmit.</p>
+      {% endif %}
+    {% else %}
+      <p class="followup-a"><span class="mono">{{ f.answer_text }}</span>{% if f.source %} <span class="muted">({{ f.source }})</span>{% endif %}</p>
+      {% if fu_broker and not f.resubmitted %}
+      <button class="btn go sm followup-resubmit" type="button" data-carrier="{{ f.carrier }}">Send to {{ f.carrier_name }} again</button>
+      <p class="followup-error notice bad" role="alert" hidden></p>
+      {% elif f.resubmitted %}
+      <p class="muted">Sent to {{ f.carrier_name }} again.</p>
+      {% elif not fu_broker %}
+      <p class="muted">Thanks. Your broker has it.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+<script src="/static/followup.js" defer></script>
+{% endif %}

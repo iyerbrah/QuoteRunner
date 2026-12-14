@@ -14,6 +14,9 @@ The broker desk: submissions from documents, reviewed and approved by a broker.
   GET  /submissions/{id}/compare               the quotes side by side (also .csv and .pdf)
   GET  /owner/{token}                          the owner's gap-fill chat (a link the broker sends)
   POST /api/owner/{token}/messages             an owner message in, a reply out
+  POST /api/submissions/{id}/followups/{slug}  broker answers a carrier's question (needs_info)
+  POST /api/owner/{token}/followups/{slug}     the owner answers a carrier's question about the business
+  POST /api/submissions/{id}/carriers/{slug}/resubmit   send one carrier the answered question
 
 Submissions belong to the visitor's workspace (a cookie); another workspace gets a 404.
 The owner link works without the cookie: the token is the key.
@@ -33,7 +36,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
 from app import config, llm, tracing
-from app.agent import appetite, outputs, owner_chat, run_feed, submit_browser
+from app.agent import appetite, followups, outputs, owner_chat, run_feed, submit_browser
 from app.agent.docs_intake import extract_packet, validate_any
 from app.agent.documents import KIND_LABELS, DocumentError, ParsedDocument, parse
 from app.agent.intake import find_question, format_value, label
@@ -178,6 +181,9 @@ def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Do
         "counts": {"conflicts": len(state.conflicts),
                    "gaps": sum(f["status"] == "gap" for s in sections for f in s["fields"]),
                    "cited": sum(f["status"] == "filled" for s in sections for f in s["fields"])},
+        "followups": followups_view(state),
+        "document_errors": [{"document": e.get("document", ""), "message": e.get("message", "")}
+                            for e in state.document_errors],
         "owner": {"url": f"/owner/{row.owner_token}" if state.owner_chat else None,
                   "done": state.owner_done,
                   "questions": [label(f) for f in owner_chat.owner_questions(state)]},
@@ -187,6 +193,26 @@ def submission_view(row: BrokerSubmission, state: SubmissionState, docs: list[Do
                     "field": label(e.field) if e.field else None, "old": e.old, "new": e.new,
                     "detail": e.detail} for e in events],
     }
+
+
+def followups_view(state: SubmissionState, owner: bool = False) -> list[dict]:
+    """Carriers' questions, newest per carrier, for _followup.html. owner=True: only the owner's."""
+    out = []
+    for slug in dict.fromkeys(f["carrier"] for f in state.followups):
+        f = followups.current(state, slug)
+        if owner and f["asked"] != "owner":
+            continue
+        answer = f.get("answer") or {}
+        carrier = CARRIERS.get(slug)
+        out.append({
+            "carrier": slug, "carrier_name": carrier.name if carrier else slug, "question": f["question"],
+            "asked": f["asked"], "resolved": f["resolved"], "resubmitted": bool(f.get("resubmitted_at")),
+            "fields": [{"field": name, "label": label(name), "input": input_for(name),
+                        "value": format_value(name, answer[name]) if name in answer else ""}
+                       for name in f["fields"]],
+            "answer_text": "; ".join(f"{label(k)}: {format_value(k, v)}" for k, v in answer.items()),
+            "source": Source.model_validate(f["source"]).short() if f.get("source") else ""})
+    return out
 
 
 def carriers_view(state: SubmissionState) -> list[dict]:
@@ -469,7 +495,8 @@ def owner_page(token: str, request: Request):
         return not_found(request, "This link has expired. Please ask your broker for a new one.")
     return templates.TemplateResponse(request, "owner.html", {
         "token": token, "business": row.name, "messages": state.owner_chat.messages,
-        "done": state.owner_done, "max_chars": config.MAX_MESSAGE_CHARS})
+        "done": state.owner_done, "max_chars": config.MAX_MESSAGE_CHARS,
+        "followups": followups_view(state, owner=True), "followup_url": f"/api/owner/{token}/followups"})
 
 
 class OwnerMessage(BaseModel):
@@ -587,12 +614,12 @@ def run_summary(results: list[dict], failure: Optional[str]) -> str:
     return "Done: " + (", ".join(parts) if parts else "no results") + "."
 
 
-def start_run_feed(submission_id: str, carriers: list[str]) -> None:
+def start_run_feed(submission_id: str, carriers: list[str], text: str = "") -> None:
     """The run's first line, written before the request returns, so the run page never sees an
     older run's last line as this run's end."""
     names = [CARRIERS[c].name for c in carriers]
     listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
-    run_feed.emit(submission_id, None, "start", f"Submitting the approved application to {listed}.")
+    run_feed.emit(submission_id, None, "start", text or f"Submitting the approved application to {listed}.")
 
 
 def run_submission(submission_id: str, only: Optional[list[str]] = None) -> None:
@@ -615,6 +642,10 @@ def run_submission(submission_id: str, only: Optional[list[str]] = None) -> None
                 detail += f" · {result.retried}"
             log_event(db, row.id, "agent", f"{CARRIERS[result.carrier].name}: {result.status.replace('_', ' ')}",
                       detail=detail[:500])
+            followup = followups.open_followup(current, result.model_dump())
+            if followup:
+                log_event(db, row.id, f"carrier:{result.carrier}", "asked", detail=(
+                    f"{followup['question']} Asked of {'the owner' if followup['asked'] == 'owner' else 'you'}."))
             save(db, row, current)
             db.commit()
 
@@ -669,6 +700,114 @@ def submit_to_carriers(submission_id: str, request: Request):
     job = tracing.run_in_context(lambda: run_submission(row_id))
     if config.SUBMIT_IN_BACKGROUND:
         threading.Thread(target=job, daemon=True, name=f"submit-{row_id}").start()
+    else:
+        job()
+    with Session(get_engine()) as db:
+        row = db.get(BrokerSubmission, row_id)
+        view = submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+    return {**view, "run_url": f"/submissions/{row_id}/run"}
+
+
+# ---------------------------------------------------------------------------
+# Carrier follow-ups: answer a carrier's question, then send that carrier only
+# ---------------------------------------------------------------------------
+class FollowupAnswer(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    values: dict[str, Any]
+    note: str = Field("", max_length=300)
+
+
+def answer_followup(db: Session, row: BrokerSubmission, slug: str, body: FollowupAnswer, actor: str):
+    """Validate, set and audit a follow-up answer. Returns None, or an error response."""
+    state = state_of(row)
+    if row.status == "submitting":
+        return error(409, "The agent is submitting right now. Try again when it's done.")
+    try:
+        changes = followups.answer(state, slug, body.values, actor, note=body.note)
+    except LookupError:
+        return error(404, "There's no open question from that carrier.")
+    except PermissionError:
+        return error(403, "Your broker will answer that one.")
+    except ValueError as e:
+        return error(422, f"That doesn't look like a valid {label(str(e)).lower()}.")
+    name = CARRIERS[slug].name if slug in CARRIERS else slug
+    for field, old, new in changes:
+        log_event(db, row.id, actor, "answered carrier question", field, old=old, new=new,
+                  detail=f"For {name}" + (f": {body.note}" if body.note else ""))
+    save(db, row, state)
+    db.commit()
+    return None
+
+
+@router.post("/api/submissions/{submission_id}/followups/{slug}")
+def broker_followup(submission_id: str, slug: str, body: FollowupAnswer, request: Request):
+    """The broker answers a carrier's question. Only the fields it asks for change."""
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        if (failed := answer_followup(db, row, slug, body, "broker")) is not None:
+            return failed
+        db.refresh(row)
+        return submission_view(row, state_of(row), documents_of(db, row.id), events_of(db, row.id))
+
+
+@router.post("/api/owner/{token}/followups/{slug}")
+def owner_followup(token: str, slug: str, body: FollowupAnswer, request: Request):
+    """The owner answers a carrier's question about the business, from the owner link."""
+    if rate_limited(request):
+        return error(429, "You're sending messages too quickly. Please wait a minute and try again.")
+    with Session(get_engine()) as db:
+        row = by_token(db, token)
+        if row is None:
+            return error(404, "This link has expired. Please ask your broker for a new one.")
+        request.state.submission_id = row.id
+        tracing.submission_id.set(row.id)
+        if (failed := answer_followup(db, row, slug, body, "owner")) is not None:
+            return failed
+        db.refresh(row)
+        return {"followups": followups_view(state_of(row), owner=True)}
+
+
+@router.post("/api/submissions/{submission_id}/carriers/{slug}/resubmit")
+def resubmit_carrier(submission_id: str, slug: str, request: Request):
+    """Send one carrier the approved application again, now with the facts it asked for."""
+    if rate_limited(request):
+        return error(429, "You're submitting too quickly. Please wait a minute and try again.")
+    with Session(get_engine()) as db:
+        row = load(db, request, submission_id)
+        if row is None:
+            return error(404, "No such submission in this workspace.")
+        state = state_of(row)
+        if not submit_allowed(state, row.status):
+            return error(409, "A broker has to approve the application first.")
+        if row.status == "submitting":
+            return error(409, "Already submitting.")
+        if slug not in state.carriers:
+            return error(404, "That carrier isn't on this submission.")
+        last = next((q for q in state.quotes if q["carrier"] == slug), None)
+        followup = followups.current(state, slug)
+        if not (followups.ready_to_resubmit(state, slug) or (last and last["status"] == "error")):
+            if followup and not followup["resolved"]:
+                return error(409, f"Answer {CARRIERS[slug].name}'s question first.")
+            return error(409, f"{CARRIERS[slug].name} has nothing new to send.")
+        answered = ""
+        if followups.ready_to_resubmit(state, slug):
+            followup["resubmitted_at"] = utc_now().isoformat()
+            answered = "; ".join(f"{label(k)}: {format_value(k, v)}" for k, v in followup["answer"].items())
+        row.status = "submitting"
+        state.quotes = [q for q in state.quotes if q["carrier"] != slug]
+        log_event(db, row.id, "broker", "resubmitted",
+                  detail=CARRIERS[slug].name + (f", with {answered}" if answered else ""))
+        save(db, row, state)
+        db.commit()
+        row_id = row.id
+    start_run_feed(row_id, [slug], f"Sending {CARRIERS[slug].name} the application again"
+                                   + (f", with {answered}." if answered else "."))
+    job = tracing.run_in_context(lambda: run_submission(row_id, only=[slug]))
+    if config.SUBMIT_IN_BACKGROUND:
+        threading.Thread(target=job, daemon=True, name=f"resubmit-{row_id}").start()
     else:
         job()
     with Session(get_engine()) as db:
