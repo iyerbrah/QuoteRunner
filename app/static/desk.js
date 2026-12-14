@@ -12,11 +12,12 @@
     try {
       const res = await fetch("/api/submissions", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      if (!res.ok) throw new Error(data.error || "The documents weren't read. Try again.");
       location.href = data.url;
     } catch (e) {
       working.hidden = true;
-      failed.textContent = e.message;
+      failed.textContent = e instanceof TypeError ? "Couldn't reach the server. Check your connection and try again."
+        : (window.qrFriendly || String)(e.message);
       failed.hidden = false;
       document.querySelectorAll("button").forEach((b) => (b.disabled = false));
     }

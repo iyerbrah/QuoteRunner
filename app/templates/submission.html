@@ -228,7 +228,7 @@
     <ul class="timeline">
       {% for e in s.events %}
       <li><time datetime="{{ e.at }}Z">{{ e.at[11:16] }}</time>
-        <div><span class="who">{{ e.actor }}</span>{{ e.action }}{% if e.field %} <strong>{{ e.field }}</strong>{% endif %}
+        <div><span class="who">{{ e.actor | actor }}</span>{{ e.action }}{% if e.field %} <strong>{{ e.field }}</strong>{% endif %}
           {% if e.old or e.new %}<span class="mono">{% if e.old %}{{ e.old }} → {% endif %}{{ e.new or "" }}</span>{% endif %}
           {% if e.detail %}<div class="muted" style="font-size:13px">{{ e.detail | friendly }}</div>{% endif %}</div></li>
       {% endfor %}

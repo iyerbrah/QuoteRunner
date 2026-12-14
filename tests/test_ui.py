@@ -28,6 +28,11 @@ def test_status_labels(raw, shown):
     assert web.humanize(raw) == shown
 
 
+def test_audit_trail_actors_are_named():
+    assert web.actor("carrier:granite") == "Granite Mutual"
+    assert web.actor("agent") == "agent" and web.actor("carrier:nope") == "Nope"
+
+
 def test_industry_labels():
     assert web.industry("restaurant") == "Restaurant"
     assert web.industry("roofing") == "Roofing contractor"

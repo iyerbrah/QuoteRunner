@@ -51,6 +51,16 @@ def industry(value) -> str:
     return INDUSTRY_LABELS.get(str(value), humanize(value)) if value else ""
 
 
+def actor(value) -> str:
+    """Who did it, in the audit trail: 'carrier:granite' -> 'Granite Mutual'; 'agent' stays 'agent'."""
+    text = str(value or "")
+    if text.startswith("carrier:"):
+        from app.carriers import CARRIERS
+        slug = text.split(":", 1)[1]
+        return CARRIERS[slug].name if slug in CARRIERS else humanize(slug)
+    return text
+
+
 # "The agent stopped (TimeoutError)." -> "The agent stopped." Class names mean nothing to a broker.
 _CLASS_NAME = re.compile(r"\s*\((?:[A-Za-z_.]+\.)?[A-Z][A-Za-z]*(?:Error|Exception|Exceeded|Timeout)\)")
 
@@ -95,6 +105,7 @@ templates.env.filters["usd"] = lambda x, digits=0: "—" if x is None else f"${x
 templates.env.filters["status"] = humanize
 templates.env.filters["industry"] = industry
 templates.env.filters["friendly"] = friendly
+templates.env.filters["actor"] = actor
 templates.env.globals["label"] = label
 templates.env.globals["site_url"] = config.SITE_URL
 templates.env.globals["production_model"] = config.PRODUCTION_MODEL
