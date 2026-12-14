@@ -1,0 +1,106 @@
+<svg class="arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 1222" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">How QuoteRunner works, from documents to a client proposal</title>
+<desc id="arch-desc">Ten steps, top to bottom. 1 Documents in: the client's email, prior policy and loss runs. 2 Cited extraction: the model reads each value with its quoted words, and code keeps it only if the words are in the document and say it. 3 Owner gap-fill chat: asks the owner only for what is missing. 4 Broker review and approval gate: nothing is submitted until the broker approves. 5 Appetite rules pick carriers. 6 Advice memo: coverage gaps and loss flags from plain rules. 7 Portal agent: headless Chromium; the model maps field names only and code fills every value, recovers from expired sessions and 503 errors, and on an unseen portal checks every step the model proposes against an allowed set. 8 Quotes and sanity checks. 9 Broker sign-off. 10 Client proposal PDF. Alongside every step: an append-only audit trail, a log of every model call with spend caps, and per-request traces on the Ops page.</desc>
+<style>.arch{font-family:"Inter Tight",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.arch .m{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}.arch .bg{fill:var(--paper,#f4f1ea)}.arch .box{fill:var(--card,#fbfaf6);stroke:var(--line,#ddd8cc);stroke-width:1}.arch .agent{fill:var(--accent-bg,#e6eaf6);stroke:var(--accent,#2446a6);stroke-width:1.5}.arch .broker{fill:var(--card,#fbfaf6);stroke:var(--ink,#16150f);stroke-width:2.25}.arch .t{fill:var(--ink,#16150f);font-size:15px;font-weight:600;letter-spacing:-.01em}.arch .ta{fill:var(--accent,#2446a6)}.arch .d{fill:var(--ink-2,#3b3932);font-size:13px}.arch .n{fill:var(--muted,#6a665c);font-size:11px}.arch .tag{fill:var(--muted,#6a665c);font-size:10.5px}.arch .tag.ta{fill:var(--accent,#2446a6)}.arch .ln{stroke:var(--muted,#6a665c);stroke-width:1.25;fill:none}.arch .rail{stroke:var(--line,#ddd8cc);stroke-width:1.25;stroke-dasharray:3 3;fill:none}.arch .ah{fill:var(--muted,#6a665c)}@media (prefers-color-scheme:dark){.arch .bg{fill:var(--paper,#12110e)}.arch .box,.arch .broker{fill:var(--card,#1c1b17)}.arch .box{stroke:var(--line,#2e2c26)}.arch .agent{fill:var(--accent-bg,#1b2240);stroke:var(--accent,#8fa8ff)}.arch .broker{stroke:var(--ink,#f1eee6)}.arch .t{fill:var(--ink,#f1eee6)}.arch .ta,.arch .tag.ta{fill:var(--accent,#8fa8ff)}.arch .d{fill:var(--ink-2,#d3cfc4)}.arch .n,.arch .tag{fill:var(--muted,#a09b8f)}.arch .ln{stroke:var(--muted,#a09b8f)}.arch .ah{fill:var(--muted,#a09b8f)}.arch .rail{stroke:var(--line,#2e2c26)}}</style>
+<rect class="bg" width="372" height="1222" rx="10"/>
+<g class="legend">
+<rect class="agent" x="12" y="18" width="14" height="14" rx="3"/><text class="n m" x="32" y="29">the agent</text>
+<rect class="box" x="116" y="18" width="14" height="14" rx="3"/><text class="n m" x="136" y="29">plain code</text>
+<rect class="broker" x="224" y="18" width="14" height="14" rx="3"/><text class="n m" x="244" y="29">the broker</text>
+</g>
+<g><rect class="box" x="12" y="64" width="304" height="58" rx="8"/>
+<text class="n m" x="24" y="86">01</text>
+<text class="t" x="48" y="86">Documents in</text>
+<text class="d" x="48" y="106">Client email · prior policy · loss runs</text>
+</g>
+<path class="rail" d="M316 93H346"/>
+<path class="ln" d="M36 122V142"/><path class="ah" d="M31.5 141l4.5 6.5 4.5-6.5z"/>
+<g><rect class="agent" x="12" y="148" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="170">02</text>
+<text class="t ta" x="48" y="170">Cited extraction</text>
+<text class="tag m ta" x="306" y="169" text-anchor="end">LLM reads</text>
+<text class="d" x="48" y="190">Each value arrives with its quoted words;</text>
+<text class="d" x="48" y="208">code checks they are there and say it.</text>
+</g>
+<path class="rail" d="M316 186H346"/>
+<path class="ln" d="M36 224V244"/><path class="ah" d="M31.5 243l4.5 6.5 4.5-6.5z"/>
+<g><rect class="agent" x="12" y="250" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="272">03</text>
+<text class="t ta" x="48" y="272">Owner gap-fill chat</text>
+<text class="tag m ta" x="306" y="271" text-anchor="end">LLM reads</text>
+<text class="d" x="48" y="292">Asks the owner only for what is missing;</text>
+<text class="d" x="48" y="310">each answer cited to the owner&#x27;s message.</text>
+</g>
+<path class="rail" d="M316 288H346"/>
+<path class="ln" d="M36 326V346"/><path class="ah" d="M31.5 345l4.5 6.5 4.5-6.5z"/>
+<g><rect class="broker" x="12" y="352" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="374">04</text>
+<text class="t" x="48" y="374">Broker review and approval gate</text>
+<text class="tag m" x="306" y="373" text-anchor="end">you</text>
+<text class="d" x="48" y="394">Edit, settle conflicts, approve. Submit</text>
+<text class="d" x="48" y="412">refuses anything you haven&#x27;t approved.</text>
+</g>
+<path class="rail" d="M316 390H346"/>
+<path class="ln" d="M36 428V448"/><path class="ah" d="M31.5 447l4.5 6.5 4.5-6.5z"/>
+<g><rect class="box" x="12" y="454" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="476">05</text>
+<text class="t" x="48" y="476">Appetite rules</text>
+<text class="tag m" x="306" y="475" text-anchor="end">code</text>
+<text class="d" x="48" y="496">Each carrier&#x27;s published guide: send,</text>
+<text class="d" x="48" y="514">skip with the rule, or unsure.</text>
+</g>
+<path class="rail" d="M316 492H346"/>
+<path class="ln" d="M36 530V550"/><path class="ah" d="M31.5 549l4.5 6.5 4.5-6.5z"/>
+<g><rect class="box" x="12" y="556" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="578">06</text>
+<text class="t" x="48" y="578">Advice memo</text>
+<text class="tag m" x="306" y="577" text-anchor="end">rules</text>
+<text class="d" x="48" y="598">Coverage gaps and loss-history flags,</text>
+<text class="d" x="48" y="616">plain Python rules, no model.</text>
+</g>
+<path class="rail" d="M316 594H346"/>
+<path class="ln" d="M36 632V652"/><path class="ah" d="M31.5 651l4.5 6.5 4.5-6.5z"/>
+<g><rect class="agent" x="12" y="658" width="304" height="130" rx="8"/>
+<text class="n m" x="24" y="680">07</text>
+<text class="t ta" x="48" y="680">Portal agent</text>
+<text class="tag m ta" x="306" y="679" text-anchor="end">LLM maps names</text>
+<text class="d" x="48" y="700">Headless Chromium. The model maps field</text>
+<text class="d" x="48" y="718">names only; code fills every value.</text>
+<text class="d" x="48" y="736">Signs in again, resubmits after a 503.</text>
+<text class="d" x="48" y="754">Unseen portal: the model proposes steps,</text>
+<text class="d" x="48" y="772">code checks each against an allowed set.</text>
+</g>
+<path class="rail" d="M316 723H346"/>
+<path class="ln" d="M36 788V808"/><path class="ah" d="M31.5 807l4.5 6.5 4.5-6.5z"/>
+<g><rect class="box" x="12" y="814" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="836">08</text>
+<text class="t" x="48" y="836">Quotes and sanity checks</text>
+<text class="tag m" x="306" y="835" text-anchor="end">rules</text>
+<text class="d" x="48" y="856">Quote expiring before inception, premium</text>
+<text class="d" x="48" y="874">far below expiring, limits changed.</text>
+</g>
+<path class="rail" d="M316 852H346"/>
+<path class="ln" d="M36 890V910"/><path class="ah" d="M31.5 909l4.5 6.5 4.5-6.5z"/>
+<g><rect class="broker" x="12" y="916" width="304" height="58" rx="8"/>
+<text class="n m" x="24" y="938">09</text>
+<text class="t" x="48" y="938">Broker sign-off</text>
+<text class="tag m" x="306" y="937" text-anchor="end">you</text>
+<text class="d" x="48" y="958">Read the memo, add a note, approve.</text>
+</g>
+<path class="rail" d="M316 945H346"/>
+<path class="ln" d="M36 974V994"/><path class="ah" d="M31.5 993l4.5 6.5 4.5-6.5z"/>
+<g><rect class="box" x="12" y="1000" width="304" height="76" rx="8"/>
+<text class="n m" x="24" y="1022">10</text>
+<text class="t" x="48" y="1022">Client proposal PDF</text>
+<text class="d" x="48" y="1042">Options side by side, recommendation,</text>
+<text class="d" x="48" y="1060">coverage gaps, next steps.</text>
+</g>
+<path class="rail" d="M316 1038H346"/>
+<path class="rail" d="M346 93V1098"/>
+<g><rect class="box" x="12" y="1098" width="348" height="112" rx="8" style="stroke-dasharray:4 3"/>
+<text class="t" x="24" y="1122">Alongside every step</text>
+<text class="d m" x="24" y="1148" style="font-size:12px">Audit trail</text><text class="d" x="124" y="1148">every action, who and when, append-only</text>
+<text class="d m" x="24" y="1170" style="font-size:12px">LLM call log</text><text class="d" x="124" y="1170">tokens, cost, latency; spend caps</text>
+<text class="d m" x="24" y="1192" style="font-size:12px">/ops</text><text class="d" x="124" y="1192">per-request traces, no field values</text>
+</g>
+</svg>

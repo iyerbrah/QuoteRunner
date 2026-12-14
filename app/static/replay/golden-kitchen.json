@@ -1,0 +1,824 @@
+{
+ "id": "golden-kitchen",
+ "title": "Golden Kitchen, a Thai restaurant in Milford, Montana",
+ "recorded": false,
+ "provenance": "reconstructed",
+ "provenance_note": "Harborline's steps are the lines the real portal loop wrote when the Golden Kitchen application from docs run 5 was replayed offline against the portals, with the reference field mappings standing in for the model; the appetite decisions and the memo lines come from the real rules on the same application. Bramblecote's steps (the unseen portal) are reconstructed from app/agent/fallback.py, and the timing is paced for reading.",
+ "stages": 9,
+ "beats": [
+  {
+   "t": 0,
+   "caption": {
+    "stage": 1,
+    "title": "Three documents arrive",
+    "text": "A retail agent forwards the owner's email for Golden Kitchen, a Thai restaurant in Milford, Montana, with last year's declarations page and a loss run. The broker drops all three on the desk.",
+    "facts": [
+     [
+      "Email",
+      "Forwarded owner email",
+      "with a signature and a disclaimer"
+     ],
+     [
+      "Prior policy",
+      "Marrow Creek Mutual GL-2026-38113",
+      "Annual premium: $22,140"
+     ],
+     [
+      "Loss run",
+      "4 claims listed",
+      "Valuation date: 11/26/2026"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 7,
+   "caption": {
+    "stage": 2,
+    "title": "Every value comes with the words that state it",
+    "text": "The model reads each document and returns every fact with a quote. Code keeps a value only if the quote is really in the document and code can read the same value back out of it. Loss counts and totals are worked out in code from the claim rows, not by the model.",
+    "facts": [
+     [
+      "Employees",
+      "9",
+      "“There are nine of us on payroll, not counting me.” Email"
+     ],
+     [
+      "Annual revenue",
+      "$620,000",
+      "“We did about $620k in revenue last year.” Email"
+     ],
+     [
+      "Serves alcohol",
+      "Yes",
+      "“We serve beer and wine.” Email"
+     ],
+     [
+      "Expiring premium",
+      "$22,140",
+      "“Annual premium: $22,140” Prior policy p.1"
+     ],
+     [
+      "Claims, last 3 years",
+      "3",
+      "counted in code from the loss-run rows"
+     ],
+     [
+      "Incurred, last 3 years",
+      "$133,600",
+      "summed in code: $32,100 + $43,900 + $57,600"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 17,
+   "caption": {
+    "stage": 3,
+    "title": "The owner answers only the gaps",
+    "text": "Three facts weren't in any document, so the owner gets a link to a short chat. A rough answer is read back for a yes before it goes on the application, and each answer keeps the owner's message as its source.",
+    "chat": [
+     [
+      "agent",
+      "How many seats does the restaurant have?"
+     ],
+     [
+      "owner",
+      "About 60 seats."
+     ],
+     [
+      "agent",
+      "Just to check, I have Seats: 60. Is that right? If not, what's the exact figure?"
+     ],
+     [
+      "owner",
+      "Yes, 60 seats is right."
+     ]
+    ],
+    "facts": [
+     [
+      "Seats",
+      "60",
+      "owner's message"
+     ],
+     [
+      "Alcohol share of sales",
+      "10%",
+      "owner's message"
+     ],
+     [
+      "Offers delivery",
+      "No",
+      "owner's message"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 28,
+   "caption": {
+    "stage": 4,
+    "title": "The broker approves. Nothing leaves before this.",
+    "text": "Every value opens the document at the words it came from. The broker edits anything wrong, settles any values the documents disagree on, and approves. The submit endpoint checks the approval itself, so nothing can reach a carrier without it, and every action goes in the audit trail."
+   }
+  },
+  {
+   "t": 36,
+   "caption": {
+    "stage": 5,
+    "title": "Carriers picked by appetite, in code",
+    "text": "Each carrier publishes an appetite guide. Plain rules check the approved application against each one. A skip names the carrier's own rule and the fact it failed on; the broker can override any of them.",
+    "facts": [
+     [
+      "Harborline Specialty",
+      "send",
+      ""
+     ],
+     [
+      "Bramblecote Mutual",
+      "send",
+      ""
+     ],
+     [
+      "Granite Mutual",
+      "skip",
+      "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+     ],
+     [
+      "Lakeside Commercial",
+      "skip",
+      "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+     ],
+     [
+      "Ridgeline Contractors",
+      "skip",
+      "Roofing contractors only. (Industry: restaurant)"
+     ],
+     [
+      "Prairie Mutual",
+      "skip",
+      "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Montana (MT))"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 44.0,
+   "caption": {
+    "stage": 6,
+    "title": "The agent works the portals",
+    "text": "Headless Chromium, one lane per carrier. For each page the model only says which of our fields each box wants (the mono lines: portal label → our field); code fills every value from the approved application. Harborline's portal fails once with a 503, and the agent submits the page again."
+   }
+  },
+  {
+   "t": 44.6,
+   "step": {
+    "seq": 1,
+    "carrier": null,
+    "carrier_name": "",
+    "kind": "start",
+    "text": "Submitting the approved application to Harborline Specialty and Bramblecote Mutual.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 45.2,
+   "step": {
+    "seq": 2,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "start",
+    "text": "Opening Harborline Specialty's portal.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 45.8,
+   "step": {
+    "seq": 3,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "start",
+    "text": "Opening Bramblecote Mutual's portal.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 46.3,
+   "step": {
+    "seq": 4,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "login",
+    "text": "Signed in with the agency's portal login.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 46.8,
+   "caption": {
+    "stage": 7,
+    "title": "A portal the agent has never seen",
+    "text": "Bramblecote built its portal its own way: a producer sign-in, an eligibility gate, carrier jargon for labels. On a page it doesn't recognise, the model picks one next step from a short menu; code checks it against the page before the browser does it, and never ticks or presses anything that binds, buys, pays or signs."
+   }
+  },
+  {
+   "t": 46.9,
+   "step": {
+    "seq": 5,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: signed in as the agency, “Producer ID” and “Access code” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 47.4,
+   "step": {
+    "seq": 6,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "page",
+    "text": "Page 1 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 48.5,
+   "step": {
+    "seq": 7,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Applicant legal name → business_name",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 48.95,
+   "step": {
+    "seq": 8,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Location state → state",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.0,
+   "step": {
+    "seq": 9,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: chose “Commercial general liability (monoline)” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.4,
+   "step": {
+    "seq": 10,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Description of operations → description",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 49.85,
+   "step": {
+    "seq": 11,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Class code → industry_category",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 50.3,
+   "step": {
+    "seq": 12,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Effective date → effective_date",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 50.75,
+   "step": {
+    "seq": 13,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "fill",
+    "text": "Filled 5 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 51.1,
+   "step": {
+    "seq": 14,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: pressed “Continue” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 51.85,
+   "step": {
+    "seq": 15,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "page",
+    "text": "Page 2 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 52.95,
+   "step": {
+    "seq": 16,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Annual revenue (USD) → annual_revenue_usd",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 53.2,
+   "step": {
+    "seq": 17,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Named insured → business_name",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 53.4,
+   "step": {
+    "seq": 18,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Headcount → num_employees",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 53.65,
+   "step": {
+    "seq": 19,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Class of business → industry_category",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 53.85,
+   "step": {
+    "seq": 20,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Claims in the last 3 years → prior_claims_3yr",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.1,
+   "step": {
+    "seq": 21,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Risk state (postal code) → state",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.3,
+   "step": {
+    "seq": 22,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Total incurred, last 3 years (USD) → total_incurred_3yr",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.55,
+   "step": {
+    "seq": 23,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Proposed effective → effective_date",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 54.75,
+   "step": {
+    "seq": 24,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Open claims → open_claims",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.0,
+   "step": {
+    "seq": 25,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Gross receipts (prior 12 mo.) → annual_revenue_usd",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.2,
+   "step": {
+    "seq": 26,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Liquor share of sales (%) → alcohol_sales_pct",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.45,
+   "step": {
+    "seq": 27,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Full-time equivalents → num_employees",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.65,
+   "step": {
+    "seq": 28,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "fill",
+    "text": "Filled 6 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 55.9,
+   "step": {
+    "seq": 29,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Years under current ownership → years_in_business",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 56.35,
+   "step": {
+    "seq": 30,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Loss count, 36 mo. → prior_claims_3yr",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 56.75,
+   "step": {
+    "seq": 31,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "recover",
+    "text": "The portal returned an error (503). Tried again.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 56.8,
+   "step": {
+    "seq": 32,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Liquor receipts, % of gross → alcohol_sales_pct",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.25,
+   "step": {
+    "seq": 33,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Per-occurrence limit sought → limit_per_occurrence",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 57.7,
+   "step": {
+    "seq": 34,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Aggregate limit sought → limit_aggregate",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.15,
+   "step": {
+    "seq": 35,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "map",
+    "text": "Deductible, per claim → deductible",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.35,
+   "step": {
+    "seq": 36,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "fill",
+    "text": "Filled 6 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 58.6,
+   "step": {
+    "seq": 37,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: filled 12 boxes from the approved application (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 59.45,
+   "step": {
+    "seq": 38,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "page",
+    "text": "Page 3 of 3",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 60.55,
+   "step": {
+    "seq": 39,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Each occurrence → limit_per_occurrence",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 60.7,
+   "step": {
+    "seq": 40,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: ticked “Bind request? No, indication only” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 61.0,
+   "step": {
+    "seq": 41,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "General aggregate → limit_aggregate",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 61.45,
+   "step": {
+    "seq": 42,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "map",
+    "text": "Deductible (USD) → deductible",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 61.9,
+   "step": {
+    "seq": 43,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "fill",
+    "text": "Filled 3 fields from the approved application.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 62.8,
+   "step": {
+    "seq": 44,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: pressed “Request indication” (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 63.0,
+   "step": {
+    "seq": 45,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "page",
+    "text": "Review page: ticked the confirmation and submitted.",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 64.1,
+   "step": {
+    "seq": 46,
+    "carrier": "harborline",
+    "carrier_name": "Harborline Specialty",
+    "kind": "result",
+    "text": "Quoted $8,880 a year, $1,000 deductible.",
+    "shot": null,
+    "status": "quoted"
+   }
+  },
+  {
+   "t": 64.9,
+   "step": {
+    "seq": 47,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "fallback",
+    "text": "Unfamiliar page: read “Indicated annual cost” $4,920 (validated)",
+    "shot": null,
+    "status": null
+   }
+  },
+  {
+   "t": 67.0,
+   "step": {
+    "seq": 48,
+    "carrier": "bramblecote",
+    "carrier_name": "Bramblecote Mutual",
+    "kind": "result",
+    "text": "Quoted $4,920 a year, $1,000 deductible.",
+    "shot": null,
+    "status": "quoted"
+   }
+  },
+  {
+   "t": 69.4,
+   "step": {
+    "seq": 49,
+    "carrier": null,
+    "carrier_name": "",
+    "kind": "done",
+    "text": "Done: 2 quotes.",
+    "shot": null,
+    "status": "quoted"
+   }
+  },
+  {
+   "t": 71.9,
+   "caption": {
+    "stage": 8,
+    "title": "Quotes checked before anyone presents them",
+    "text": "Plain rules read the quotes against the application and the loss run and write the broker's memo; no model is involved. These are the memo's own lines for this run.",
+    "flags": [
+     [
+      "high",
+      "Harborline Specialty: valid until 01/13/2027, 11 days before the policy would start on 01/24/2027.",
+      "Ask for a later expiry or a new quote."
+     ],
+     [
+      "high",
+      "Harborline Specialty: premium $8,880 is 60% under the expiring $22,140, with 2 open claims.",
+      "Check what was left out before you present it."
+     ],
+     [
+      "high",
+      "Bramblecote Mutual: limits $1,000,000 / $2,000,000, not the $2,000,000 / $4,000,000 requested.",
+      "Lower than asked: an umbrella or another market may be needed."
+     ],
+     [
+      "high",
+      "Serves alcohol, and general liability usually excludes liquor liability.",
+      "Quote liquor liability separately before you present the options."
+     ],
+     [
+      "high",
+      "3 claims in the 3 years before the policy starts.",
+      "Standard markets may decline or surcharge; have a specialty (E&S) market ready."
+     ],
+     [
+      "medium",
+      "Losses are rising.",
+      "Incurred by policy year, newest first: $57,600, $43,900, $32,100 (Loss run p.1)"
+     ]
+    ],
+    "recommendation": [
+     "Harborline Specialty",
+     "$8,880, not the cheapest ($4,920), but the cheaper quotes have problems below.",
+     "Requested limits $2,000,000 / $4,000,000.",
+     "Excludes assault and battery."
+    ]
+   }
+  },
+  {
+   "t": 81.4,
+   "caption": {
+    "stage": 9,
+    "title": "The broker signs off",
+    "text": "The broker reads the memo, dismisses what doesn't apply, adds a note and signs off. Only then can the client proposal be made: the options side by side, the recommendation, the coverage gaps and next steps. Nothing is bound."
+   }
+  }
+ ]
+}

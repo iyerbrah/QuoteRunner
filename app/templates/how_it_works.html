@@ -1,18 +1,33 @@
 {% extends "layout.html" %}
-{% block title %}How it works · QuoteRunner{% endblock %}
+{% block title %}How it's built · QuoteRunner{% endblock %}
 {% block description %}How QuoteRunner turns a broker's submission email, prior policy and loss runs into a cited, broker-approved application and carrier quotes: the model reads, code checks every value.{% endblock %}
 {% set d = h.docs.summary if h.docs else none %}
 {% set q = h.quotes.summary if h.quotes else none %}
 {% set a = h.appetite.summary if h.appetite else none %}
 {% block content %}
+<style>
+  /* This page only: the diagram is one narrow column, so it reads the same on a phone. */
+  .sub-links { margin-top: 16px; font-size: 15px; color: var(--muted); }
+  .arch-figure { margin: 14px 0 0; max-width: 560px; }
+  .arch-figure svg { display: block; width: 100%; height: auto; }
+</style>
 <div class="wrap">
   <section class="hero">
-    <p class="eyebrow">How it works</p>
+    <p class="eyebrow">How it's built</p>
     <h1>The model reads. <em>Code verifies.</em> A broker approves.</h1>
     <p class="lede">An LLM is good at reading a messy submission and bad at knowing when to stop. So in QuoteRunner it
       only reads: it extracts facts with a quote, and maps a carrier form's field names. Everything that decides what
       goes on the application, and what a carrier receives, is plain tested Python, and nothing leaves until a broker
       approves it.</p>
+    <p class="sub-links"><a href="/replay">Watch a recorded run</a> · <a href="/evals">Eval results</a> · <a href="/ops">Ops: model calls, spend and traces</a></p>
+  </section>
+
+  <section class="block" aria-labelledby="arch-h">
+    <h2 id="arch-h">The pipeline</h2>
+    <p class="sub">Blue is the agent at work, the model reading and code checking what it read. Plain boxes are
+      rules in code. Heavy boxes are the broker: nothing goes to a carrier, and no proposal goes to the client,
+      without them.</p>
+    <figure class="arch-figure">{{ architecture }}</figure>
   </section>
 
   <section class="block" aria-labelledby="steps-h">
@@ -34,7 +49,7 @@
           settles conflicts and approves. Edits after approval withdraw it, and every action is in an
           append-only audit trail. The submit endpoint refuses anything a broker hasn't approved.</p></li>
       <li><h3>Pick carriers by appetite</h3>
-        <p>Each of the five (fictional) carriers publishes an appetite guide. Plain rules check the application
+        <p>Each (fictional) carrier publishes an appetite guide. Plain rules check the application
           against each one: send, skip with the rule and the fact, or unsure when a fact is missing. The broker
           can override any of them.</p></li>
       <li><h3>Submit through the portals, in a browser</h3>
@@ -42,11 +57,13 @@
           form's field names to the application (three times; only what most agree on is kept and cached). Code
           fills every value, in the form's own units and date format, fixes formatting the portal rejects, signs
           in again when a session ends, resubmits after a temporary error, and retries a declined deductible once,
-          only within the limit the broker set.</p></li>
-      <li><h3>Compare the quotes</h3>
-        <p>Premiums, limits, deductibles, exclusions and expiry side by side against what was requested, with
-          differences marked, as a page, CSV or PDF, alongside an ACORD 125-style application PDF. QuoteRunner
-          doesn't recommend a quote; the broker and client choose.</p></li>
+          only within the limit the broker set. On a portal it has never seen, the model may propose the next
+          step, but code checks each one against a short list of allowed actions before the browser does it.</p></li>
+      <li><h3>Check the quotes and write the memo</h3>
+        <p>Premiums, limits, deductibles, exclusions and expiry side by side against what was requested. Plain
+          rules flag what a broker would catch on a careful read: a quote that expires before the policy starts,
+          a premium far below the expiring one, limits cut, liquor liability excluded. The broker reads the memo,
+          adds a note and signs off; only then does the client proposal PDF exist.</p></li>
     </ol>
   </section>
 
@@ -77,7 +94,7 @@
   <section class="block prose" aria-labelledby="stack-h">
     <h2 id="stack-h">Built with</h2>
     <ul>
-      <li><strong>FastAPI, Jinja2, vanilla JS</strong>: one Python app for the desk, the API and the five carrier portals.</li>
+      <li><strong>FastAPI, Jinja2, vanilla JS</strong>: one Python app for the desk, the API and the fictional carrier portals.</li>
       <li><strong>OpenAI {{ production_model }}</strong>: the cheapest model that passed every hard bar in a bake-off
         (forced tool calls only).</li>
       <li><strong>Pydantic v2</strong>: every value validated in code; the ACORD 125-style application schema.</li>
