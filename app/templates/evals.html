@@ -1,71 +1,129 @@
-{% extends "base.html" %}
+{% extends "layout.html" %}
 {% block title %}Eval results · QuoteRunner{% endblock %}
-{% block description %}QuoteRunner's eval results: simulated small-business owners with known facts, every application scored field by field, and every value sent to the carrier portals checked against the truth.{% endblock %}
-
-{% block body_class %}evals{% endblock %}
-
-{% block hero %}
-<div class="page-hero">
-  <h1>Measured, not guessed</h1>
-  <p class="lede">{{ full_run }} simulated small-business owners, each with known true facts and 1–2 facts
-    they don't know, talk to the same agent this site runs. Every field it records is checked against the truth.</p>
-</div>
-{% endblock %}
-
+{% block description %}QuoteRunner's eval results: 50 generated submission packets with known answers, every extracted value and every value a carrier portal received checked against the truth, and the model bake-off.{% endblock %}
+{% set d = h.docs.summary if h.docs else none %}
+{% set q = h.quotes.summary if h.quotes else none %}
+{% set a = h.appetite.summary if h.appetite else none %}
 {% block content %}
-<div class="page">
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Evals</p>
+      <h1>Measured, not guessed</h1>
+      <p>Generated submission packets (emails, declarations pages, loss runs) with a known true answer for every
+        field go through the same agent this site runs, {{ production_model }}. Every value is checked in code against
+        the truth. Reports are committed JSON in <a href="https://github.com/iyerbrah/QuoteRunner/tree/main/evals/reports">evals/reports</a>.</p>
+    </div>
+  </div>
+
+  {% if d %}
+  <section class="block" aria-labelledby="docs-h">
+    <h2 id="docs-h">Reading the documents (E1) and filling the gaps (E2)</h2>
+    <p class="sub">Docs run {{ h.docs.run }}, {{ h.docs.created_at }}: {{ d.packets }} packets, {{ d.documents }} documents,
+      {{ "{:,}".format(d.extraction.values_scored) }} values scored. Code at commit {{ h.docs.config.git_commit }}.</p>
+    <div class="grid c4">
+      <div class="card stat"><div class="n">{{ d.extraction.field_accuracy | pct(1) }}</div><div class="d">values extracted correctly</div>
+        <div class="s">{{ d.extraction.wrong_values }} wrong · {{ d.extraction.missed_values }} missed</div></div>
+      <div class="card stat {% if d.extraction.invented_values %}bad{% endif %}"><div class="n">{{ d.extraction.invented_values }}</div><div class="d">invented values</div>
+        <div class="s">{{ d.extraction.dropped_by_citation_check }} offered values dropped by the citation check</div></div>
+      <div class="card stat"><div class="n">{{ d.extraction.citation_support | pct(1) }}</div><div class="d">of {{ "{:,}".format(d.extraction.citations) }} citations support their value</div>
+        <div class="s">judged by an independent checker</div></div>
+      <div class="card stat"><div class="n">{{ d.extraction.conflict_recall | pct }}</div><div class="d">of {{ d.extraction.conflicts_injected }} planted conflicts flagged</div>
+        <div class="s">loss totals exact in {{ d.extraction.loss_totals_exact | pct }} of {{ d.extraction.loss_runs }} loss runs</div></div>
+      <div class="card stat"><div class="n">{{ d.gapfill.application_accuracy | pct(1) }}</div><div class="d">of the final application right</div>
+        <div class="s">after the simulated owner filled the gaps · {{ d.gapfill.invented_values }} invented</div></div>
+      <div class="card stat"><div class="n">{{ "%.1f" | format(d.gapfill.avg_owner_messages) }}</div><div class="d">owner messages, when needed</div>
+        <div class="s">{{ d.gapfill.packets_needing_owner }} packets needed the owner · {{ d.gapfill.completion_rate | pct }} finished</div></div>
+      <div class="card stat"><div class="n">${{ "%.4f" | format(d.extraction.avg_cost_usd + d.gapfill.avg_cost_agent_usd) }}</div><div class="d">model cost per submission</div>
+        <div class="s">reading + gap-fill (simulated owner not included)</div></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th>Hard bar</th><th>Needs</th><th>Result</th></tr></thead>
+      <tbody>{% for name, b in d.bars.items() %}<tr><td class="mono">{{ name }}</td><td class="mono">{{ b.bar }}</td>
+        <td><span class="badge {{ 'ok' if b.passed else 'bad' }}">{{ "pass" if b.passed else "fail" }}</span></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  {% if q %}
+  <section class="block" aria-labelledby="quotes-h">
+    <h2 id="quotes-h">Submitting through the carrier portals (E5)</h2>
+    <p class="sub">The approved applications go to all 5 fictional carrier portals in headless Chromium, with each portal's
+      problems switched on (an expiring session, a flaky page, a slow page). Every value each portal received is checked
+      against the packet's truth. When a carrier needed a fact nobody had stated, the owner looked it up and the agent
+      resubmitted once. Quotes run {{ h.quotes.run_id }}, {{ h.quotes.created_at[:10] }}.</p>
+    <div class="grid c4">
+      <div class="card stat"><div class="n">{{ q.values_as_approved | pct(1) }}</div><div class="d">of {{ "{:,}".format(q.values_checked) }} values reached the portal exactly as approved</div>
+        <div class="s">{{ q.values_correct | pct(1) }} right against the truth: {{ q.wrong_at_carrier }} wrong, {{ q.missing_at_carrier }} missing on the application itself</div></div>
+      <div class="card stat {% if q.invented_at_carrier %}bad{% endif %}"><div class="n">{{ q.invented_at_carrier }}</div><div class="d">invented values reached a carrier</div>
+        <div class="s">across {{ q.submissions }} portal submissions</div></div>
+      <div class="card stat"><div class="n">{{ q.decisions_match | pct }}</div><div class="d">of carrier decisions as their rules dictate</div>
+        <div class="s">{{ q.recovered }} portal problems recovered · {{ q.retries }} deductible retries · {{ q.errors }} errors</div></div>
+      <div class="card stat"><div class="n">{{ q.businesses_with_a_quote }}/{{ q.businesses }}</div><div class="d">businesses with at least one quote</div>
+        <div class="s">{{ q.quotes }} quotes · {{ "%.1f" | format(q.seconds_per_business) }} s per business in the browser</div></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if a %}
+  <section class="block" aria-labelledby="appetite-h">
+    <h2 id="appetite-h">Choosing carriers (E4)</h2>
+    <p class="sub">Appetite matching checks each application against the carriers' published guides. Their private rules are
+      stricter, so a "send" can still be declined; a "skip" must never lose a quote. Offline, on the 50 true applications.</p>
+    <div class="grid c4">
+      <div class="card stat {% if a.skipped_but_quoted %}bad{% endif %}"><div class="n">{{ a.skipped_but_quoted }}</div><div class="d">quotes lost by a skip</div>
+        <div class="s">{{ a.decisions.skip }} skips of {{ a.pairs }} carrier checks</div></div>
+      <div class="card stat"><div class="n">{{ a.hit_ratio_send_only | pct }}</div><div class="d">hit ratio with appetite</div>
+        <div class="s">vs {{ a.hit_ratio_send_all | pct }} sending to every carrier that takes the class</div></div>
+      <div class="card stat"><div class="n">{{ a.submissions_send_only }}</div><div class="d">submissions instead of {{ a.submissions_send_all }}</div>
+        <div class="s">the same {{ a.quotes_from_send }} quotes</div></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if h.selection %}
+  <section class="block" aria-labelledby="model-h">
+    <h2 id="model-h">Which model, and why</h2>
+    <p class="sub">{{ h.selection.rule }}</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Model</th><th>Reasoning</th><th class="num">$ per 1M in / out</th><th>Hard bars</th><th class="num">Smoke-set cost</th></tr></thead>
+      <tbody>{% for c in h.selection.candidates %}<tr>
+        <td class="mono">{{ c.model }}{% if c.model == h.selection.chosen.model %} <span class="badge ok">pinned</span>{% endif %}</td>
+        <td class="mono">{{ c.reasoning }}</td>
+        <td class="num mono">{{ c.prices_per_1m.input }} / {{ c.prices_per_1m.output }}</td>
+        <td><span class="badge {{ 'ok' if c.passed else 'bad' }}">{{ "all passed" if c.passed else "failed" }}</span></td>
+        <td class="num mono">${{ "%.3f" | format(c.cost_usd) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  <section class="block" aria-labelledby="chat-h">
+    <h2 id="chat-h">The owner chat on its own (E3)</h2>
+    <p class="sub">The original eval: {{ full_run }} simulated owners, each with known facts and 1–2 facts they don't know, build an
+      application from scratch in the chat the owner link uses.</p>
 {% if not report %}
   <p>No eval runs yet.</p>
 {% else %}
   {% set s = report.summary %}
   {% set cfg = report.config %}
-  <p class="meta">
+  <p class="muted">
     {% if is_latest %}Latest full run:{% else %}Showing:{% endif %}
     <strong>run {{ report.run_id }}</strong>, {{ report.created_at[:10] }}, {{ s.conversations }} conversations.
     Agent {{ cfg.models.agent }} with {{ cfg.reasoning_effort }} reasoning, code at commit {{ cfg.git_commit }}.
     {% if cfg.note %}Note: “{{ cfg.note }}”{% endif %}
   </p>
 
-  <section class="cards">
-    <div class="card"><span class="big">{{ s.field_accuracy | pct(1) }}</span>
-      <span>field accuracy</span></div>
-    <div class="card {% if s.invented_values %}warn{% endif %}"><span class="big">{{ s.invented_values }}</span>
-      <span>invented values, in {{ s.conversations_with_invented }} of {{ s.conversations }} conversations</span></div>
-    <div class="card"><span class="big">{{ s.completion_rate | pct }}</span>
-      <span>conversations finished</span></div>
-    <div class="card"><span class="big">{{ "%.1f" | format(s.avg_questions) }}</span>
-      <span>questions on average, vs a {{ s.form_fields }}-field form</span></div>
-    <div class="card"><span class="big">${{ "%.4f" | format(s.avg_cost_agent_usd) }}</span>
-      <span>agent cost per conversation (+${{ "%.4f" | format(s.avg_cost_sim_usd) }} for the simulated customer)</span></div>
+  <div class="grid c4">
+    <div class="card stat"><span class="n">{{ s.field_accuracy | pct(1) }}</span><span class="d" style="display:block">field accuracy</span></div>
+    <div class="card stat {% if s.invented_values %}bad{% endif %}"><span class="n">{{ s.invented_values }}</span><span class="d" style="display:block">invented values, in {{ s.conversations_with_invented }} of {{ s.conversations }} conversations</span></div>
+    <div class="card stat"><span class="n">{{ s.completion_rate | pct }}</span><span class="d" style="display:block">conversations finished</span></div>
+    <div class="card stat"><span class="n">{{ "%.1f" | format(s.avg_questions) }}</span><span class="d" style="display:block">questions on average, vs a {{ s.form_fields }}-field form</span></div>
+    <div class="card stat"><span class="n">${{ "%.4f" | format(s.avg_cost_agent_usd) }}</span><span class="d" style="display:block">agent cost per conversation (+${{ "%.4f" | format(s.avg_cost_sim_usd) }} for the simulated customer)</span></div>
   </section>
 
-  {% if quotes %}
-  {% set q = quotes.summary %}
-  <section>
-    <h2>From application to quotes</h2>
-    <p class="section-lede">The finished applications above were then sent by the submission agent to
-      3 fictional carrier portals, each with its own form and units. Every value each portal received
-      was checked against the owner's true facts. When a carrier needed something the owner didn't
-      know, the owner looked it up and the agent resubmitted once. Quotes run {{ quotes.run_id }},
-      {{ quotes.created_at[:10] }}.</p>
-    <div class="cards">
-      <div class="card"><span class="big">{{ q.values_correct | pct(1) }}</span>
-        <span>of {{ "{:,}".format(q.values_checked) }} values received by carriers were right</span></div>
-      <div class="card {% if q.invented_at_carrier %}warn{% endif %}"><span class="big">{{ q.invented_at_carrier }}</span>
-        <span>invented values reached a carrier, across {{ q.submissions }} submissions</span></div>
-      <div class="card"><span class="big">{{ q.decisions_match | pct }}</span>
-        <span>of carrier decisions matched their rules applied to the true facts</span></div>
-      <div class="card"><span class="big">{{ q.businesses_with_a_quote }}/{{ q.businesses }}</span>
-        <span>businesses quoted ({{ q.businesses_with_a_quote_first }} before the one follow-up)</span></div>
-      <div class="card"><span class="big">{{ "%.0f" | format(q.seconds_per_business * 1000) }} ms</span>
-        <span>per business once each portal is mapped (learned once for ${{ "%.4f" | format(q.mapping_cost_usd) }})</span></div>
-    </div>
-  </section>
-  {% endif %}
-
-  <section>
+  <section class="block">
     <h2>What the numbers mean</h2>
-    <ul class="defs">
+    <ul class="prose">
       <li><strong>Correct</strong>: matches the owner's true fact, or left empty because the owner didn't know it.</li>
       <li><strong>Invented</strong>: a field filled that the owner never could have stated: a fact they didn't know,
         or a question that doesn't apply to their business. In insurance a made-up answer can void a policy,
@@ -75,12 +133,12 @@
         Simulated customers are easier than real people and occasionally state facts they were told they
         don't know, so the transcripts are published below to be read.</li>
     </ul>
-  </section>
+  </div>
 
   {% if samples %}
-  <section>
+  <section class="block">
     <h2>Sample conversations</h2>
-    <ul class="samples">
+    <ul>
       {% for c in samples %}
         <li><a href="/evals/runs/{{ report.run_id }}/{{ c.persona.id }}">#{{ c.persona.id }} · {{ c.persona.category }},
           {{ c.persona.truth.state }}, {{ c.persona.style | replace("_", " ") }}</a>
@@ -90,10 +148,10 @@
   </section>
   {% endif %}
 
-  <section class="two-col">
+  <section class="block grid c2">
     <div>
       <h2>Accuracy by field</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Field</th><th class="num">Correct</th><th class="num">Accuracy</th></tr></thead>
         <tbody>
         {% for row in per_field %}
@@ -101,32 +159,29 @@
             <td class="num">{{ row.accuracy | pct }}</td></tr>
         {% endfor %}
         </tbody>
-      </table>
-    </div>
+      </table></div>
     <div>
       <h2>By industry</h2>
-      <table>
+      <div class="table-wrap"><table>
         <tbody>
         {% for name, acc in s.by_industry.items() %}
           <tr><td>{{ name }}</td><td class="num">{{ acc | pct(1) }}</td></tr>
         {% endfor %}
         </tbody>
-      </table>
+      </table></div>
       <h2>By speaking style</h2>
-      <table>
+      <div class="table-wrap"><table>
         <tbody>
         {% for name, acc in s.by_style.items() %}
           <tr><td>{{ name | replace("_", " ") }}</td><td class="num">{{ acc | pct(1) }}</td></tr>
         {% endfor %}
         </tbody>
-      </table>
-    </div>
+      </table></div>
   </section>
 
-  <section>
+  <section class="block">
     <h2>Every conversation in run {{ report.run_id }}</h2>
-    <div class="scroll">
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>#</th><th>Industry</th><th>Style</th><th class="num">Accuracy</th>
         <th class="num">Questions</th><th>Finished</th><th>Problems</th></tr></thead>
       <tbody>
@@ -140,24 +195,22 @@
           <td class="num">{{ r.questions }}</td>
           <td>{{ "yes" if r.completed else "no" }}</td>
           <td class="problems">
-            {% if r.invented %}<span class="tag invented">invented: {{ r.invented | map("label") | join(", ") }}</span>{% endif %}
-            {% if r.wrong %}<span class="tag wrong">wrong: {{ r.wrong | map("label") | join(", ") }}</span>{% endif %}
-            {% if r.missed %}<span class="tag missed">missed: {{ r.missed | map("label") | join(", ") }}</span>{% endif %}
-            {% if r.error %}<span class="tag wrong">error</span>{% endif %}
+            {% if r.invented %}<span class="badge bad">invented: {{ r.invented | map("label") | join(", ") }}</span>{% endif %}
+            {% if r.wrong %}<span class="badge bad">wrong: {{ r.wrong | map("label") | join(", ") }}</span>{% endif %}
+            {% if r.missed %}<span class="badge warn">missed: {{ r.missed | map("label") | join(", ") }}</span>{% endif %}
+            {% if r.error %}<span class="badge bad">error</span>{% endif %}
           </td>
         </tr>
       {% endfor %}
       </tbody>
-    </table>
-    </div>
+    </table></div>
   </section>
 {% endif %}
 
 {% if history %}
-  <section>
+  <section class="block">
     <h2>Run history</h2>
-    <div class="scroll">
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Run</th><th>Date</th><th>Note</th><th class="num">Personas</th><th class="num">Accuracy</th>
         <th class="num">Invented</th><th class="num">Finished</th><th class="num">Avg questions</th></tr></thead>
       <tbody>
@@ -174,9 +227,9 @@
         </tr>
       {% endfor %}
       </tbody>
-    </table>
-    </div>
+    </table></div>
   </section>
 {% endif %}
+  </section>
 </div>
 {% endblock %}

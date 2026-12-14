@@ -1,0 +1,35 @@
+[
+  {
+    "id": "roofing",
+    "title": "Roofer, documents disagree",
+    "blurb": "An owner's email, last year's dec page and a loss run. The dec page has last year's headcount.",
+    "business": "Pioneer Roofing Co",
+    "files": [
+      "04-pioneer-roofing-co-email.eml",
+      "04-pioneer-roofing-co-prior-policy.pdf",
+      "04-pioneer-roofing-co-loss-run.pdf"
+    ]
+  },
+  {
+    "id": "daycare",
+    "title": "Daycare, terse email",
+    "blurb": "A four-line note from a retail agent, plus the prior policy and a loss run with an old claim outside the 3-year window.",
+    "business": "Golden Learning Center",
+    "files": [
+      "09-golden-learning-center-email.eml",
+      "09-golden-learning-center-prior-policy.pdf",
+      "09-golden-learning-center-loss-run.pdf"
+    ]
+  },
+  {
+    "id": "restaurant",
+    "title": "Restaurant, open claims",
+    "blurb": "A forwarded owner email with a signature and disclaimer, plus a loss run with open claims.",
+    "business": "Golden Kitchen",
+    "files": [
+      "18-golden-kitchen-email.eml",
+      "18-golden-kitchen-prior-policy.pdf",
+      "18-golden-kitchen-loss-run.pdf"
+    ]
+  }
+]

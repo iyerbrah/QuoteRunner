@@ -1,109 +1,129 @@
-"""Tests for the submission agent. The LLM is faked; the portals are real, over HTTP in-process."""
+"""Tests for the field-mapping half of the submission agent (the browser loop: test_submit_browser.py)."""
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import Session, select
 
 from app import config, db, llm, main
 from app.agent import submit
-from app.agent.intake import IntakeState
+from app.agent.submit import FieldMap
 from app.carriers import CARRIERS, PortalField
-from evals.reference_mappings import as_tool_answer
+from evals.reference_mappings import as_field_maps, as_tool_answer
 from fakes import FakeLLM
-
-ROOFER = {"description": "roofing crew", "industry_category": "roofing", "state": "TX", "num_employees": 8,
-          "annual_revenue_usd": 900_000, "num_vehicles": 3, "prior_claims_3yr": 0, "years_in_business": 6,
-          "business_name": "Bayou City Roofing", "roof_max_height_ft": 45, "roofing_work_type": "both",
-          "uses_torch_down": True, "uses_subcontractors": True, "subcontracted_pct": 30}
-CAFE = {"description": "Mexican restaurant", "industry_category": "restaurant", "state": "TX", "num_employees": 22,
-        "annual_revenue_usd": 1_800_000, "num_vehicles": 0, "prior_claims_3yr": 1, "years_in_business": 11,
-        "business_name": "Rosa's Cantina", "seating_capacity": 90, "serves_alcohol": True,
-        "alcohol_sales_pct": 30, "has_deep_fryers": True, "offers_delivery": False}
 
 
 @pytest.fixture(autouse=True)
 def wiring(tmp_path, monkeypatch):
-    """Fresh database; the agent's HTTP client talks to the app in-process; the LLM is faked."""
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setattr(db, "_engine", None)
-    monkeypatch.setattr(submit, "portal_client", lambda: TestClient(main.app))
+    monkeypatch.setattr(config, "PORTAL_HAZARDS", False)
     fake = FakeLLM()
     monkeypatch.setattr(llm, "chat", fake)
     return fake
 
 
-def state(answers, unknown=()):
-    return IntakeState(status="done", answers=dict(answers), unknown=list(unknown))
-
-
-def by_carrier(results):
-    return {r.carrier: r for r in results}
+def page_html(slug, number):
+    client = TestClient(main.app)
+    client.post(f"/portals/{slug}/login", data={"agency_code": "A", "password": config.PORTAL_PASSWORD})
+    return client.get(f"/portals/{slug}/quote/{number}").text
 
 
 # --- Reading forms --------------------------------------------------------------
-def test_reads_a_portal_form_like_any_website():
-    fields = submit.read_form(TestClient(main.app).get("/portals/granite").text)
-    assert [f.name for f in fields] == [f.name for f in CARRIERS["granite"].fields]
-    sales = next(f for f in fields if f.name == "gross_sales_thousands")
-    assert sales.required and sales.type == "number" and "thousands" in sales.hint
+def test_reads_a_portal_page_like_any_website():
+    fields = submit.read_form(page_html("granite", 1))
+    assert [f.name for f in fields] == [f.name for f in CARRIERS["granite"].page_fields(1)]
+    fein = next(f for f in fields if f.name == "fein")
+    assert fein.hint == "Format 12-3456789" and fein.pattern
     assert "Roofing contractor" in next(f for f in fields if f.name == "business_class").options
 
 
-# --- End to end -----------------------------------------------------------------
-def test_roofer_gets_a_quote_a_decline_and_a_not_offered():
-    results = by_carrier(submit.get_quotes(state(ROOFER)))
-    assert results["harborline"].status == "quoted" and results["harborline"].premium > 0
-    assert results["granite"].status == "declined" and "40 ft" in results["granite"].reason
-    assert results["lakeside"].status == "not_offered"
-    assert results["lakeside"].sent == {} or "business_type" not in results["lakeside"].sent
+def page2_for(business_class):
+    client = TestClient(main.app)
+    client.post("/portals/granite/login", data={"agency_code": "A", "password": config.PORTAL_PASSWORD})
+    page1 = {"insured_name": "A", "mailing_address": "1 Main", "risk_state": "TX",
+             "business_class": business_class, "yrs_in_business": "3"}
+    client.post("/portals/granite/quote/1", data=page1)
+    return {f.name: f for f in submit.read_form(client.get("/portals/granite/quote/2").text)}
 
 
-def test_values_are_converted_by_the_forms_own_units():
-    results = by_carrier(submit.get_quotes(state(CAFE)))
-    assert results["granite"].sent["gross_sales_thousands"] == "1800"   # Granite asks in thousands
-    assert results["lakeside"].sent["revenue"] == "1800000"             # Lakeside asks in dollars
-    assert results["granite"].sent["business_class"] == "Restaurant"
-    assert all(r.status == "quoted" for r in results.values())
+def test_a_page_shows_fields_that_depend_on_an_earlier_answer_only_when_they_apply():
+    assert "max_height_ft" in page2_for("Roofing contractor")
+    assert "max_height_ft" not in page2_for("Restaurant")
 
 
-def test_quotes_come_back_cheapest_first():
-    results = submit.get_quotes(state(CAFE))
-    premiums = [r.premium for r in results if r.status == "quoted"]
-    assert premiums == sorted(premiums)
+def test_reads_which_fields_depend_on_an_answer_on_the_same_page():
+    client = TestClient(main.app)
+    client.post("/portals/ridgeline/login", data={"agency_code": "A", "password": config.PORTAL_PASSWORD})
+    client.post("/portals/ridgeline/quote/1", data={"firm_name": "A", "fein": "12-3456789", "state": "TX",
+                                                    "trade": "Commercial roofing", "years_experience": "4"})
+    fields = {f.name: f for f in submit.read_form(client.get("/portals/ridgeline/quote/2").text)}
+    assert fields["subs_pct"].show_if == ("subs_used", ["yes"])
+    assert fields["crew_size"].show_if is None
 
 
-def test_unknown_required_fact_means_needs_info_and_nothing_is_sent(wiring):
-    answers = {k: v for k, v in CAFE.items() if k != "annual_revenue_usd"}
-    results = submit.get_quotes(state(answers, unknown=["annual_revenue_usd"]))
-    for r in results:
-        assert r.status == "needs_info" and "Annual revenue" in r.missing
-    with Session(db.get_engine()) as s:
-        assert s.exec(select(db.PortalSubmission)).all() == []
+@pytest.mark.parametrize("field, fmt", [
+    (PortalField(name="d", label="Effective", type="date", hint="MM/DD/YYYY", pattern="x"), "%m/%d/%Y"),
+    (PortalField(name="d", label="Coverage start date", type="date"), "%Y-%m-%d"),     # a native date picker
+])
+def test_the_date_format_comes_from_the_form(field, fmt):
+    assert submit.date_format(field) == fmt
 
 
-def test_every_value_sent_comes_from_the_application():
-    for r in submit.get_quotes(state(ROOFER)):
-        for portal_field, value in r.sent.items():
-            source = r.sources[portal_field]
-            assert source in ROOFER, (r.carrier, portal_field)
+def test_a_field_shown_only_for_roofers_is_not_needed_for_a_restaurant():
+    answers = {"business_name": "Rosa's", "state": "TX", "industry_category": "restaurant", "years_in_business": 3,
+               "fein": "12-3456789", "mailing_address": "1 Main St", "num_employees": 5,
+               "annual_revenue_usd": 900_000}
+    out = submit.build_payload(as_field_maps("granite"), CARRIERS["granite"].page_fields(1) +
+                               CARRIERS["granite"].page_fields(2), answers)
+    assert out.missing == [] and "max_height_ft" not in out.values
+
+
+def test_a_value_the_dropdown_cannot_express_is_unmatched_not_rounded():
+    answers = {"deductible": 750}
+    field = next(f for f in CARRIERS["granite"].fields if f.name == "deductible")
+    out = submit.build_payload(as_field_maps("granite"), [field], answers)
+    assert out.values == {} and out.unmatched
+
+
+def test_a_missing_application_fact_is_asked_for_whatever_the_industry():
+    """The mailing address is on every application: a restaurant without one needs info,
+    it isn't 'a field for another kind of business'."""
+    answers = {"industry_category": "restaurant", "business_name": "Golden Kitchen"}
+    field = next(f for f in CARRIERS["granite"].fields if f.name == "mailing_address")
+    out = submit.build_payload(as_field_maps("granite"), [field], answers)
+    assert out.unmatched == [] and [m for _, m in out.missing] == ["Mailing address"]
 
 
 # --- What code does with the model's mapping ------------------------------------
-def test_mappings_are_cached_per_form(wiring):
-    submit.get_quotes(state(CAFE))
-    calls = len(wiring.calls)
-    submit.get_quotes(state(ROOFER))
-    assert len(wiring.calls) == calls == 3 * submit.MAPPING_SAMPLES  # learned once per portal, then cached
+def test_dollars_never_go_in_a_count_box_and_counts_never_in_a_money_box():
+    """Quotes run 5: two of three samples put the dollars incurred in Lakeside's
+    'Prior losses (3 years)', a plain number box. Code now refuses that mapping."""
+    lakeside = {f.name: f for f in CARRIERS["lakeside"].fields}
+    wrong = [FieldMap(portal_field="prior_losses", source="total_incurred_3yr", transform="as_is"),
+             FieldMap(portal_field="revenue", source="num_employees", transform="as_is")]
+    assert submit.check_mapping(wrong, list(lakeside.values())) == {}
+    right = [FieldMap(portal_field="prior_losses", source="prior_claims_3yr", transform="as_is"),
+             FieldMap(portal_field="revenue", source="annual_revenue_usd", transform="as_is")]
+    assert set(submit.check_mapping(right, list(lakeside.values()))) == {"prior_losses", "revenue"}
 
 
-def test_a_changed_form_is_mapped_again(wiring, monkeypatch):
-    submit.get_quotes(state(CAFE))
-    renamed = [f.model_copy(update={"label": "Staff count"}) if f.name == "employees" else f
-               for f in CARRIERS["lakeside"].fields]
-    monkeypatch.setitem(CARRIERS, "lakeside", CARRIERS["lakeside"].model_copy(update={"fields": renamed}))
-    calls = len(wiring.calls)
-    submit.submit_to_carrier("lakeside", state(CAFE))
-    assert len(wiring.calls) == calls + submit.MAPPING_SAMPLES
+def test_other_goes_only_to_a_catch_all_option():
+    """Quotes run 9: two samples sent Prairie 'Service business' for businesses that are only
+    'other' to us. A specific class nobody stated is an invented value."""
+    prairie = list(CARRIERS["prairie"].fields)
+    m = [FieldMap(portal_field="category", source="industry_category", transform="choice",
+                  option_map={"restaurant": "Restaurant", "other": "Service business"})]
+    assert submit.check_mapping(m, prairie)["category"].option_map == {"restaurant": "Restaurant"}
+    lakeside = list(CARRIERS["lakeside"].fields)
+    m = [FieldMap(portal_field="business_type", source="industry_category", transform="choice",
+                  option_map={"daycare": "Daycare", "other": "Other"})]
+    assert submit.check_mapping(m, lakeside)["business_type"].option_map == {"daycare": "Daycare", "other": "Other"}
+
+
+def test_every_reference_mapping_passes_the_code_checks():
+    for slug in CARRIERS:
+        fields = CARRIERS[slug].fields
+        maps = [m for m in as_field_maps(slug).values() if m.source]
+        assert set(submit.check_mapping(maps, fields)) == {m.portal_field for m in maps}, slug
 
 
 FIELDS = [PortalField(name="sales_k", label="Sales", type="number", hint="in thousands"),
@@ -137,7 +157,7 @@ def test_a_backwards_dropdown_map_is_flipped_only_where_unambiguous():
 def test_required_fields_left_unmapped_get_one_focused_retry(monkeypatch):
     def mapper(portal_fields):
         answer = as_tool_answer(portal_fields)
-        if len(portal_fields) > 1:       # every full-form call forgets "headcount"
+        if len(portal_fields) > 1:       # every full-page call forgets "headcount"
             for f in answer["fields"]:
                 if f["portal_field"] == "headcount":
                     f["source"] = None
@@ -145,9 +165,15 @@ def test_required_fields_left_unmapped_get_one_focused_retry(monkeypatch):
 
     fake = FakeLLM(mapper=mapper)
     monkeypatch.setattr(llm, "chat", fake)
-    result = submit.submit_to_carrier("harborline", state(ROOFER))
-    assert result.status == "quoted" and result.sent["headcount"] == "8"
-    assert len(fake.calls) == 2 * submit.MAPPING_SAMPLES   # the full form, then just "headcount"
+    mapping = submit.get_mapping("harborline", CARRIERS["harborline"].page_fields(2))
+    assert mapping["headcount"].source == "num_employees"
+    assert len(fake.calls) == 2 * submit.MAPPING_SAMPLES   # the full page, then just "headcount"
+
+
+def test_dates_always_use_the_date_transform():
+    field = PortalField(name="eff", label="Effective", type="text")
+    kept = submit.check_mapping([FieldMap(portal_field="eff", source="effective_date", transform="as_is")], [field])
+    assert kept["eff"].transform == "date"
 
 
 def test_consensus_keeps_only_what_most_samples_agree_on():
@@ -168,11 +194,3 @@ def test_consensus_keeps_only_what_most_samples_agree_on():
 def test_consensus_drops_a_field_the_samples_disagree_on():
     samples = [{"x": submit.FieldMap(portal_field="x", source=src)} for src in ("num_employees", "num_vehicles", None)]
     assert submit.consensus(samples) == {}
-
-
-def test_a_broken_portal_does_not_stop_the_others(monkeypatch):
-    real = submit.read_form
-    monkeypatch.setattr(submit, "read_form", lambda html: [] if "Granite" in html else real(html))
-    results = by_carrier(submit.get_quotes(state(CAFE)))
-    assert results["lakeside"].status == "quoted"
-    assert results["granite"].status in ("error", "needs_info")

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}{{ carrier.name }} · Agent portal{% endblock %}</title>
+  <style>
+    body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2230; background: #f4f5f7; }
+    .demo { background: #fff4cc; color: #5c4400; text-align: center; padding: 6px 12px; font-size: 13px; margin: 0; }
+    header { background: {{ carrier.color }}; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 2px 0 0; opacity: 0.85; font-size: 14px; }
+    header a { color: #fff; }
+    main { max-width: 680px; margin: 24px auto; padding: 0 16px; }
+    .panel { background: #fff; border: 1px solid #d8dbe2; border-radius: 6px; padding: 20px 22px; }
+    .steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 14px; font-size: 13px; flex-wrap: wrap; }
+    .steps li { padding: 4px 10px; border-radius: 99px; background: #e6e8ee; color: #5c6270; }
+    .steps li.now { background: {{ carrier.color }}; color: #fff; }
+    .steps li.done { background: #d5ecdf; color: #1f5a3d; }
+    .row { margin-bottom: 14px; }
+    .row[hidden] { display: none; }
+    label { display: block; font-weight: 600; font-size: 14px; }
+    small { display: block; color: #5c6270; font-size: 12px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #b9bdc7; border-radius: 4px; font: inherit; margin-top: 3px; background: #fff; }
+    input[type=checkbox] { width: auto; margin-right: 8px; }
+    input[aria-invalid=true], select[aria-invalid=true] { border-color: #a3302a; background: #fff6f5; }
+    .error { color: #a3302a; font-size: 13px; margin: 3px 0 0; }
+    .alert { background: #fdecea; color: #7a1f1a; border-radius: 4px; padding: 10px 12px; margin-bottom: 14px; }
+    .info { background: #e9f1fb; color: #1d3f6b; border-radius: 4px; padding: 10px 12px; margin-bottom: 14px; }
+    button { background: {{ carrier.color }}; color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    .req { color: #a3302a; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+    dt { color: #5c6270; }
+    dd { margin: 0; font-weight: 600; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <p class="demo">Fictional carrier portal for the QuoteRunner demo. Not a real insurer.</p>
+  <header>
+    <div><h1>{{ carrier.name }}</h1><p>{{ carrier.kind }} · agent portal</p></div>
+    {% block header_right %}{% endblock %}
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

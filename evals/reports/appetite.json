@@ -1,0 +1,2621 @@
+{
+ "summary": {
+  "applications": 50,
+  "pairs": 250,
+  "decisions": {
+   "send": 112,
+   "skip": 127,
+   "unsure": 11
+  },
+  "outcomes": {
+   "quoted": 84,
+   "declined": 69,
+   "not_offered": 97
+  },
+  "by_decision": {
+   "send -> declined": 28,
+   "send -> quoted": 84,
+   "skip -> declined": 31,
+   "skip -> not_offered": 96,
+   "unsure -> declined": 10,
+   "unsure -> not_offered": 1
+  },
+  "skipped_but_quoted": 0,
+  "invalid": 0,
+  "quotes_available": 84,
+  "quotes_from_send": 84,
+  "submissions_send_only": 112,
+  "submissions_send_all": 153,
+  "hit_ratio_send_only": 0.75,
+  "hit_ratio_send_all": 0.549,
+  "passed": true
+ },
+ "bars": {
+  "skipped_but_quoted": 0,
+  "invalid": 0
+ },
+ "problems": [],
+ "rows": [
+  {
+   "packet": 1,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 1,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 1,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Transporting children needs a commercial auto policy we don't write."
+  },
+  {
+   "packet": 1,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 1,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Idaho (ID))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for ID"
+  },
+  {
+   "packet": 2,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 2,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 2,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 2,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 2,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Illinois (IL))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for IL"
+  },
+  {
+   "packet": 3,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 2)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 3,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 3,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 3,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 3,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: West Virginia (WV))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 2)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for WV"
+  },
+  {
+   "packet": 4,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 45)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 4,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 4,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 4,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Subcontracting up to 50% of the work. (Work subcontracted (%): 60)"
+   ],
+   "carrier_reason": "More than half the work subcontracted."
+  },
+  {
+   "packet": 4,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Florida (FL))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,110,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for FL"
+  },
+  {
+   "packet": 5,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 5,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 5,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Transporting children needs a commercial auto policy we don't write."
+  },
+  {
+   "packet": 5,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 5,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for daycare"
+  },
+  {
+   "packet": 6,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 6,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 6,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 6,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 6,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 7,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 7,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 7,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 7,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 7,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Montana (MT))",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,760,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for MT"
+  },
+  {
+   "packet": 8,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 45)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 8,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 8,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 8,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Hot work or heights above 40 ft need a deductible of at least $2,500."
+  },
+  {
+   "packet": 8,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: South Carolina (SC))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for SC"
+  },
+  {
+   "packet": 9,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 9,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 9,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 9,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 9,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: South Carolina (SC))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for SC"
+  },
+  {
+   "packet": 10,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 10,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 10,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 10,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 10,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 11,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 11,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 11,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 11,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 11,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: New Jersey (NJ))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for NJ"
+  },
+  {
+   "packet": 12,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 45)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 12,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 12,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 12,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Hot work or heights above 40 ft need a deductible of at least $2,500."
+  },
+  {
+   "packet": 12,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for roofing"
+  },
+  {
+   "packet": 13,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Losses incurred above $50,000 in 3 years."
+  },
+  {
+   "packet": 13,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 13,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 13,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 13,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Maine (ME))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)",
+    "3 years in business or more. (Years in business: 2)",
+    "Annual sales up to $3,000,000. (Annual revenue: $4,980,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for ME"
+  },
+  {
+   "packet": 14,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 14,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 14,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants: alcohol up to 40% of sales. (Alcohol share of sales (%): 70)"
+   ],
+   "carrier_reason": "Alcohol above 40% of sales is outside our BOP program."
+  },
+  {
+   "packet": 14,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 14,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Hawaii (HI))",
+    "Restaurants: liquor up to 25% of sales. (Alcohol share of sales (%): 70)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for HI"
+  },
+  {
+   "packet": 15,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 15,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 15,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 15,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 15,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Maryland (MD))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for MD"
+  },
+  {
+   "packet": 16,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 45)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 16,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 16,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 16,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Hot work or heights above 40 ft need a deductible of at least $2,500."
+  },
+  {
+   "packet": 16,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for roofing"
+  },
+  {
+   "packet": 17,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 17,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 17,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Transporting children needs a commercial auto policy we don't write."
+  },
+  {
+   "packet": 17,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 17,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Tennessee (TN))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,680,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for TN"
+  },
+  {
+   "packet": 18,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 18,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 18,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 2 losses in 3 years."
+  },
+  {
+   "packet": 18,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 18,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Montana (MT))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for MT"
+  },
+  {
+   "packet": 19,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 19,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 19,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 19,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 19,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Oregon (OR))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for OR"
+  },
+  {
+   "packet": 20,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "No torch-down or other hot work. (Torch-down / hot work: Yes)",
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "We don't write torch-down or other hot work."
+  },
+  {
+   "packet": 20,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 20,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)",
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 20,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Hot work or heights above 40 ft need a deductible of at least $2,500."
+  },
+  {
+   "packet": 20,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Idaho (ID))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,540,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for ID"
+  },
+  {
+   "packet": 21,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 21,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 21,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Transporting children needs a commercial auto policy we don't write."
+  },
+  {
+   "packet": 21,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 21,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Maine (ME))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for ME"
+  },
+  {
+   "packet": 22,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 22,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 22,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 22,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 22,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Michigan (MI))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for MI"
+  },
+  {
+   "packet": 23,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 2)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 23,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 23,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 23,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 23,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Utah (UT))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 2)",
+    "Annual sales up to $3,000,000. (Annual revenue: $4,770,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for UT"
+  },
+  {
+   "packet": 24,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 24,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 24,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)",
+    "Annual revenue up to $5,000,000. (Annual revenue: $6,110,000)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 24,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 24,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: District of Columbia (DC))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)",
+    "Annual sales up to $3,000,000. (Annual revenue: $6,110,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for DC"
+  },
+  {
+   "packet": 25,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 25,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 25,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 25,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 25,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Georgia (GA))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for GA"
+  },
+  {
+   "packet": 26,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 26,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 26,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 26,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 26,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Oregon (OR))",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,640,000)",
+    "Restaurants: liquor up to 25% of sales. (Alcohol share of sales (%): 30)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for OR"
+  },
+  {
+   "packet": 27,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 27,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 27,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 27,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 27,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Florida (FL))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for FL"
+  },
+  {
+   "packet": 28,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 60)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 28,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 28,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 28,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Hot work or heights above 40 ft need a deductible of at least $2,500."
+  },
+  {
+   "packet": 28,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Hawaii (HI))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for HI"
+  },
+  {
+   "packet": 29,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 29,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 29,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Daycares: no swimming pools. (Pool on premises: Yes)",
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "We don't write daycares with a pool."
+  },
+  {
+   "packet": 29,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 29,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Florida (FL))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for FL"
+  },
+  {
+   "packet": 30,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 30,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 30,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 30,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 30,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Illinois (IL))",
+    "3 years in business or more. (Years in business: 2)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for IL"
+  },
+  {
+   "packet": 31,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 31,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 31,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 31,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 31,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Annual sales up to $3,000,000. (Annual revenue: $4,400,000)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for other"
+  },
+  {
+   "packet": 32,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 32,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 32,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 32,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 32,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Indiana (IN))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for IN"
+  },
+  {
+   "packet": 33,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 33,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 33,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 33,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 33,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,860,000)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for daycare"
+  },
+  {
+   "packet": 34,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 2)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 34,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 34,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Annual revenue up to $5,000,000. (Annual revenue: $5,650,000)"
+   ],
+   "carrier_reason": "Our BOP program is for businesses under $5M in revenue."
+  },
+  {
+   "packet": 34,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 34,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Alabama (AL))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 2)",
+    "Annual sales up to $3,000,000. (Annual revenue: $5,650,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for AL"
+  },
+  {
+   "packet": 35,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 35,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 35,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 35,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 35,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Delaware (DE))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for DE"
+  },
+  {
+   "packet": 36,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 60)",
+    "No torch-down or other hot work. (Torch-down / hot work: Yes)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 36,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 36,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 36,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Subcontracting up to 50% of the work. (Work subcontracted (%): 75)"
+   ],
+   "carrier_reason": "More than half the work subcontracted."
+  },
+  {
+   "packet": 36,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Ohio (OH))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)",
+    "Annual sales up to $3,000,000. (Annual revenue: $3,580,000)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for OH"
+  },
+  {
+   "packet": 37,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "We don't write risks in California or New York. (State: California (CA))",
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "We don't write risks in California or New York."
+  },
+  {
+   "packet": 37,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 37,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Daycares: no swimming pools. (Pool on premises: Yes)",
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "We don't write daycares with a pool."
+  },
+  {
+   "packet": 37,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 37,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: California (CA))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for CA"
+  },
+  {
+   "packet": 38,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 38,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 38,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 2 losses in 3 years."
+  },
+  {
+   "packet": 38,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 38,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Wyoming (WY))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for WY"
+  },
+  {
+   "packet": 39,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 39,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 39,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 39,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 39,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Vermont (VT))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for VT"
+  },
+  {
+   "packet": 40,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 40,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 40,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 40,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 40,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: New Hampshire (NH))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for NH"
+  },
+  {
+   "packet": 41,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 41,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 41,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Transporting children needs a commercial auto policy we don't write."
+  },
+  {
+   "packet": 41,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 41,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: New Jersey (NJ))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for NJ"
+  },
+  {
+   "packet": 42,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 42,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 42,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 42,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 42,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: West Virginia (WV))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for WV"
+  },
+  {
+   "packet": 43,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 43,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 43,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 43,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 43,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Maine (ME))"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for ME"
+  },
+  {
+   "packet": 44,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "We don't write risks in California or New York. (State: California (CA))"
+   ],
+   "carrier_reason": "We don't write risks in California or New York."
+  },
+  {
+   "packet": 44,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 44,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 44,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 44,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: California (CA))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for CA"
+  },
+  {
+   "packet": 45,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 45,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 45,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 45,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 45,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Michigan (MI))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for MI"
+  },
+  {
+   "packet": 46,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 1 loss in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 1 loss in 3 years is outside our appetite."
+  },
+  {
+   "packet": 46,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 46,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "At most 2 losses in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "More than 2 losses in 3 years."
+  },
+  {
+   "packet": 46,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 46,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Tennessee (TN))",
+    "At most 1 claim in the past 3 years. (Claims in last 3 years: 3)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for TN"
+  },
+  {
+   "packet": 47,
+   "industry": "other",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 47,
+   "industry": "other",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 47,
+   "industry": "other",
+   "carrier": "lakeside",
+   "decision": "unsure",
+   "outcome": "declined",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: other)"
+   ],
+   "carrier_reason": "We only write restaurants, daycares, retail stores and offices."
+  },
+  {
+   "packet": 47,
+   "industry": "other",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a other business"
+  },
+  {
+   "packet": 47,
+   "industry": "other",
+   "carrier": "prairie",
+   "decision": "unsure",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: other)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for other"
+  },
+  {
+   "packet": 48,
+   "industry": "roofing",
+   "carrier": "granite",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Roofers: working heights up to 40 ft. (Tallest roof worked on (ft): 45)",
+    "No torch-down or other hot work. (Torch-down / hot work: Yes)"
+   ],
+   "carrier_reason": "Working heights above 40 ft are outside our appetite."
+  },
+  {
+   "packet": 48,
+   "industry": "roofing",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 48,
+   "industry": "roofing",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, daycares, retail stores and offices only. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cType of business\u201d option for roofing"
+  },
+  {
+   "packet": 48,
+   "industry": "roofing",
+   "carrier": "ridgeline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Hot work or heights above 40 ft need a deductible of at least $2,500."
+  },
+  {
+   "packet": 48,
+   "industry": "roofing",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Arkansas, Colorado, Iowa, Kansas, Missouri, North and South Dakota, Nebraska, New Mexico, Oklahoma and Texas only. (State: Minnesota (MN))",
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: roofing)"
+   ],
+   "carrier_reason": "\u201cPhysical location state\u201d option for MN"
+  },
+  {
+   "packet": 49,
+   "industry": "daycare",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 49,
+   "industry": "daycare",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 49,
+   "industry": "daycare",
+   "carrier": "lakeside",
+   "decision": "skip",
+   "outcome": "declined",
+   "reasons": [
+    "Annual revenue up to $5,000,000. (Annual revenue: $5,340,000)"
+   ],
+   "carrier_reason": "Our BOP program is for businesses under $5M in revenue."
+  },
+  {
+   "packet": 49,
+   "industry": "daycare",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: daycare)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a daycare business"
+  },
+  {
+   "packet": 49,
+   "industry": "daycare",
+   "carrier": "prairie",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Restaurants, retail, offices and service businesses. No roofers, no daycares. (Industry: daycare)",
+    "Annual sales up to $3,000,000. (Annual revenue: $5,340,000)"
+   ],
+   "carrier_reason": "\u201cCategory\u201d option for daycare"
+  },
+  {
+   "packet": 50,
+   "industry": "restaurant",
+   "carrier": "granite",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 50,
+   "industry": "restaurant",
+   "carrier": "harborline",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Our minimum deductible is $1,000."
+  },
+  {
+   "packet": 50,
+   "industry": "restaurant",
+   "carrier": "lakeside",
+   "decision": "send",
+   "outcome": "quoted",
+   "reasons": [],
+   "carrier_reason": ""
+  },
+  {
+   "packet": 50,
+   "industry": "restaurant",
+   "carrier": "ridgeline",
+   "decision": "skip",
+   "outcome": "not_offered",
+   "reasons": [
+    "Roofing contractors only. (Industry: restaurant)"
+   ],
+   "carrier_reason": "\u201cTrade\u201d that fits a restaurant business"
+  },
+  {
+   "packet": 50,
+   "industry": "restaurant",
+   "carrier": "prairie",
+   "decision": "send",
+   "outcome": "declined",
+   "reasons": [],
+   "carrier_reason": "Large kitchens with fryers need hood inspections we can't arrange."
+  }
+ ]
+}

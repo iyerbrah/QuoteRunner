@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% block title %}Ops · QuoteRunner{% endblock %}
+{% block description %}Every request QuoteRunner served, in public: LLM calls with tokens, cost and latency, carrier portal steps, and errors.{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Operations</p>
+      <h1>Every request, traced</h1>
+      <p>The last {{ rows | length }} requests this site served, with each LLM call and carrier-portal step they made.
+        Metadata only: no messages, documents or field values. Model <span class="mono">{{ model }}</span>.</p>
+    </div>
+  </div>
+
+  <section class="grid c4" aria-label="Today">
+    <div class="card stat {% if today.spend >= today.cap %}bad{% endif %}">
+      <div class="n">${{ "%.4f" | format(today.spend) }}</div>
+      <div class="d">LLM spend today (UTC), cap ${{ "%.2f" | format(today.cap) }}</div>
+      <div class="s">{{ today.llm_calls }} calls · {{ "{:,}".format(today.tokens_in) }} in / {{ "{:,}".format(today.tokens_out) }} out tokens</div>
+    </div>
+    <div class="card stat">
+      <div class="n">{{ day.p50 if day.p50 is not none else "—" }}<small> ms</small></div>
+      <div class="d">median API latency, last 24 h</div>
+      <div class="s">p95 {{ day.p95 if day.p95 is not none else "—" }} ms</div>
+    </div>
+    <div class="card stat">
+      <div class="n">{{ day.requests }}</div>
+      <div class="d">requests in the last 24 h</div>
+    </div>
+    <div class="card stat {% if day.errors %}warn{% endif %}">
+      <div class="n">{{ day.errors }}</div>
+      <div class="d">server errors in the last 24 h</div>
+      <div class="s">{{ today.llm_failures }} failed LLM calls today</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <form class="actions" method="get" action="/ops">
+      <label class="sr-only" for="route">Route</label>
+      <select id="route" name="route" style="max-width: 360px">
+        <option value="">All routes</option>
+        {% for r in routes %}<option value="{{ r }}" {% if r == route %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      </select>
+      <label><input type="checkbox" name="errors" value="true" {% if errors_only %}checked{% endif %}> Errors only</label>
+      {% if submission %}<input type="hidden" name="submission" value="{{ submission }}">
+        <span class="badge">submission {{ submission[:8] }}</span>{% endif %}
+      <button class="btn sm ghost" type="submit">Filter</button>
+    </form>
+  </section>
+
+  <section class="block">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>When (UTC)</th><th>Request</th><th class="num">Status</th><th class="num">Latency</th>
+          <th>LLM calls</th><th class="num">Tokens in / out</th><th class="num">Cost</th><th>Portal steps</th>
+        </tr></thead>
+        <tbody>
+        {% for r in rows %}
+          {% set t = r.trace %}
+          <tr class="{% if t.status_code >= 500 or t.error %}err{% endif %}">
+            <td class="mono">{{ t.created_at.strftime("%m-%d %H:%M:%S") }}</td>
+            <td><span class="mono">{{ t.method }} {{ t.route }}</span>
+              {% if t.submission_id %}<br><a class="muted mono" href="/ops?submission={{ t.submission_id }}">sub {{ t.submission_id[:8] }}</a>{% endif %}
+              {% if t.error %}<br><span class="badge bad">{{ t.error }}</span>{% endif %}</td>
+            <td class="num">{{ t.status_code }}</td>
+            <td class="num">{{ t.latency_ms }} ms</td>
+            <td>{% for c in r.calls %}<span class="badge {% if not c.success %}bad{% endif %}" title="{{ c.model }}{% if c.error %}: {{ c.error.split(':')[0] }}{% endif %}">{{ c.purpose or c.role }} {{ c.latency_ms }} ms</span> {% else %}<span class="muted">—</span>{% endfor %}</td>
+            <td class="num">{% if r.calls %}{{ "{:,}".format(r.tokens_in) }} / {{ "{:,}".format(r.tokens_out) }}{% else %}—{% endif %}</td>
+            <td class="num">{% if r.calls %}${{ "%.5f" | format(r.cost) }}{% else %}—{% endif %}</td>
+            <td>{% for s in r.steps %}<span class="badge {% if not s.ok %}bad{% elif s.attempts > 1 %}warn{% endif %}" title="{{ s.error or '' }}">{{ s.carrier }}: {{ s.step }} {{ s.ms }} ms{% if s.attempts > 1 %} ×{{ s.attempts }}{% endif %}</span> {% else %}<span class="muted">—</span>{% endfor %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="muted">No requests yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

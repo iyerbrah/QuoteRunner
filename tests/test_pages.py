@@ -1,4 +1,4 @@
-"""Tests for the site's shared layout and the How it works page."""
+"""Tests for the site's shared layout, the broker home and the How it works page."""
 
 import html
 
@@ -8,26 +8,30 @@ from fastapi.testclient import TestClient
 from app import eval_reports, main
 
 client = TestClient(main.app)
-PAGES = ["/", "/how-it-works", "/evals", "/evals/runs/4/1", "/evals?run=999"]
+PAGES = ["/", "/queue", "/how-it-works", "/evals", "/evals/runs/4/1", "/evals?run=999", "/ops", "/nope"]
 
 
 @pytest.mark.parametrize("path", PAGES)
 def test_every_page_has_the_shared_header_and_footer(path):
     page = client.get(path).text
-    assert 'href="/how-it-works"' in page and 'href="/evals"' in page
-    assert 'Built by <a href="https://github.com/iyerbrah">Ram Iyer</a>' in page
-    assert 'href="https://github.com/iyerbrah/QuoteRunner">Source on GitHub</a>' in page
-    assert "portfolio demo" in page
+    assert 'href="/queue"' in page and 'href="/how-it-works"' in page and 'href="/evals"' in page
+    assert 'Built by <a href="https://ramiyer.tech">Ram Iyer</a>' in page
+    assert 'href="https://github.com/iyerbrah/QuoteRunner"' in page
+    assert "portfolio demo" in page and "please don't upload real documents" in html.unescape(page)
 
 
-def test_how_it_works_explains_the_steps_and_shows_the_latest_numbers():
+def test_the_home_page_is_the_broker_desk():
+    page = html.unescape(client.get("/").text)
+    assert "A broker's submission agent" in page
+    assert 'data-sample="roofing"' in page and 'id="upload"' in page
+
+
+def test_how_it_works_explains_the_steps():
     res = client.get("/how-it-works")
     assert res.status_code == 200
     page = html.unescape(res.text)
-    assert "The model listens. Code verifies." in page
-    assert page.count("<li>") >= 5                 # the five steps
-    latest = eval_reports.latest_full_run(eval_reports.all_reports())
-    assert f"{latest['summary']['field_accuracy'] * 100:.1f}%" in page
+    assert "The model reads." in page and "A broker approves." in page
+    assert page.count("<li><h3>") == 7             # the seven steps
     assert 'aria-current="page"' in page          # its nav link is marked current
 
 
@@ -38,12 +42,10 @@ def test_how_it_works_without_eval_reports(tmp_path, monkeypatch):
     assert "Built with" in page
 
 
-def test_home_page_has_the_hero_input_examples_and_proof_line():
-    page = html.unescape(client.get("/").text)
-    assert "What does your business do?" in page
-    assert 'id="start"' in page and 'id="start-input"' in page
-    assert "Tested on" in page and "simulated customers" in page
-    assert "Checked by code" in page               # the form stack
+def test_evals_page_shows_the_model_choice():
+    page = html.unescape(client.get("/evals").text)
+    selection = eval_reports.model_selection()
+    assert selection["chosen"]["model"] in page and "pinned" in page
 
 
 def test_favicon_is_served():

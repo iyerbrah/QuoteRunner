@@ -9,6 +9,8 @@ What the agent asks, and in what order.
 Pure data and pure functions: no LLM, no database.
 """
 
+import re
+from datetime import date
 from typing import Annotated, Callable, Literal, Optional
 
 from pydantic import BaseModel, Field, TypeAdapter
@@ -18,7 +20,7 @@ class Question(BaseModel):
     field: str                    # key in the answers dict
     label: str                    # short name, used in the summary
     ask: str                      # what we want to know, in plain words
-    type: Literal["int", "bool", "choice", "text"] = "text"
+    type: Literal["int", "bool", "choice", "text", "date"] = "text"
     choices: list[str] = []       # allowed values when type is "choice"
     min: Optional[int] = None     # bounds when type is "int"
     max: Optional[int] = None
@@ -37,13 +39,24 @@ class Question(BaseModel):
             schema = {"type": "boolean"}
         elif self.type == "choice":
             schema = {"type": "string", "enum": self.choices}
+        elif self.type == "date":
+            schema = {"type": "string", "format": "date"}
         else:
             schema = {"type": "string"}
         return {**schema, "description": self.ask}
 
 
+FEIN_PATTERN = re.compile(r"^\d{2}-\d{7}$")
+
+
 def validate_answer(question: Question, value):
-    """Check one industry answer against its question. Raises ValueError if invalid."""
+    """Check one industry or ACORD answer against its question. Raises ValueError if invalid."""
+    if question.type == "date":
+        if isinstance(value, date):
+            return value.isoformat()
+        return date.fromisoformat(TypeAdapter(str).validate_python(value).strip()).isoformat()
+    if question.type == "int" and isinstance(value, str):
+        value = value.replace(",", "").replace("$", "").strip()
     if question.type == "int":
         return TypeAdapter(Annotated[int, Field(ge=question.min, le=question.max)]).validate_python(value)
     if question.type == "bool":
@@ -55,6 +68,8 @@ def validate_answer(question: Question, value):
             raise ValueError(f"{value!r} is not one of {question.choices}")
     elif not text:
         raise ValueError("empty answer")
+    if question.field == "fein" and not FEIN_PATTERN.match(text):
+        raise ValueError(f"{value!r} is not a FEIN like 12-3456789")
     return text
 
 
@@ -139,6 +154,41 @@ BASE_QUESTIONS = {q.field: q for q in [
     Question(field="years_in_business", label="Years in business", ask="How many years have you been in business?"),
     Question(field="business_name", label="Business name", ask="What's the name of the business?"),
 ]}
+
+
+# ---------------------------------------------------------------------------
+# The rest of ACORD 125: what a broker's application needs beyond the owner chat.
+# They come from documents (a prior policy, a loss run) or the broker, so the
+# owner chat never asks for them.
+# ---------------------------------------------------------------------------
+MONEY_FIELDS = {"annual_revenue_usd", "limit_per_occurrence", "limit_aggregate", "deductible",
+                "expiring_premium", "total_incurred_3yr"}
+
+ACORD_QUESTIONS = {q.field: q for q in [
+    Question(field="mailing_address", label="Mailing address", ask="What's the business's mailing address?"),
+    Question(field="fein", label="FEIN", ask="What's the business's federal employer ID (FEIN)?"),
+    Question(field="effective_date", label="Requested effective date", type="date",
+             ask="When should the new policy start?"),
+    Question(field="limit_per_occurrence", label="Limit, each occurrence", type="int", min=100_000,
+             max=10_000_000, ask="What limit per occurrence is requested?"),
+    Question(field="limit_aggregate", label="Limit, general aggregate", type="int", min=100_000,
+             max=20_000_000, ask="What general aggregate limit is requested?"),
+    Question(field="deductible", label="Deductible", type="int", min=0, max=100_000,
+             ask="What deductible is requested?"),
+    Question(field="prior_carrier", label="Prior carrier", ask="Who insures the business today?"),
+    Question(field="expiring_premium", label="Expiring premium", type="int", min=0, max=10_000_000,
+             ask="What does the current policy cost per year?"),
+    Question(field="expiring_policy_number", label="Expiring policy number",
+             ask="What's the current policy number?"),
+    # Computed in code from the loss-run rows, never read as a total.
+    Question(field="total_incurred_3yr", label="Losses incurred, last 3 years", type="int", min=0,
+             max=100_000_000, ask="What were total losses incurred in the last 3 years?"),
+    Question(field="open_claims", label="Open claims", type="int", min=0, max=1_000,
+             ask="How many claims are still open?"),
+]}
+COMPUTED_FIELDS = {"total_incurred_3yr", "open_claims"}
+# What a broker must settle before approving: the coverage asked for and when it starts.
+BROKER_REQUIRED = ["effective_date", "limit_per_occurrence", "limit_aggregate", "deductible"]
 
 
 def next_question(answers: dict, unknown: list[str]) -> Optional[Question]:

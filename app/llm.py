@@ -5,7 +5,8 @@ chat() does four things on every call:
   1. checks the spend caps BEFORE calling (raises BudgetExceeded if hit)
   2. calls the model through the OpenAI SDK
   3. works out the cost from the token counts and the price table
-  4. logs the call to SQLite, whether it worked or failed
+  4. logs the call to the database, whether it worked or failed, with the
+     web request (trace) it belongs to
 
 Try it:  .venv/bin/python -m app.llm "Say hi in five words"
 """
@@ -17,10 +18,8 @@ from openai import OpenAI
 from sqlalchemy import func
 from sqlmodel import Session, select
 
-from app import config
+from app import config, tracing
 from app.db import LLMCall, get_engine, utc_now
-
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 
 class BudgetExceeded(Exception):
@@ -28,15 +27,6 @@ class BudgetExceeded(Exception):
 
 
 # --- Client -------------------------------------------------------------------
-def make_client(provider: str) -> OpenAI:
-    """Both providers speak the same API; OpenRouter just has a different URL and key."""
-    if provider == "openai":
-        return OpenAI(api_key=config.OPENAI_API_KEY, timeout=60)
-    if provider == "openrouter":
-        return OpenAI(api_key=config.OPENROUTER_API_KEY, base_url=OPENROUTER_BASE_URL, timeout=60)
-    raise ValueError(f"LLM_PROVIDER must be 'openai' or 'openrouter', not {provider!r}")
-
-
 _client = None
 
 
@@ -44,7 +34,7 @@ def get_client() -> OpenAI:
     """Build the client once and reuse it. Tests replace this function with a fake."""
     global _client
     if _client is None:
-        _client = make_client(config.LLM_PROVIDER)
+        _client = OpenAI(api_key=config.OPENAI_API_KEY, timeout=60)
     return _client
 
 
@@ -69,18 +59,30 @@ def session_cost(session_id: str) -> float:
         return _total_spent(s, LLMCall.session_id == session_id)
 
 
+def is_eval(session_id: str | None) -> bool:
+    """Eval runs use session ids starting with "eval" and have their own cap."""
+    return bool(session_id) and session_id.startswith("eval")
+
+
 def check_budget(session_id: str | None) -> None:
-    """Raise BudgetExceeded if this session, or the whole app today, has hit its cap."""
+    """Raise BudgetExceeded if this session (a submission or chat), the site today,
+    or the evals altogether have hit their cap."""
     with Session(get_engine()) as s:
-        if session_id is not None:
+        if session_id is not None and not is_eval(session_id):
             spent = _total_spent(s, LLMCall.session_id == session_id)
             if spent >= config.SESSION_COST_CAP_USD:
                 raise BudgetExceeded(f"Session spend ${spent:.4f} reached the "
                                      f"${config.SESSION_COST_CAP_USD:.2f} session cap")
+        if is_eval(session_id):
+            spent = _total_spent(s, LLMCall.session_id.startswith("eval"))
+            if spent >= config.EVAL_COST_CAP_USD:
+                raise BudgetExceeded(f"Eval spend ${spent:.2f} reached the ${config.EVAL_COST_CAP_USD:.2f} eval cap")
+            return
 
         start_of_day = utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
         spent_today = _total_spent(s, LLMCall.created_at >= start_of_day,
-                                   LLMCall.created_at < start_of_day + timedelta(days=1))
+                                   LLMCall.created_at < start_of_day + timedelta(days=1),
+                                   ~LLMCall.session_id.startswith("eval") | LLMCall.session_id.is_(None))
         if spent_today >= config.DAILY_COST_CAP_USD:
             raise BudgetExceeded(f"Today's spend ${spent_today:.4f} reached the "
                                  f"${config.DAILY_COST_CAP_USD:.2f} daily cap")
@@ -93,7 +95,7 @@ def _log(**fields) -> None:
 
 
 # --- The one public function --------------------------------------------------
-def chat(messages, tools=None, tool_choice=None, model_role="agent", session_id=None):
+def chat(messages, tools=None, tool_choice=None, model_role="agent", session_id=None, purpose=""):
     """
     Send messages to the model for this role and return the reply message
     (it has .content for text and .tool_calls for tool calls).
@@ -112,10 +114,12 @@ def chat(messages, tools=None, tool_choice=None, model_role="agent", session_id=
         request["tools"] = tools
     if tool_choice:
         request["tool_choice"] = tool_choice
-    if config.REASONING_EFFORT:
-        request["reasoning_effort"] = config.REASONING_EFFORT
+    effort = config.REASONING_BY_ROLE.get(model_role, config.REASONING_EFFORT)
+    if effort:
+        request["reasoning_effort"] = effort
 
-    log = {"session_id": session_id, "role": model_role, "model": model}
+    log = {"session_id": session_id, "role": model_role, "model": model, "purpose": purpose,
+           "trace_id": tracing.trace_id.get()}
     start = time.perf_counter()
     try:
         response = get_client().chat.completions.create(**request)

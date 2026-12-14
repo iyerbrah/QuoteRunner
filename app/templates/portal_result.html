@@ -1,0 +1,25 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ result.reference }} · {{ carrier.name }}{% endblock %}
+{% block header_right %}<a href="/portals/{{ carrier.slug }}/logout">Sign out</a>{% endblock %}
+{% block main %}
+<div class="panel" id="result">
+  {% if result.status == "quoted" %}<h2>Quote issued</h2>{% else %}<h2>Declined</h2>{% endif %}
+  <dl id="quote">
+    <dt>Reference</dt><dd>{{ result.reference }}</dd>
+    <dt>Status</dt><dd>{{ result.status | title }}</dd>
+    {% if result.status == "quoted" %}
+    <dt>Annual premium</dt><dd>${{ "{:,}".format(result.premium) }}</dd>
+    <dt>Each occurrence</dt><dd>${{ "{:,}".format(result.limit_per_occurrence) }}</dd>
+    <dt>Aggregate</dt><dd>${{ "{:,}".format(result.limit_aggregate) }}</dd>
+    <dt>Deductible</dt><dd>${{ "{:,}".format(result.deductible) }}</dd>
+    <dt>Exclusions</dt><dd>{{ result.exclusions | join("; ") if result.exclusions else "None" }}</dd>
+    {% if result.notes %}<dt>Notes</dt><dd>{{ result.notes | join("; ") }}</dd>{% endif %}
+    <dt>Quote valid until</dt><dd>{{ result.expires_on }}</dd>
+    {% else %}
+    <dt>Reason</dt><dd>{{ result.reason }}</dd>
+    {% if result.condition %}<dt>Would reconsider with</dt><dd>Deductible of at least ${{ "{:,}".format(result.condition.min) }}</dd>{% endif %}
+    {% endif %}
+  </dl>
+  <p style="margin-top:16px"><a href="/portals/{{ carrier.slug }}/quote/new">Start another quote</a></p>
+</div>
+{% endblock %}

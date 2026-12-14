@@ -1,48 +1,44 @@
-{% extends "base.html" %}
+{% extends "layout.html" %}
 {% set p = convo.persona %}
 {% set r = convo.result %}
 {% block title %}Run {{ report.run_id }} · persona {{ p.id }} · QuoteRunner{% endblock %}
-
-{% block body_class %}evals{% endblock %}
-
-{% block hero %}
-<div class="page-hero">
-  <p class="back"><a href="/evals?run={{ report.run_id }}">Back to run {{ report.run_id }}</a></p>
-  <h1>Persona {{ p.id }}: {{ p.truth.description }}</h1>
-  <p class="lede">A {{ p.category if p.category != "other" else "small business" }} in {{ p.truth.state }}
-    whose owner talks in a “{{ p.style | replace("_", " ") }}” style and doesn't know:
-    {{ p.unknown | map("label") | map("lower") | join(" or ") }}.
-    {% if p.change %}They say {{ label(p.change.field) | lower }} is {{ p.change.first }} first, then correct it.{% endif %}</p>
-</div>
-{% endblock %}
-
 {% block content %}
-<div class="page">
-  <section class="cards">
-    <div class="card"><span class="big">{{ r.accuracy | pct }}</span><span>field accuracy</span></div>
-    <div class="card {% if r.invented %}warn{% endif %}"><span class="big">{{ r.invented | length }}</span>
-      <span>invented values</span></div>
-    <div class="card"><span class="big">{{ "yes" if r.completed else "no" }}</span><span>finished</span></div>
-    <div class="card"><span class="big">{{ r.questions }}</span><span>questions asked</span></div>
-  </section>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a href="/evals?run={{ report.run_id }}">Evals / run {{ report.run_id }}</a></p>
+      <h1>Persona {{ p.id }}: {{ p.truth.description }}</h1>
+      <p>A {{ p.category if p.category != "other" else "small business" }} in {{ p.truth.state }}
+        whose owner talks in a “{{ p.style | replace("_", " ") }}” style and doesn't know:
+        {{ p.unknown | map("label") | map("lower") | join(" or ") }}.
+        {% if p.change %}They say {{ label(p.change.field) | lower }} is {{ p.change.first }} first, then correct it.{% endif %}</p>
+    </div>
+  </div>
 
-  <section class="two-col">
+  <div class="grid c4">
+    <div class="card stat"><div class="n">{{ r.accuracy | pct }}</div><div class="d">field accuracy</div></div>
+    <div class="card stat {% if r.invented %}bad{% endif %}"><div class="n">{{ r.invented | length }}</div><div class="d">invented values</div></div>
+    <div class="card stat"><div class="n">{{ "yes" if r.completed else "no" }}</div><div class="d">finished</div></div>
+    <div class="card stat"><div class="n">{{ r.questions }}</div><div class="d">questions asked</div></div>
+  </div>
+
+  <section class="block grid c2">
     <div>
       <h2>Field by field</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Field</th><th>True fact</th><th>Agent recorded</th><th>Result</th></tr></thead>
         <tbody>
         {% for row in rows %}
           <tr><td>{{ row.label }}</td><td>{{ row.truth }}</td><td>{{ row.recorded }}</td>
-            <td><span class="tag {{ row.result }}">{{ row.result }}</span></td></tr>
+            <td><span class="badge {{ {'correct': 'ok', 'missed': 'warn'}.get(row.result, 'bad') }}">{{ row.result }}</span></td></tr>
         {% endfor %}
         </tbody>
-      </table>
-      {% if r.error %}<p class="tag wrong">Error: {{ r.error }}</p>{% endif %}
+      </table></div>
+      {% if r.error %}<p class="notice bad">Error: {{ r.error }}</p>{% endif %}
     </div>
     <div>
       <h2>Conversation</h2>
-      <div class="messages static">
+      <div class="card messages" style="flex:none">
         {% for m in convo.transcript %}
           <div class="msg {{ 'agent' if m.role == 'assistant' else 'user' }}">{{ m.content }}</div>
         {% endfor %}

@@ -11,7 +11,8 @@ from sqlmodel import Session, select
 
 from app import config, db, llm
 from app.db import LLMCall, utc_now
-from app.llm import BudgetExceeded, chat, estimate_cost, make_client
+from app import tracing
+from app.llm import BudgetExceeded, chat, estimate_cost, get_client
 
 
 # --- Fakes and fixtures -------------------------------------------------------
@@ -80,20 +81,22 @@ def test_cost_for_unpriced_model_raises():
         estimate_cost("mystery-model", 10, 10)
 
 
-# --- Provider -----------------------------------------------------------------
-def test_openai_client_uses_default_url(monkeypatch):
+# --- Client and model ---------------------------------------------------------
+def test_client_talks_to_openai(monkeypatch):
     monkeypatch.setattr(config, "OPENAI_API_KEY", "test-key")
-    assert "api.openai.com" in str(make_client("openai").base_url)
+    monkeypatch.setattr(llm, "_client", None)
+    assert "api.openai.com" in str(get_client().base_url)
 
 
-def test_openrouter_client_uses_openrouter_url(monkeypatch):
-    monkeypatch.setattr(config, "OPENROUTER_API_KEY", "test-key")
-    assert str(make_client("openrouter").base_url).startswith("https://openrouter.ai/api/v1")
-
-
-def test_unknown_provider_raises():
-    with pytest.raises(ValueError, match="LLM_PROVIDER"):
-        make_client("anthropic")
+def test_one_pinned_model_serves_every_role():
+    import importlib
+    fresh = importlib.reload(config)  # the module as configured, without the fixture's test model
+    try:
+        assert set(fresh.MODELS.values()) == {fresh.PRODUCTION_MODEL}
+        assert fresh.REASONING_EFFORT == fresh.PRODUCTION_REASONING
+        assert fresh.PRODUCTION_MODEL in fresh.PRICES
+    finally:
+        importlib.reload(config)
 
 
 # --- Logging ------------------------------------------------------------------
@@ -131,6 +134,17 @@ def test_reasoning_effort_is_sent_when_set(monkeypatch):
     chat(HELLO)
 
     assert fake.requests[0]["reasoning_effort"] == "low"
+
+
+def test_the_bake_off_can_change_one_roles_reasoning(monkeypatch):
+    fake = use_fake(monkeypatch)
+    monkeypatch.setattr(config, "REASONING_EFFORT", "none")
+    monkeypatch.setattr(config, "REASONING_BY_ROLE", {"agent": "low"})
+
+    chat(HELLO, model_role="agent")
+    chat(HELLO, model_role="customer_sim")
+
+    assert [r["reasoning_effort"] for r in fake.requests] == ["low", "none"]
 
 
 def test_failed_call_is_logged_and_error_reraised(monkeypatch):
@@ -172,6 +186,31 @@ def test_daily_cap_counts_all_sessions(monkeypatch):
     with pytest.raises(BudgetExceeded, match="daily cap"):
         chat(HELLO, session_id="c")
     assert fake.requests == []
+
+
+def test_eval_runs_have_their_own_cap_and_dont_use_the_sites(monkeypatch):
+    fake = use_fake(monkeypatch)
+    monkeypatch.setattr(config, "DAILY_COST_CAP_USD", 1.0)
+    monkeypatch.setattr(config, "EVAL_COST_CAP_USD", 3.0)
+    add_spend(2.0, session_id="eval7-p1-agent")
+
+    chat(HELLO, session_id="site-visitor")          # eval spend doesn't count against the site
+    chat(HELLO, session_id="eval7-p2-agent")        # nor the site's daily cap against evals
+    add_spend(1.5, session_id="eval8-p1-agent")
+    with pytest.raises(BudgetExceeded, match="eval cap"):
+        chat(HELLO, session_id="eval8-p2-agent")
+    assert len(fake.requests) == 2
+
+
+def test_each_call_is_tied_to_its_web_request(monkeypatch):
+    use_fake(monkeypatch)
+    token = tracing.trace_id.set("trace-123")
+    try:
+        chat(HELLO, purpose="extract")
+    finally:
+        tracing.trace_id.reset(token)
+    [row] = logged_calls()
+    assert (row.trace_id, row.purpose) == ("trace-123", "extract")
 
 
 def test_yesterdays_spend_does_not_count_today(monkeypatch):

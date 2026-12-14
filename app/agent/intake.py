@@ -26,7 +26,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ValidationError
 
 from app import llm
-from app.agent.questions import (BASE_QUESTIONS, INDUSTRY_QUESTIONS, PRIORITY,
+from app.agent.questions import (ACORD_QUESTIONS, BASE_QUESTIONS, INDUSTRY_QUESTIONS, MONEY_FIELDS, PRIORITY,
                                  Question, applicable_industry_questions,
                                  industry_categories, next_question, validate_answer)
 from app.agent.rules import recommend_coverage, risk_flags
@@ -57,6 +57,8 @@ class IntakeState(BaseModel):
     questions_asked: int = 0
     messages: list[dict] = []         # [{"role": "user" | "assistant", "content": ...}]
     quotes: list[dict] = []           # carrier results, once the customer asks for quotes
+    done_message: str = DONE_MESSAGE  # what we say once they confirm the summary
+    not_in_summary: list[str] = []    # fields someone else confirms (e.g. the documents' values)
 
 
 def new_state() -> IntakeState:
@@ -84,6 +86,8 @@ def all_fields() -> list[str]:
 def find_question(field: str) -> Optional[Question]:
     if field in BASE_QUESTIONS:
         return BASE_QUESTIONS[field]
+    if field in ACORD_QUESTIONS:
+        return ACORD_QUESTIONS[field]
     return next((q for qs in INDUSTRY_QUESTIONS.values() for q in qs if q.field == field), None)
 
 
@@ -96,7 +100,12 @@ def belongs_to_business(field: str, answers: dict) -> bool:
 def validate_field(field: str, value, answers: dict):
     """Check one value in code. Raises ValueError if it's invalid."""
     if field in BASE_FIELD_GROUP:
+        if isinstance(value, str) and field in ("num_employees", "annual_revenue_usd", "num_vehicles",
+                                                "prior_claims_3yr", "years_in_business"):
+            value = value.replace(",", "").replace("$", "").strip()
         return validate_base_field(field, value)
+    if field in ACORD_QUESTIONS:
+        return validate_answer(ACORD_QUESTIONS[field], value)
     question = next(q for q in INDUSTRY_QUESTIONS[answers["industry_category"]] if q.field == field)
     return validate_answer(question, value)
 
@@ -284,7 +293,7 @@ def handle_message(state: IntakeState, text: str, session_id: Optional[str] = No
     """Process one customer message, update state in place, return the agent's reply."""
     state.messages.append({"role": "user", "content": text})
     if state.status == "done":
-        reply = DONE_MESSAGE
+        reply = state.done_message
     else:
         before = snapshot(state)
         ext = extract(state, session_id)
@@ -306,7 +315,7 @@ def next_reply(state: IntakeState, ext: Extraction, rejected: list[str], changed
     if state.status == "confirming" and not changed:
         if ext.confirms_summary and not rejected:
             state.status, state.last_asked = "done", None
-            return DONE_MESSAGE
+            return state.done_message
         return summary_message(state, rejected)
 
     # Uncertain values come first: check them before moving on. Written in
@@ -356,7 +365,7 @@ def label(field: str) -> str:
 def format_value(field: str, value) -> str:
     if isinstance(value, bool):
         return "Yes" if value else "No"
-    if field == "annual_revenue_usd":
+    if field in MONEY_FIELDS and isinstance(value, int):
         return f"${value:,}"
     if field == "state":
         return f"{US_STATES[value]} ({value})"  # "Oregon (OR)": customers recognise the name
@@ -372,6 +381,7 @@ def summary_message(state: IntakeState, rejected: list[str]) -> str:
         lines.append(f"Sorry, I couldn't use that value for {', '.join(label(f) for f in rejected)}.")
     lines.append("Here's what I have:")
     fields = PRIORITY + [q.field for q in applicable_industry_questions(state.answers)]
+    fields = [f for f in fields if f not in state.not_in_summary]
     for field in fields:
         if field == "industry_category" and state.answers.get(field) == "other":
             continue  # an internal label; "Industry: other" just confuses a bakery owner

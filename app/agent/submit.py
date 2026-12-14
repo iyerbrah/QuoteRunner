@@ -1,39 +1,37 @@
 """
-The submission agent: takes a verified application to each carrier's portal
-and brings back a quote, a decline, or what's missing.
+Field mapping for carrier portals: the part of the submission agent that decides
+WHAT goes in each box. (app/agent/submit_browser.py drives the browser.)
 
-For each carrier, in parallel:
-  1. GET the portal's form over HTTP and read its fields          code
-  2. map portal fields to application fields                     LLM, once per form, cached
+For each page of a carrier's portal:
+  1. read the page's fields from its HTML                       code
+  2. map portal fields to application fields                    LLM, once per page, cached
      (names, labels and types only: the model never sees a value)
   3. fill every value from the application with a fixed transform code
      a required field we don't have -> "needs info", nothing sent
-  4. POST the form and read the result page                       code
 
 Because the model only says "their gross_sales_thousands is our
 annual_revenue_usd, in thousands", it cannot invent a value: every value a
-carrier receives comes from the verified application through code.
+carrier receives comes from the approved application through code.
 """
 
 import hashlib
 import json
-import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from html.parser import HTMLParser
 from typing import Literal, Optional
 
-import httpx
 from pydantic import BaseModel, ValidationError
 from sqlmodel import Session
 
-from app import config, llm
-from app.agent.intake import IntakeState, find_question, label
-from app.agent.questions import INDUSTRY_QUESTIONS, PRIORITY, industry_categories
+from app import llm
+from app.agent.intake import belongs_to_business, find_question, label
+from app.agent.questions import ACORD_QUESTIONS, INDUSTRY_QUESTIONS, MONEY_FIELDS, PRIORITY, industry_categories
 from app.agent.schema import BASE_FIELD_GROUP
 from app.carriers import CARRIERS, PortalField
 from app.db import PortalMapping, get_engine
 
-Transform = Literal["as_is", "thousands", "yes_no", "choice"]
+Transform = Literal["as_is", "thousands", "yes_no", "choice", "date"]
 
 
 class FieldMap(BaseModel):
@@ -46,36 +44,54 @@ class FieldMap(BaseModel):
 class QuoteResult(BaseModel):
     carrier: str
     carrier_name: str
-    status: Literal["quoted", "declined", "needs_info", "not_offered", "error"]
+    status: Literal["quoted", "declined", "needs_info", "not_offered", "skipped", "error"]
     premium: Optional[int] = None
     reference: str = ""
     reason: str = ""
+    limit_per_occurrence: Optional[int] = None
+    limit_aggregate: Optional[int] = None
+    deductible: Optional[int] = None
+    exclusions: list[str] = []
+    notes: list[str] = []
+    expires_on: str = ""               # MM/DD/YYYY, as the carrier shows it
+    condition: str = ""                # what a decline said would change it
+    retried: str = ""                  # e.g. "Resubmitted with a $2,500 deductible (approved up to $5,000)"
     missing: list[str] = []            # what the carrier needs that we don't have (labels)
     missing_fields: list[str] = []     # the same, as application field names
     sent: dict[str, str] = {}          # exactly what was submitted, field by field
     sources: dict[str, str] = {}       # which application field each value came from
+    recovered: list[str] = []          # portal problems the agent got past ("logged in again")
     seconds: float = 0.0
 
 
 # ---------------------------------------------------------------------------
-# 1. Read a portal's form (plain HTML, like any website)
+# 1. Read a portal page's form (plain HTML, like any website)
 # ---------------------------------------------------------------------------
 class _FormReader(HTMLParser):
     def __init__(self):
         super().__init__()
         self.fields, self.labels, self.hints = [], {}, {}
         self._label_for = self._hint_id = self._select = None
-        self._text = []
+        self._text, self._show_if, self._depth, self._row_depth = [], None, 0, None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "div":
+            self._depth += 1
+            if a.get("data-show-field"):
+                # A row the page shows only for some answers (its own script decides).
+                self._show_if, self._row_depth = (a["data-show-field"], json.loads(a["data-show-values"])), self._depth
         if tag == "label":
             self._label_for, self._text = a.get("for"), []
         elif tag == "small" and a.get("id"):
             self._hint_id, self._text = a["id"], []
-        elif tag in ("input", "select") and a.get("name"):
-            field = {"id": a.get("id"), "name": a["name"], "type": a.get("type", "text") if tag == "input" else "select",
-                     "required": "required" in a, "hint_id": a.get("aria-describedby"), "options": []}
+        elif tag in ("input", "select") and a.get("name") and a.get("type") != "hidden":
+            kind = a.get("type", "text") if tag == "input" else "select"
+            if kind == "text" and "MM/DD/YYYY" in (a.get("placeholder") or ""):
+                kind = "date"
+            field = {"id": a.get("id"), "name": a["name"], "type": kind, "required": "required" in a,
+                     "hint_id": a.get("aria-describedby"), "options": [], "pattern": a.get("data-pattern"),
+                     "placeholder": a.get("placeholder") or "", "show_if": self._show_if}
             self.fields.append(field)
             if tag == "select":
                 self._select = field
@@ -83,6 +99,10 @@ class _FormReader(HTMLParser):
             self._select["options"].append(a["value"])
 
     def handle_endtag(self, tag):
+        if tag == "div":
+            if self._row_depth == self._depth:
+                self._show_if = self._row_depth = None
+            self._depth -= 1
         if tag == "label" and self._label_for:
             self.labels[self._label_for] = " ".join("".join(self._text).split()).rstrip(" *")
             self._label_for = None
@@ -98,12 +118,19 @@ class _FormReader(HTMLParser):
 
 
 def read_form(html: str) -> list[PortalField]:
+    """The fields of one portal page, as the page itself describes them."""
     reader = _FormReader()
     reader.feed(html)
-    return [PortalField(name=f["name"], label=reader.labels.get(f["id"], f["name"]),
-                        type=f["type"] if f["type"] in ("number", "select") else "text",
-                        options=f["options"], required=f["required"],
-                        hint=reader.hints.get(f["hint_id"], "")) for f in reader.fields]
+    out = []
+    for f in reader.fields:
+        kind = f["type"] if f["type"] in ("number", "select", "date", "checkbox") else "text"
+        if kind == "select" and set(f["options"]) == {"yes", "no"}:
+            kind = "yes_no"
+        hint = reader.hints.get(f["hint_id"], "") or f["placeholder"]
+        out.append(PortalField(name=f["name"], label=reader.labels.get(f["id"], f["name"]), type=kind,
+                               options=f["options"], required=f["required"], hint=hint, pattern=f["pattern"],
+                               show_if=f["show_if"]))
+    return out
 
 
 def form_hash(fields: list[PortalField]) -> str:
@@ -132,6 +159,10 @@ def our_fields() -> dict[str, dict]:
         for q in questions:
             kind = {"int": "integer", "bool": "yes/no", "choice": f"one of {q.choices}"}.get(q.type, "text")
             fields[q.field] = {"label": q.label, "kind": kind, "values": list(q.choices)}
+    for q in ACORD_QUESTIONS.values():
+        kind = ("integer, in US dollars" if q.field in MONEY_FIELDS else
+                {"int": "integer", "date": "date"}.get(q.type, "text"))
+        fields[q.field] = {"label": q.label, "kind": kind}
     return fields
 
 
@@ -143,13 +174,16 @@ Transforms:
 - "as_is": copy the value unchanged.
 - "thousands": the form wants dollars in thousands and our field is in dollars.
 - "yes_no": our field is yes/no and the form's options are "yes"/"no".
+- "date": our field is a date (the form's date format is handled for you).
 - "choice": the form is a dropdown whose options differ from our values. option_map goes
   FROM each of our possible values TO one of THIS form's options, copied exactly:
   {{"<our value>": "<one of the form's options>", ...}}. If none of the form's options fits
   one of our values, leave that value out.
 Forms often name the same fact differently ("Headcount" and "Employees", "Named insured"
-and "Business name", "Losses" and "Claims"): map those. A form field about a fact we
-don't collect gets source null.
+and "Business name", "Losses" and "Claims"): map those. Mind the units: a form field of type
+"number" whose words don't mention dollars holds a count (prior losses = how many claims),
+never a dollar amount; dollar amounts go in "money" fields or fields that say dollars.
+A form field about a fact we don't collect gets source null.
 
 Application fields:
 {ours}"""
@@ -165,7 +199,7 @@ def _map_tool(fields: list[PortalField]) -> dict:
             "properties": {
                 "portal_field": {"type": "string", "enum": [f.name for f in fields]},
                 "source": {"type": ["string", "null"], "enum": ours + [None]},
-                "transform": {"type": "string", "enum": ["as_is", "thousands", "yes_no", "choice"]},
+                "transform": {"type": "string", "enum": ["as_is", "thousands", "yes_no", "choice", "date"]},
                 "option_map": {"type": "object", "additionalProperties": {"type": "string"},
                                "description": "keys: OUR values; values: the form's options"},
             },
@@ -204,11 +238,23 @@ def check_mapping(maps: list[FieldMap], fields: list[PortalField]) -> dict[str, 
             continue
         if m.source is not None:
             kind = ours[m.source]["kind"]
+            # Dollars and counts don't mix: a plain number box ("Prior losses (3 years)") takes a
+            # count unless its own words say dollars, and a money box never takes a count.
+            words = f"{field.name} {field.label} {field.hint}".lower()
+            in_dollars = "US dollars" in kind
+            if in_dollars and field.type == "number" and not any(w in words for w in ("$", "dollar", "usd", "thousand")):
+                continue
+            if not in_dollars and kind.startswith("integer") and field.type == "money":
+                continue
             if "US dollars" in kind and m.transform in ("as_is", "thousands"):
                 # Units come from the form's own words, not the model: a form that says
                 # "thousand" gets dollars / 1000, any other form gets dollars as they are.
                 says_thousands = "thousand" in f"{field.name} {field.label} {field.hint}".lower()
                 m.transform = "thousands" if says_thousands else "as_is"
+            if kind == "date":
+                m.transform = "date"        # the format comes from the form, in apply_transform
+            elif m.transform == "date":
+                continue
             if m.transform == "thousands" and not kind.startswith("integer"):
                 continue
             if m.transform == "yes_no" and (kind != "yes/no" or set(field.options) != {"yes", "no"}):
@@ -217,6 +263,12 @@ def check_mapping(maps: list[FieldMap], fields: list[PortalField]) -> dict[str, 
                 if field.type != "select":
                     continue
                 m.option_map = _orient(m.option_map, ours[m.source].get("values", []), field.options)
+                if m.source == "industry_category" and "other" in m.option_map:
+                    # "other" only says the business isn't one we ask follow-ups for: it may go to a
+                    # catch-all option, never to a specific class ("Service business") nobody stated.
+                    option = m.option_map["other"].lower()
+                    if "other" not in option and "general" not in option:
+                        del m.option_map["other"]
                 if not m.option_map:
                     continue
         kept[m.portal_field] = m
@@ -299,6 +351,15 @@ def get_mapping(carrier: str, fields: list[PortalField], session_id: Optional[st
 # ---------------------------------------------------------------------------
 # 3. Fill the form from the application (code only)
 # ---------------------------------------------------------------------------
+def date_format(field: PortalField) -> str:
+    """The date format a form wants, from the form's own words: a native date picker takes
+    YYYY-MM-DD; a text box that says MM/DD/YYYY (or checks for slashes) gets that."""
+    words = f"{field.hint} {field.pattern or ''}"
+    if field.type == "date" and not field.pattern and "MM/DD" not in words:
+        return "%Y-%m-%d"
+    return "%m/%d/%Y"
+
+
 def apply_transform(m: FieldMap, value, field: PortalField) -> Optional[str]:
     """Our validated value -> the portal's format. None means we can't express it."""
     if m.transform == "thousands":
@@ -307,90 +368,49 @@ def apply_transform(m: FieldMap, value, field: PortalField) -> Optional[str]:
         return "yes" if value else "no"
     if m.transform == "choice":
         return m.option_map.get(str(value))
+    if m.transform == "date":
+        try:
+            return date.fromisoformat(str(value)).strftime(date_format(field))
+        except ValueError:
+            return None
     text = "yes" if value is True else "no" if value is False else str(value)
-    return text if field.type != "select" or text in field.options else None
+    return text if field.type not in ("select", "yes_no") or text in field.options else None
 
 
-def build_payload(mapping: dict[str, FieldMap], fields: list[PortalField], state: IntakeState):
-    """Returns (payload, sources, missing, unmatched). Every value comes from state.answers.
-    missing: required facts we don't have, as (application field or None, label).
-    unmatched: required dropdowns with no option for our value (the carrier doesn't offer
-    that kind of business)."""
-    payload, sources, missing, unmatched = {}, {}, [], []
+class Payload(BaseModel):
+    values: dict[str, str] = {}        # portal field -> exactly what to type or pick
+    sources: dict[str, str] = {}       # portal field -> the application field it came from
+    missing: list[tuple[Optional[str], str]] = []   # (our field or None, label) a required field needs
+    unmatched: list[str] = []          # required dropdowns with no option for our value
+
+
+def build_payload(mapping: dict[str, FieldMap], fields: list[PortalField], answers: dict,
+                  earlier: Optional[dict] = None) -> Payload:
+    """Every value comes from the approved application through a fixed transform.
+    Fields the page shows only for some answers count only when they're shown, given
+    what this page and earlier pages (earlier: portal field -> value sent) hold."""
+    out, earlier = Payload(), earlier or {}
     for field in fields:
+        if field.type == "checkbox":
+            continue        # confirmations are ticked by the agent at the end, never mapped
+        if field.show_if and {**earlier, **out.values}.get(field.show_if[0]) not in field.show_if[1]:
+            continue
         m = mapping.get(field.name)
-        value = state.answers.get(m.source) if m and m.source else None
+        value = answers.get(m.source) if m and m.source else None
         text = apply_transform(m, value, field) if value is not None else None
         if text is not None:
-            payload[field.name], sources[field.name] = text, m.source
+            out.values[field.name], out.sources[field.name] = text, m.source
         elif field.required and value is not None and m.transform == "choice":
-            unmatched.append(f"“{field.label}” option for {value}")
+            out.unmatched.append(f"“{field.label}” option for {value}")
+        elif field.required and value is not None and field.type in ("select", "yes_no"):
+            out.unmatched.append(f"“{field.label}” option for {value:,}" if isinstance(value, int)
+                                 else f"“{field.label}” option for {value}")
+        elif field.required and m and m.source and m.source not in ACORD_QUESTIONS \
+                and not belongs_to_business(m.source, answers):
+            # The form needs a fact that only applies to another kind of business (a roofing
+            # specialist's "Trade" for a restaurant): this carrier doesn't write it.
+            out.unmatched.append(f"“{field.label}” that fits a {answers.get('industry_category', 'this')} business")
         elif field.required:
             ours = m.source if m and m.source and find_question(m.source) else None
-            missing.append((ours, label(ours) if ours else field.label))
-    return payload, sources, missing, unmatched
-
-
-# ---------------------------------------------------------------------------
-# 4. Submit and read the answer
-# ---------------------------------------------------------------------------
-class _ResultReader(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.result = {}
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        if a.get("id") == "result":
-            self.result = {k[5:]: v for k, v in a.items() if k.startswith("data-")}
-
-
-def read_result(html: str) -> dict:
-    reader = _ResultReader()
-    reader.feed(html)
-    return reader.result
-
-
-def portal_client() -> httpx.Client:
-    """The HTTP client the agent uses. Tests replace this with one wired to the app in-process."""
-    return httpx.Client(base_url=config.PORTAL_BASE_URL, timeout=20)
-
-
-def submit_to_carrier(slug: str, state: IntakeState, session_id: Optional[str] = None) -> QuoteResult:
-    carrier, start = CARRIERS[slug], time.perf_counter()
-    result = QuoteResult(carrier=slug, carrier_name=carrier.name, status="error")
-    try:
-        with portal_client() as client:
-            fields = read_form(client.get(f"/portals/{slug}").text)
-            mapping = get_mapping(slug, fields, session_id)
-            payload, sources, missing, unmatched = build_payload(mapping, fields, state)
-            result.sent, result.sources = payload, sources
-            if unmatched:
-                result.status = "not_offered"
-                result.reason = f"{carrier.name}'s form has no {unmatched[0]}, so nothing was sent."
-            elif missing:
-                result.status = "needs_info"
-                result.missing = [text for _, text in missing]
-                result.missing_fields = [ours for ours, _ in missing if ours]
-                result.reason = f"{carrier.name} needs: {', '.join(result.missing)}."
-            else:
-                answer = read_result(client.post(f"/portals/{slug}", data=payload).text)
-                status = answer.get("status")
-                result.status = status if status in ("quoted", "declined") else "error"
-                result.premium = int(answer["premium"]) if answer.get("premium") else None
-                result.reference = answer.get("reference", "")
-                result.reason = answer.get("reason", "")
-    except llm.BudgetExceeded:
-        raise
-    except Exception as e:  # one broken portal must not stop the others
-        result.reason = f"The portal didn't respond as expected ({type(e).__name__})."
-    result.seconds = round(time.perf_counter() - start, 2)
-    return result
-
-
-def get_quotes(state: IntakeState, session_id: Optional[str] = None) -> list[QuoteResult]:
-    """Submit to every carrier at once. Quotes come first, cheapest first."""
-    with ThreadPoolExecutor(max_workers=len(CARRIERS)) as pool:
-        results = list(pool.map(lambda slug: submit_to_carrier(slug, state, session_id), CARRIERS))
-    order = {"quoted": 0, "needs_info": 1, "declined": 2, "not_offered": 3, "error": 4}
-    return sorted(results, key=lambda r: (order[r.status], r.premium or 0))
+            out.missing.append((ours, label(ours) if ours else field.label))
+    return out

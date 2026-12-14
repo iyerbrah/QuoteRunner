@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block title %}A few questions about {{ business }} · QuoteRunner{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:760px">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">From your insurance broker</p>
+      <h1>A few questions about {{ business }}</h1>
+      <p>Your broker has read the documents you sent. This chat asks only for what they didn't cover.
+        Your broker reviews every answer before anything goes to an insurer.</p>
+    </div>
+  </div>
+  <div class="chat" id="owner-chat" data-token="{{ token }}">
+    <div class="messages" id="messages" aria-live="polite">
+      {% for m in messages %}
+      <div class="msg {{ 'user' if m.role == 'user' else 'agent' }}">{{ m.content }}</div>
+      {% endfor %}
+    </div>
+    <form class="composer" id="composer" {% if done %}hidden{% endif %}>
+      <label class="sr-only" for="message">Your answer</label>
+      <textarea id="message" rows="1" maxlength="{{ max_chars }}" placeholder="Type your answer" required></textarea>
+      <button class="btn go" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/owner.js"></script>{% endblock %}
