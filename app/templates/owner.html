@@ -1,27 +1,34 @@
 {% extends "layout.html" %}
-{% block title %}A few questions about {{ business }} · QuoteRunner{% endblock %}
-{% block content %}
-<div class="wrap" style="max-width:760px">
-  <div class="page-head">
-    <div>
-      <p class="eyebrow">From your insurance broker</p>
-      <h1>A few questions about {{ business }}</h1>
-      <p>Your broker has read the documents you sent. This chat asks only for what they didn't cover.
-        Your broker reviews every answer before anything goes to an insurer.</p>
-    </div>
+{% block title %}A few questions about {{ business }}{% endblock %}
+{% block description %}Your insurance broker has a few questions about {{ business }}.{% endblock %}
+{% block body_class %}owner-page{% endblock %}
+{% block header %}
+<header class="owner-top">
+  {{ docket(20) }}
+  <div>
+    <h1>{{ business }}</h1>
+    <p>A few questions from your insurance broker</p>
   </div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="owner-wrap">
+  <p class="owner-intro">Your broker has read the documents you sent. This asks only for what they didn't cover,
+    and your broker checks every answer before anything goes to an insurer.</p>
   <div class="chat" id="owner-chat" data-token="{{ token }}">
     <div class="messages" id="messages" aria-live="polite">
       {% for m in messages %}
       <div class="msg {{ 'user' if m.role == 'user' else 'agent' }}">{{ m.content }}</div>
       {% endfor %}
     </div>
+    <p class="owner-done" id="owner-done" {% if not done %}hidden{% endif %}>All done. Your broker has your answers.</p>
     <form class="composer" id="composer" {% if done %}hidden{% endif %}>
       <label class="sr-only" for="message">Your answer</label>
-      <textarea id="message" rows="1" maxlength="{{ max_chars }}" placeholder="Type your answer" required></textarea>
+      <textarea id="message" rows="1" maxlength="{{ max_chars }}" placeholder="Type your answer" enterkeyhint="send" required></textarea>
       <button class="btn go" type="submit">Send</button>
     </form>
   </div>
 </div>
 {% endblock %}
+{% block footer %}{% endblock %}
 {% block scripts %}<script src="/static/owner.js"></script>{% endblock %}

@@ -18,37 +18,59 @@
   <meta name="twitter:title" content="{{ self.title() }}">
   <meta name="twitter:description" content="{{ self.description() }}">
   <meta name="twitter:image" content="{{ site_url }}/static/og.png">
+  <meta name="theme-color" content="#f4f1ea">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/static/qr.css">
+  {#- Before first paint, so details under the hood don't flash. -#}
+  <script>try { if (localStorage.getItem("qr-hood") === "1") document.documentElement.classList.add("hood-on"); } catch (e) {}
+    window.QR_LABELS = {{ status_labels | tojson }};</script>
 </head>
+{% macro docket(size=18) -%}
+<svg class="docket" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 2.75h9.25l3.75 3.75v14.75h-13z M14.75 2.75v3.75h3.75 M8.5 11h7 M8.5 15.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.75 15.75l1.6 1.6 3.4-3.6" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#main">Skip to content</a>
+  {% block ribbon %}<p class="ribbon">Demo · fictional businesses and carriers · nothing is bound</p>{% endblock %}
+  {% block header %}
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/"><span class="brand-mark">QR</span>QuoteRunner</a>
+      <a class="brand" href="/" aria-label="QuoteRunner, broker desk">{{ docket() }}<span>QuoteRunner</span></a>
       <nav class="nav" aria-label="Main">
         <a href="/queue" {% if active == "queue" %}aria-current="page"{% endif %}>Broker desk</a>
-        <a href="/how-it-works" {% if active == "how" %}aria-current="page"{% endif %}>How it works</a>
+        <a href="/how-it-works" {% if active in ("how", "evals", "ops") %}aria-current="page"{% endif %}>How it's built</a>
+      </nav>
+      <button type="button" class="hood-toggle" id="hood-toggle" aria-pressed="false" title="Show model names, costs, trace ids and eval links">
+        <span class="hood-label">Under the hood</span><span class="switch" aria-hidden="true"></span></button>
+    </div>
+    {% if active in ("how", "evals", "ops") %}
+    <nav class="subnav" aria-label="How it's built">
+      <div class="wrap">
+        <a href="/how-it-works" {% if active == "how" %}aria-current="page"{% endif %}>Overview</a>
         <a href="/evals" {% if active == "evals" %}aria-current="page"{% endif %}>Evals</a>
         <a href="/ops" {% if active == "ops" %}aria-current="page"{% endif %}>Ops</a>
-      </nav>
-    </div>
+      </div>
+    </nav>
+    {% endif %}
   </header>
+  {% endblock %}
 
   <main id="main">
     {% block content %}{% endblock %}
   </main>
 
+  {% block footer %}
   <footer class="foot">
     <div class="wrap">
-      <p>Built by <a href="https://ramiyer.tech">Ram Iyer</a> · <a href="https://github.com/iyerbrah/QuoteRunner">Source</a> · model <span class="mono">{{ production_model }}</span></p>
-      <p class="fine">A portfolio demo. It doesn't sell, quote or bind insurance and isn't affiliated with any insurer
-        or broker. The carriers, businesses and documents are fictional; please don't upload real documents.</p>
+      <p>{{ docket(14) }} QuoteRunner · Built by <a href="https://ramiyer.tech">Ram Iyer</a> · <a href="https://github.com/iyerbrah/QuoteRunner">Source</a>
+        · <a href="/evals">Evals</a> · <a href="/ops">Ops</a><span class="hood"> · model <span class="mono">{{ production_model }}</span></span></p>
+      <p class="fine">Not an offer of insurance and not affiliated with any insurer or broker. Please don't upload real documents.</p>
     </div>
   </footer>
+  {% endblock %}
+  <script src="/static/site.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

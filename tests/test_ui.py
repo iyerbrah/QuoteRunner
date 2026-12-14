@@ -1,0 +1,208 @@
+"""Lane 3's interface: human labels, the run theatre page, the memo column, the owner page
+and the client proposal PDF. The model is faked (the reference reader), and the advice memo
+is a stand-in, so these tests don't depend on lane 1's module being there."""
+
+import html
+import io
+import sys
+import types
+
+import pdfplumber
+import pytest
+
+import app.agent
+from app import web
+from app.agent import proposal
+from app.agent.workflow import SubmissionState
+from test_broker import approved, client, create  # noqa: F401  (client is a fixture)
+
+
+# ---------------------------------------------------------------------------
+# Labels: no raw enums, no exception class names
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("raw, shown", [("needs_info", "Needs info"), ("ready_for_review", "Ready for review"),
+                                        ("quoted", "Quoted"), ("not_offered", "Not offered"),
+                                        ("partial", "Partly quoted"), ("something_new", "Something new"),
+                                        (None, "")])
+def test_status_labels(raw, shown):
+    assert web.humanize(raw) == shown
+
+
+def test_industry_labels():
+    assert web.industry("restaurant") == "Restaurant"
+    assert web.industry("roofing") == "Roofing contractor"
+    assert web.industry("food_truck") == "Food truck"
+
+
+@pytest.mark.parametrize("raw, shown", [
+    ("The submission agent stopped (TimeoutError).", "The submission agent stopped."),
+    ("Stopped (playwright._impl._errors.TimeoutError)", "Stopped"),
+    ("Budget hit (BudgetExceeded)", "Budget hit"),
+    ("Premium $8,880 (annual)", "Premium $8,880 (annual)"),
+])
+def test_friendly_strips_exception_class_names(raw, shown):
+    assert web.friendly(raw) == shown
+
+
+def test_the_browser_gets_the_same_labels():
+    assert web.templates.env.globals["status_labels"]["needs_info"] == "Needs info"
+    assert web.templates.env.globals["status_labels"]["industry:restaurant"] == "Restaurant"
+
+
+def test_the_desk_shows_human_statuses(client):
+    create(client, "restaurant")
+    page = client.get("/queue").text
+    assert ">Needs info<" in page and ">needs info<" not in page and ">needs_info<" not in page
+
+
+def test_the_review_page_shows_the_industry_as_a_word(client):
+    view = create(client, "restaurant")
+    page = client.get(f"/submissions/{view['id']}").text
+    assert ">Restaurant<" in page
+    assert "play the owner" not in page and "know better" not in page
+
+
+# ---------------------------------------------------------------------------
+# The run theatre
+# ---------------------------------------------------------------------------
+def test_the_run_page_has_a_lane_per_chosen_carrier(client):
+    view = approved(client, "restaurant")
+    chosen = [c for c in view["carriers"] if c["chosen"]]
+    res = client.get(f"/submissions/{view['id']}/run")
+    assert res.status_code == 200
+    page = res.text
+    assert page.count('<section class="lane') == len(chosen)
+    for c in chosen:
+        assert f'data-carrier="{c["slug"]}"' in page and html.escape(c["name"]) in page
+    assert '<script src="/static/run.js"></script>' in page
+    assert 'data-feed="1"' in page
+
+
+def test_the_run_page_needs_an_approved_submission_in_this_workspace(client):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    view = create(client, "restaurant")
+    res = client.get(f"/submissions/{view['id']}/run", follow_redirects=False)
+    assert res.status_code == 303 and res.headers["location"] == f"/submissions/{view['id']}"
+    assert TestClient(app).get(f"/submissions/{view['id']}/run").status_code == 404
+
+
+def test_run_js_is_served_and_reusable():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    js = TestClient(app).get("/static/run.js").text
+    assert "window.Theatre" in js and "EventSource" in js and "/run?after=" in js
+    css = TestClient(app).get("/static/qr.css").text
+    assert "prefers-reduced-motion" in css and "aspect-ratio: 4 / 3" in css
+
+
+# ---------------------------------------------------------------------------
+# The memo column and the client proposal
+# ---------------------------------------------------------------------------
+class FakeMemo:
+    def __init__(self, approved):
+        self.data = {
+            "flags": [
+                {"code": "liquor_liability", "group": "coverage", "severity": "high",
+                 "title": "Serves alcohol: quote liquor liability separately",
+                 "detail": "General liability usually excludes liquor liability.", "basis": "Serves alcohol: Yes"},
+                {"code": "quote_expires_before_effective", "group": "quote", "severity": "medium",
+                 "title": "A quote expires early", "detail": "Ask for a later expiry.", "basis": "Valid until 01/13/2027"},
+            ],
+            "recommendation": {"carrier": "granite", "carrier_name": "Granite", "reasons": ["Lowest premium"]},
+            "exclusion_notes": {}, "coverage": [], "note": "Call before Friday.", "dismissed": [],
+            "approved": approved, "approved_at": "2026-12-14T10:00:00" if approved else None,
+        }
+
+    def model_dump(self):
+        return self.data
+
+
+@pytest.fixture
+def advice(monkeypatch):
+    """A stand-in for app.agent.advice; .approved decides whether the broker signed off."""
+    fake = types.ModuleType("app.agent.advice")
+    fake.approved = False
+    fake.build_memo = lambda state: FakeMemo(fake.approved)
+    monkeypatch.setitem(sys.modules, "app.agent.advice", fake)
+    monkeypatch.setattr(app.agent, "advice", fake, raising=False)
+    return fake
+
+
+def test_memo_for_is_none_without_the_advice_module(monkeypatch):
+    monkeypatch.setitem(sys.modules, "app.agent.advice", None)       # import fails
+    monkeypatch.delattr(app.agent, "advice", raising=False)
+    assert web.memo_for(SubmissionState()) is None
+
+
+def test_memo_for_builds_the_memo(advice):
+    memo = web.memo_for(SubmissionState())
+    assert memo["recommendation"]["carrier_name"] == "Granite"
+
+
+def test_the_proposal_needs_the_brokers_sign_off(client, advice):
+    view = approved(client, "restaurant")
+    res = client.get(f"/submissions/{view['id']}/proposal.pdf")
+    assert res.status_code == 409 and "Sign off the broker memo first" in res.text
+    page = client.get(f"/submissions/{view['id']}").text
+    assert "/proposal.pdf" not in page                    # no button before sign-off
+
+
+def quoted_state() -> SubmissionState:
+    state = SubmissionState()
+    state.answers.update({"business_name": "Golden Kitchen", "limit_per_occurrence": 1_000_000,
+                          "limit_aggregate": 2_000_000, "deductible": 1000})
+    state.quotes = [
+        {"carrier": "granite", "carrier_name": "Granite", "status": "quoted", "premium": 8880,
+         "limit_per_occurrence": 1_000_000, "limit_aggregate": 2_000_000, "deductible": 1000,
+         "exclusions": ["Liquor liability"], "notes": [], "expires_on": "02/13/2027", "reference": "GR-1"},
+        {"carrier": "harborline", "carrier_name": "Harborline", "status": "declined", "reason": "Too many claims"},
+    ]
+    return state
+
+
+def test_proposal_pdf_has_the_options_recommendation_gaps_and_next_steps():
+    body = proposal.proposal_pdf("Golden Kitchen", quoted_state(), FakeMemo(True))
+    assert body.startswith(b"%PDF")
+    with pdfplumber.open(io.BytesIO(body)) as pdf:
+        text = "\n".join(p.extract_text() for p in pdf.pages)
+    assert "Prepared for Golden Kitchen" in text
+    assert "Granite" in text and "$8,880" in text and "02/13/2027" in text and "Liquor liability" in text
+    assert "Our recommendation: Granite" in text and "Lowest premium" in text
+    assert "Serves alcohol: quote liquor liability separately" in text
+    assert "A quote expires early" not in text          # quote checks are for the broker, not the client
+    assert "Call before Friday." in text and "Next steps" in text and "Harborline" not in text
+
+
+def test_a_dismissed_gap_is_left_out():
+    memo = FakeMemo(True)
+    memo.data["dismissed"] = ["liquor_liability"]
+    with pdfplumber.open(io.BytesIO(proposal.proposal_pdf("Golden Kitchen", quoted_state(), memo))) as pdf:
+        text = "\n".join(p.extract_text() for p in pdf.pages)
+    assert "liquor liability separately" not in text and "None found" in text
+
+
+def test_the_proposal_route_after_sign_off(client, advice, monkeypatch):
+    view = approved(client, "restaurant")
+    from app.routes import broker, ui
+    monkeypatch.setattr(ui, "state_of", lambda row: quoted_state())
+    advice.approved = True
+    res = client.get(f"/submissions/{view['id']}/proposal.pdf")
+    assert res.status_code == 200 and res.headers["content-type"] == "application/pdf"
+    assert "proposal.pdf" in res.headers["content-disposition"]
+    monkeypatch.setattr(broker, "state_of", lambda row: quoted_state())
+    page = client.get(f"/submissions/{view['id']}/compare").text
+    assert f'href="/submissions/{view["id"]}/proposal.pdf"' in page
+
+
+# ---------------------------------------------------------------------------
+# The owner's page: no site nav, no footer, no model name
+# ---------------------------------------------------------------------------
+def test_the_owner_page_is_just_the_mark_the_business_and_the_chat(client):
+    view = create(client, "restaurant")
+    page = client.get(view["owner"]["url"]).text
+    assert 'class="docket"' in page and html.escape(view["name"]) in page and 'id="owner-chat"' in page
+    assert 'aria-label="Main"' not in page and "Built by" not in page and "hood-toggle" not in page
+    assert web.config.PRODUCTION_MODEL not in page

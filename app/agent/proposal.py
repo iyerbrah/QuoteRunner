@@ -1,0 +1,115 @@
+"""
+The client proposal: what the broker sends the owner once the quotes are in and the
+broker has signed off the advice memo. Built in code from the carriers' answers and
+the memo (no LLM), in the same PDF style as the application and the comparison.
+
+  options side by side   carrier, premium, limits, deductible, valid until, notable exclusions
+  recommendation         the memo's pick and its reasons (the broker signed it off)
+  coverage gaps          the memo's coverage flags the broker didn't dismiss
+  next steps             fixed wording: what the owner does to go ahead
+
+Nothing here is bound or offered: it says so on every page.
+"""
+
+from typing import Optional
+
+from app.agent.outputs import FONT, _Doc, comparison, latin, money
+from app.agent.workflow import SubmissionState
+
+
+def memo_of(state: SubmissionState) -> Optional[dict]:
+    """The advice memo (lane 1's app.agent.advice) as a dict, or None if it isn't available."""
+    try:
+        from app.agent import advice
+    except ImportError:
+        return None
+    memo = advice.build_memo(state)
+    return memo.model_dump() if hasattr(memo, "model_dump") else dict(memo)
+
+
+def as_dict(memo) -> dict:
+    return memo.model_dump() if hasattr(memo, "model_dump") else dict(memo or {})
+
+
+NEXT_STEPS = [
+    "Tell your broker which option you'd like, or ask about anything here that isn't clear.",
+    "Your broker confirms the details with the carrier and asks for the policy to be issued.",
+    "Coverage starts only once the carrier confirms it in writing. Nothing in this proposal is bound.",
+]
+
+
+def options(state: SubmissionState) -> list[dict]:
+    """The quoted options, cheapest first (comparison() already sorts them that way)."""
+    return [r for r in comparison(state)["rows"] if r["status"] == "quoted"]
+
+
+def coverage_gaps(memo: dict) -> list[dict]:
+    dismissed = set(memo.get("dismissed") or [])
+    return [f for f in memo.get("flags") or [] if f.get("group") == "coverage" and f.get("code") not in dismissed]
+
+
+def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
+    memo = as_dict(memo)
+    quoted = options(state)
+    req = comparison(state)["requested"]
+    signed = memo.get("approved_at") or ""
+    pdf = _Doc("Insurance proposal", f"Prepared for {name}" + (f" - reviewed by your broker {signed[:10]}" if signed else ""))
+
+    pdf.section("What you asked for")
+    pdf.set_font(FONT, "", 9)
+    pdf.multi_cell(0, 4.5, latin(
+        f"General liability: {money(req['limit_per_occurrence'])} each occurrence, {money(req['limit_aggregate'])} "
+        f"aggregate, with a {money(req['deductible'])} deductible."), new_x="LMARGIN", new_y="NEXT")
+
+    pdf.section(f"Your options ({len(quoted)})")
+    if quoted:
+        pdf.table(["Carrier", "Annual premium", "Each occurrence", "Aggregate", "Deductible", "Valid until"],
+                  [[r["carrier"], money(r["premium"]), money(r["limit_per_occurrence"]), money(r["limit_aggregate"]),
+                    money(r["deductible"]), r["expires_on"] or "-"] for r in quoted],
+                  [44, 28, 30, 28, 26, 30])
+        notes = memo.get("exclusion_notes") or {}
+        for r in quoted:
+            if not r["exclusions"]:
+                continue
+            pdf.ln(1)
+            pdf.set_font(FONT, "B", 8.5)
+            pdf.cell(0, 5, latin(f"{r['carrier']}: what it leaves out"), new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font(FONT, "", 8.5)
+            for e in r["exclusions"]:
+                meaning = notes.get(e)
+                pdf.multi_cell(0, 4.5, latin(f"- {e}" + (f": {meaning}" if meaning else "")), new_x="LMARGIN", new_y="NEXT")
+    else:
+        pdf.set_font(FONT, "", 9)
+        pdf.cell(0, 5, "No carrier has quoted yet.", new_x="LMARGIN", new_y="NEXT")
+
+    rec = memo.get("recommendation") or {}
+    if rec and (rec.get("carrier_name") or rec.get("carrier")):
+        pdf.section(f"Our recommendation: {rec.get('carrier_name') or rec.get('carrier')}")
+        pdf.set_font(FONT, "", 9)
+        for reason in rec.get("reasons") or []:
+            pdf.multi_cell(0, 4.5, latin(f"- {reason}"), new_x="LMARGIN", new_y="NEXT")
+
+    if memo.get("note"):
+        pdf.section("A note from your broker")
+        pdf.set_font(FONT, "", 9)
+        pdf.multi_cell(0, 4.5, latin(memo["note"]), new_x="LMARGIN", new_y="NEXT")
+
+    gaps = coverage_gaps(memo)
+    pdf.section("Coverage worth a conversation")
+    pdf.set_font(FONT, "", 9)
+    if gaps:
+        for f in gaps:
+            pdf.set_font(FONT, "B", 9)
+            pdf.multi_cell(0, 4.5, latin(f.get("title", "")), new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font(FONT, "", 9)
+            if f.get("detail"):
+                pdf.multi_cell(0, 4.5, latin(f["detail"]), new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(1)
+    else:
+        pdf.cell(0, 5, "None found in what you told us.", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.section("Next steps")
+    pdf.set_font(FONT, "", 9)
+    for i, step in enumerate(NEXT_STEPS, 1):
+        pdf.multi_cell(0, 4.5, latin(f"{i}. {step}"), new_x="LMARGIN", new_y="NEXT")
+    return bytes(pdf.output())

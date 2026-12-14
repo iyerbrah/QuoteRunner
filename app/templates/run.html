@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}Submitting {{ s.name }} · QuoteRunner{% endblock %}
+{% block body_class %}wide{% endblock %}
+{% block content %}
+<div class="wrap" id="run" data-id="{{ s.id }}" data-status="{{ s.status }}" data-feed="1">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a href="/queue">Broker desk</a> / <a href="/submissions/{{ s.id }}">{{ s.name }}</a> / run</p>
+      <h1>{% if live %}Submitting to {{ lanes | length }} carrier{{ "s" if lanes | length != 1 }}{% else %}The run, carrier by carrier{% endif %}</h1>
+      <p class="run-summary mono" id="run-summary" aria-live="polite">{% if live %}The agent is working every portal at once. Each step appears as it happens.{% else %}Loading the steps from the last run.{% endif %}</p>
+    </div>
+    <div class="actions" id="run-links">
+      <a class="btn ghost sm" href="/submissions/{{ s.id }}">Back to review</a>
+      <a class="btn sm" href="/submissions/{{ s.id }}/compare" id="compare-link" {% if live %}hidden{% endif %}>Compare quotes</a>
+    </div>
+  </div>
+  <p id="run-note" class="notice" hidden></p>
+  <div class="lanes" id="theatre" style="--lanes: {{ lanes | length }}">
+    {% for lane in lanes %}
+    <section class="lane{% if live %} working{% endif %}" data-carrier="{{ lane.slug }}" aria-labelledby="lane-{{ lane.slug }}">
+      <header class="lane-head">
+        <h2 id="lane-{{ lane.slug }}">{{ lane.name }}</h2>
+        <span class="badge lane-status" data-s="{{ 'working' if live else 'waiting' }}">{{ ("working" if live else "waiting") | status }}</span>
+      </header>
+      <div class="sweep" aria-hidden="true"></div>
+      <div class="frame"><span class="frame-empty">No screenshot yet</span></div>
+      <p class="lane-premium mono" hidden></p>
+      <ol class="steps-log" aria-live="polite"></ol>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/run.js"></script>{% endblock %}

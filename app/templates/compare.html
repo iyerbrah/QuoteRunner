@@ -1,7 +1,9 @@
 {% extends "layout.html" %}
 {% block title %}Quotes for {{ s.name }} · QuoteRunner{% endblock %}
 {% macro money(v) %}{% if v is not none %}${{ "{:,}".format(v) }}{% else %}–{% endif %}{% endmacro %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
+{% set memo = memo_for(s.id) %}
 <div class="wrap">
   <div class="page-head">
     <div>
@@ -9,22 +11,26 @@
       <h1>Quote comparison</h1>
       <p>Requested: <strong>{{ money(c.requested.limit_per_occurrence) }} / {{ money(c.requested.limit_aggregate) }}</strong>
         with a <strong>{{ money(c.requested.deductible) }}</strong> deductible. Cells that differ from the request are marked.
-        Shown as each carrier returned it; QuoteRunner doesn't pick one.</p>
+        Shown as each carrier returned it.</p>
     </div>
     <div class="actions">
       <a class="btn ghost sm" href="/submissions/{{ s.id }}/compare.csv">CSV</a>
       <a class="btn ghost sm" href="/submissions/{{ s.id }}/compare.pdf">PDF</a>
+      <a class="btn ghost sm" href="/submissions/{{ s.id }}/run">The run</a>
+      {% if memo and memo.approved %}<a class="btn go sm" href="/submissions/{{ s.id }}/proposal.pdf">Client proposal</a>{% endif %}
     </div>
   </div>
+  <div class="desk-grid{% if memo %} has-memo{% endif %}">
+  <div class="desk-main">
   {% if c.rows %}
-  <div class="table-wrap block">
+  <div class="table-wrap">
     <table class="compare">
       <thead><tr><th scope="col">Carrier</th><th scope="col" class="num">Annual premium</th><th scope="col" class="num">Each occurrence</th>
         <th scope="col" class="num">Aggregate</th><th scope="col" class="num">Deductible</th><th scope="col">Exclusions and notes</th><th scope="col">Valid until</th></tr></thead>
       <tbody>
         {% for r in c.rows %}
         <tr>
-          <th scope="row"><strong>{{ r.carrier }}</strong><div><span class="badge" data-s="{{ r.status }}">{{ r.status | replace("_", " ") }}</span></div>
+          <th scope="row"><strong>{{ r.carrier }}</strong><div><span class="badge" data-s="{{ r.status }}">{{ r.status | status }}</span></div>
             {% if r.reference %}<div class="mono muted" style="font-size:12px">{{ r.reference }}</div>{% endif %}</th>
           {% if r.status == "quoted" %}
           <td class="num"><strong>{{ money(r.premium) }}</strong></td>
@@ -33,11 +39,11 @@
           {% endfor %}
           <td>{% for e in r.exclusions %}<div>Excludes: {{ e }}</div>{% endfor %}
             {% for n in r.notes %}<div class="muted">{{ n }}</div>{% endfor %}
-            {% if r.retried %}<div class="muted">{{ r.retried }}</div>{% endif %}
+            {% if r.retried %}<div class="muted">{{ r.retried | friendly }}</div>{% endif %}
             {% if not r.exclusions and not r.notes and not r.retried %}<span class="muted">None</span>{% endif %}</td>
           <td class="mono">{{ r.expires_on }}</td>
           {% else %}
-          <td colspan="6" class="muted">{{ r.reason }}</td>
+          <td colspan="6" class="muted">{{ r.reason | friendly }}</td>
           {% endif %}
         </tr>
         {% endfor %}
@@ -47,5 +53,10 @@
   {% else %}
   <p class="notice">No carrier answers yet. Approve the application and submit it from <a href="/submissions/{{ s.id }}">the review page</a>.</p>
   {% endif %}
+  </div>
+  {% if memo %}
+  <aside class="memo-col" aria-label="Broker memo">{% include "_memo.html" ignore missing %}</aside>
+  {% endif %}
+  </div>
 </div>
 {% endblock %}

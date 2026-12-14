@@ -9,7 +9,7 @@
     <p class="lede">Drop in an email, a prior policy and loss runs. QuoteRunner extracts a cited ACORD 125-style
       application, asks the owner only for what's missing, waits for your approval, picks carriers by appetite,
       fills their portals in a browser and lines up the quotes. The model only reads; code checks every value.</p>
-    <div class="cta"><a class="btn go" href="#samples-h">Try a sample packet</a><a class="btn ghost" href="/how-it-works">How it works</a></div>
+    <div class="cta"><a class="btn go" href="#samples-h">Start from a sample packet</a><a class="btn ghost" href="/how-it-works">How it's built</a></div>
   </section>
   {% else %}
   <div class="page-head">
@@ -23,8 +23,9 @@
   {% endif %}
 
   <section class="block" aria-labelledby="samples-h">
-    <h2 id="samples-h">Try a sample packet</h2>
-    <p class="sub">Fictional businesses, generated in code so the evals know the true answer for every field.</p>
+    <h2 id="samples-h">Start from a sample packet</h2>
+    <p class="sub">What arrives for a new account: the owner's email, last year's declarations page, loss runs.
+      <span class="hood">Generated in code, so the evals know the true answer for every field.</span></p>
     <div class="samples">
       {% for s in samples %}
       <button class="card sample" type="button" data-sample="{{ s.id }}">
@@ -40,7 +41,7 @@
   <section class="block" aria-labelledby="upload-h">
     <h2 id="upload-h">Or upload documents</h2>
     <p class="sub">Text PDFs (not scans), .eml emails or .txt, up to {{ max_mb }} MB each. Only the extracted text is
-      kept. Please don't upload real customer documents: this is a public demo.</p>
+      kept. Don't upload real client documents.</p>
     <form id="upload" class="drop">
       <label for="files">Choose files or drop them here</label>
       <input id="files" name="files" type="file" multiple accept=".pdf,.eml,.txt">
@@ -48,8 +49,7 @@
     </form>
   </section>
 
-  <p id="working" class="notice" hidden><span class="spinner" aria-hidden="true"></span> Reading the documents and
-    checking every quote… this takes a few seconds.</p>
+  <p id="working" class="notice working-note" hidden>Reading the documents and checking every quoted value against them. This takes a few seconds.</p>
   <p id="failed" class="notice bad" role="alert" hidden></p>
 
   <section class="block" aria-labelledby="queue-h">
@@ -60,9 +60,9 @@
       <div class="stat card"><div class="n">{{ desk.median_end_to_end_minutes }}</div><div class="s">median minutes, documents in to quotes back{% if desk.baseline_minutes %} (by hand: {{ desk.baseline_minutes }}){% endif %}</div></div>
       <div class="stat card"><div class="n">{{ desk.median_agent_minutes }}</div><div class="s">median minutes of agent work</div></div>
       <div class="stat card"><div class="n">{{ desk.hit_ratio | pct if desk.hit_ratio is not none else "–" }}</div><div class="s">hit ratio: {{ desk.quotes }} quotes from what was sent</div></div>
-      <div class="stat card"><div class="n">${{ "%.4f" | format(desk.average_cost_usd) }}</div><div class="s">average model cost per submission</div></div>
+      <div class="stat card hood"><div class="n">${{ "%.4f" | format(desk.average_cost_usd) }}</div><div class="s">average model cost per submission</div></div>
     </div>
-    {% if not baseline %}<p class="muted" style="font-size:13px;margin-bottom:10px">The by-hand baseline hasn't been measured yet, so no time saved is claimed.</p>{% endif %}
+    {% if not baseline %}<p class="muted hood" style="font-size:13px;margin-bottom:10px">The by-hand baseline hasn't been measured yet, so no time saved is claimed.</p>{% endif %}
     {% endif %}
     <div class="table-wrap">
       <table>
@@ -70,8 +70,8 @@
         <tbody>
         {% for r, m in rows %}
           <tr>
-            <td><a href="/submissions/{{ r.id }}">{{ r.name }}</a>{% if r.sample %} <span class="muted">(sample)</span>{% endif %}</td>
-            <td><span class="badge" data-s="{{ r.status }}">{{ r.status | replace("_", " ") }}</span></td>
+            <td><a href="/submissions/{{ r.id }}">{{ r.name }}</a>{% if r.sample %} <span class="muted">· sample</span>{% endif %}</td>
+            <td><span class="badge" data-s="{{ r.status }}">{{ r.status | status }}</span></td>
             <td class="num">{% if m.carriers_sent %}{{ m.quotes }}/{{ m.carriers_sent }}{% else %}–{% endif %}</td>
             <td class="mono"><time datetime="{{ r.created_at.isoformat() }}Z">{{ r.created_at.strftime("%d %b %H:%M") }} UTC</time></td>
           </tr>

@@ -59,7 +59,7 @@ class _Doc(FPDF):
 
     def section(self, title: str):
         self.ln(2)
-        self.set_fill_color(226, 239, 232)
+        self.set_fill_color(230, 234, 246)   # Carbon tint (docs/DESIGN.md)
         self.set_font(FONT, "B", 10)
         self.cell(0, 6, latin(title), fill=True, new_x="LMARGIN", new_y="NEXT")
         self.ln(1)
