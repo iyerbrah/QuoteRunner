@@ -15,13 +15,13 @@ client = TestClient(main.app)
 
 
 def test_static_files_are_served():
-    for name in ("qr.css", "desk.js", "review.js", "owner.js", "portal.js", "favicon.svg"):
+    for name in ("qr.css", "desk.js", "review.js", "owner.js", "portal.js", "site.js", "run.js", "favicon.svg"):
         assert client.get(f"/static/{name}").status_code == 200, name
 
 
 def test_pages_have_link_preview_tags():
     pages = {"/": "Broker desk · QuoteRunner",
-             "/how-it-works": "How it works · QuoteRunner", "/evals": "Eval results · QuoteRunner"}
+             "/how-it-works": "How it's built · QuoteRunner", "/evals": "Eval results · QuoteRunner"}
     for path, title in pages.items():
         page = client.get(path).text
         tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)"', page))

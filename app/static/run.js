@@ -66,9 +66,12 @@
     function showShot(node, step) {
       const frame = node.querySelector(".frame");
       const img = new Image();
+      const token = String((Number(frame.dataset.latest) || 0) + 1);
+      frame.dataset.latest = token;          // only the newest shot may land: loads can finish out of order
       img.alt = `${step.carrier_name || "Carrier"} portal: ${step.text || ""}`;
       img.decoding = "async";
       img.onload = () => {
+        if (frame.dataset.latest !== token) return;
         frame.querySelector(".frame-empty")?.remove();
         frame.append(img);
         requestAnimationFrame(() => img.classList.add("show"));
@@ -95,11 +98,15 @@
 
     function render(step) {
       if (!step || typeof step !== "object") return;
-      const key = step.seq != null ? `s${step.seq}` : JSON.stringify(step);
+      const key = step.seq != null ? `${step.seq}:${step.kind}` : JSON.stringify(step);
       if (seen.has(key)) return;
       seen.add(key);
       if (!firstAt && step.at) firstAt = step.at;
-      if (step.kind === "done" && !step.carrier) { finish(step); return; }
+      if (step.kind === "done" && !step.carrier) {
+        if (step.status === "error" && step.text && opts.note) { opts.note.textContent = friendly(step.text); opts.note.hidden = false; }
+        finish(step);
+        return;
+      }
       if (!step.carrier) {                                   // a run-wide note
         if (step.text && opts.summary) opts.summary.textContent = friendly(step.text);
         return;
@@ -138,7 +145,7 @@
       for (const s of ["needs_info", "declined", "not_offered", "error"]) {
         if (counts[s]) parts.push(`${counts[s]} ${label(s).toLowerCase()}`);
       }
-      if (opts.summary) opts.summary.textContent = parts.join(" · ");
+      if (opts.summary) { opts.summary.textContent = parts.join(" · "); opts.summary.classList.add("done"); }
       if (opts.onDone) opts.onDone(counts);
     }
 
@@ -161,8 +168,9 @@
   // Follow a submission's run: the SSE feed first, the JSON poll if the stream drops, and if
   // there is no feed at all, each carrier's result from the submission itself.
   function follow(id, theatre, note) {
-    let after = 0;
-    const take = (step) => { if (step.seq > after) after = step.seq; theatre.render(step); };
+    let after = null;     // null: the server starts from the latest run's first step
+    const take = (step) => { if (step.seq != null && (after == null || step.seq > after)) after = step.seq; theatre.render(step); };
+    const since = () => (after == null ? "" : `?after=${after}`);
 
     function results() {
       fetch(`/api/submissions/${id}`).then((r) => r.json()).then((data) => {
@@ -179,7 +187,7 @@
     }
 
     function poll() {
-      fetch(`/api/submissions/${id}/run?after=${after}`).then((res) => {
+      fetch(`/api/submissions/${id}/run${since()}`).then((res) => {
         if (res.status === 404) {
           if (note) { note.textContent = "Step-by-step detail isn't available for this run. Each carrier's result appears as it comes back."; note.hidden = false; }
           results();
@@ -197,7 +205,7 @@
     }
 
     if (!window.EventSource) { poll(); return; }
-    const source = new EventSource(`/submissions/${id}/run/events?after=0`);
+    const source = new EventSource(`/submissions/${id}/run/events`);
     source.onmessage = (e) => {
       let step;
       try { step = JSON.parse(e.data); } catch { return; }
@@ -214,10 +222,12 @@
     const summary = document.getElementById("run-summary");
     main = create(theatreRoot, {
       summary,
+      note: document.getElementById("run-note"),
       onDone() {
         document.getElementById("compare-link")?.removeAttribute("hidden");
         const h1 = page?.querySelector("h1");
         if (h1) h1.textContent = "The run, carrier by carrier";
+        document.title = document.title.replace(/^Submitting /, "Run: ");
       },
     });
     if (page && page.dataset.feed) follow(page.dataset.id, main, document.getElementById("run-note"));

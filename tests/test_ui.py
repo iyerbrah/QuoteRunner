@@ -93,7 +93,7 @@ def test_run_js_is_served_and_reusable():
 
     from app.main import app
     js = TestClient(app).get("/static/run.js").text
-    assert "window.Theatre" in js and "EventSource" in js and "/run?after=" in js
+    assert "window.Theatre" in js and "EventSource" in js and "/run${since()}" in js
     css = TestClient(app).get("/static/qr.css").text
     assert "prefers-reduced-motion" in css and "aspect-ratio: 4 / 3" in css
 
@@ -111,7 +111,7 @@ class FakeMemo:
                 {"code": "quote_expires_before_effective", "group": "quote", "severity": "medium",
                  "title": "A quote expires early", "detail": "Ask for a later expiry.", "basis": "Valid until 01/13/2027"},
             ],
-            "recommendation": {"carrier": "granite", "carrier_name": "Granite", "reasons": ["Lowest premium"]},
+            "recommendation": {"carrier": "granite", "carrier_name": "Granite", "reasons": ["Lowest premium", "Check first: expires early"]},
             "exclusion_notes": {}, "coverage": [], "note": "Call before Friday.", "dismissed": [],
             "approved": approved, "approved_at": "2026-12-14T10:00:00" if approved else None,
         }
@@ -172,7 +172,7 @@ def test_proposal_pdf_has_the_options_recommendation_gaps_and_next_steps():
     assert "Granite" in text and "$8,880" in text and "02/13/2027" in text and "Liquor liability" in text
     assert "Our recommendation: Granite" in text and "Lowest premium" in text
     assert "Serves alcohol: quote liquor liability separately" in text
-    assert "A quote expires early" not in text          # quote checks are for the broker, not the client
+    assert "A quote expires early" not in text and "expires early" not in text   # broker-only checks
     assert "Call before Friday." in text and "Next steps" in text and "Harborline" not in text
 
 

@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% block title %}Submitting {{ s.name }} · QuoteRunner{% endblock %}
+{% block title %}{{ "Submitting" if live else "Run:" }} {{ s.name }} · QuoteRunner{% endblock %}
 {% block body_class %}wide{% endblock %}
 {% block content %}
 <div class="wrap" id="run" data-id="{{ s.id }}" data-status="{{ s.status }}" data-feed="1">
@@ -7,7 +7,7 @@
     <div>
       <p class="eyebrow"><a href="/queue">Broker desk</a> / <a href="/submissions/{{ s.id }}">{{ s.name }}</a> / run</p>
       <h1>{% if live %}Submitting to {{ lanes | length }} carrier{{ "s" if lanes | length != 1 }}{% else %}The run, carrier by carrier{% endif %}</h1>
-      <p class="run-summary mono" id="run-summary" aria-live="polite">{% if live %}The agent is working every portal at once. Each step appears as it happens.{% else %}Loading the steps from the last run.{% endif %}</p>
+      <p class="run-summary" id="run-summary" aria-live="polite">{% if live %}The agent is working every portal at once. Each step appears as it happens.{% else %}Loading the steps from the last run.{% endif %}</p>
     </div>
     <div class="actions" id="run-links">
       <a class="btn ghost sm" href="/submissions/{{ s.id }}">Back to review</a>

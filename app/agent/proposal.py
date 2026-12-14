@@ -5,7 +5,7 @@ the memo (no LLM), in the same PDF style as the application and the comparison.
 
   options side by side   carrier, premium, limits, deductible, valid until, notable exclusions
   recommendation         the memo's pick and its reasons (the broker signed it off)
-  coverage gaps          the memo's coverage flags the broker didn't dismiss
+  coverage gaps          the titles of the memo's coverage flags the broker didn't dismiss
   next steps             fixed wording: what the owner does to go ahead
 
 Nothing here is bound or offered: it says so on every page.
@@ -45,7 +45,9 @@ def options(state: SubmissionState) -> list[dict]:
 
 def coverage_gaps(memo: dict) -> list[dict]:
     dismissed = set(memo.get("dismissed") or [])
-    return [f for f in memo.get("flags") or [] if f.get("group") == "coverage" and f.get("code") not in dismissed]
+    # A flag's id is its code (plus the carrier for a quote check); the broker dismisses by id.
+    return [f for f in memo.get("flags") or []
+            if f.get("group") == "coverage" and (f.get("id") or f.get("code")) not in dismissed]
 
 
 def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
@@ -86,7 +88,8 @@ def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
     if rec and (rec.get("carrier_name") or rec.get("carrier")):
         pdf.section(f"Our recommendation: {rec.get('carrier_name') or rec.get('carrier')}")
         pdf.set_font(FONT, "", 9)
-        for reason in rec.get("reasons") or []:
+        # "Check first: ..." reasons are cautions for the broker, not for the client.
+        for reason in [r for r in rec.get("reasons") or [] if not r.lower().startswith("check first")]:
             pdf.multi_cell(0, 4.5, latin(f"- {reason}"), new_x="LMARGIN", new_y="NEXT")
 
     if memo.get("note"):
@@ -98,13 +101,11 @@ def proposal_pdf(name: str, state: SubmissionState, memo) -> bytes:
     pdf.section("Coverage worth a conversation")
     pdf.set_font(FONT, "", 9)
     if gaps:
+        # The title is what the client needs; the detail is the broker's to-do.
         for f in gaps:
-            pdf.set_font(FONT, "B", 9)
-            pdf.multi_cell(0, 4.5, latin(f.get("title", "")), new_x="LMARGIN", new_y="NEXT")
-            pdf.set_font(FONT, "", 9)
-            if f.get("detail"):
-                pdf.multi_cell(0, 4.5, latin(f["detail"]), new_x="LMARGIN", new_y="NEXT")
-            pdf.ln(1)
+            pdf.multi_cell(0, 4.5, latin(f"- {f.get('title', '')}"), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(1)
+        pdf.multi_cell(0, 4.5, latin("Your broker can quote any of these separately."), new_x="LMARGIN", new_y="NEXT")
     else:
         pdf.cell(0, 5, "None found in what you told us.", new_x="LMARGIN", new_y="NEXT")
 
