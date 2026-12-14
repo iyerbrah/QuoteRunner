@@ -1,0 +1,130 @@
+#!/bin/bash
+# Deploys one commit of QuoteRunner's main branch on this server, or rolls back to the one before.
+#
+# Installed (root-owned) at /usr/local/sbin/quoterunner-deploy. GitHub Actions runs it through the
+# "qrdeploy" user's SSH key, which can run nothing else:
+#
+#   ssh qrdeploy@<server address> <40-character commit SHA>
+#   ssh qrdeploy@<server address> rollback
+#
+# By hand on the server:
+#
+#   sudo /usr/local/sbin/quoterunner-deploy <commit SHA>
+#   sudo /usr/local/sbin/quoterunner-deploy rollback
+#
+# It works on the same checkout deploy/deploy.sh pulls by hand (/opt/quoterunner, owned by ram):
+# git, pip and the Playwright browser download all run as ram; only the restart runs as root.
+# Local `main` is moved to the commit, so a later `git pull --ff-only` (deploy.sh) still works.
+#
+# After the restart, /healthz must report the new commit within 60 s, or the previous commit is
+# checked out, reinstalled and restarted, and the deploy fails. Only commits on main are accepted.
+# This script doesn't update itself, the systemd unit or nginx (see deploy/README.md).
+
+set -euo pipefail
+
+APP_DIR=/opt/quoterunner
+APP_USER=ram
+STATE=/var/lib/quoterunner-deploy
+HEALTH_URL=http://127.0.0.1:8000/healthz
+TRIES=60
+WAIT=1
+
+as_app() { runuser -u "$APP_USER" -- env HOME="$(getent passwd "$APP_USER" | cut -d: -f6)" "$@"; }
+install_deps() {
+  as_app "$APP_DIR/venv/bin/pip" install --quiet -r "$APP_DIR/requirements.txt" &&
+    as_app "$APP_DIR/venv/bin/python" -m playwright install chromium
+}
+restart() { systemctl restart quoterunner; }
+# The commit /healthz says is running, or nothing if it doesn't answer.
+served() { curl -fs --max-time 5 "$HEALTH_URL" | sed -n 's/.*"commit": *"\([0-9a-f]*\)".*/\1/p'; }
+logs() { journalctl -u quoterunner -n 30 --no-pager >&2 || true; }
+
+# tests/test_deploy.py runs this against a fake checkout, with stand-ins for the install, the
+# restart and the health check. Only honoured when not root, so it can't change a real deploy.
+if [[ ${QR_DEPLOY_TEST:-} == 1 && $EUID -ne 0 ]]; then
+  APP_DIR=$QR_APP_DIR STATE=$QR_STATE TRIES=3 WAIT=0.1
+  as_app() { "$@"; }
+  install_deps() { bash -c "${QR_INSTALL:-true}"; }
+  restart() { bash -c "${QR_RESTART:-true}"; }
+  served() { bash -c "$QR_SERVED"; }
+  logs() { :; }
+fi
+
+git_app() { as_app git -C "$APP_DIR" "$@"; }
+
+lock() {
+  mkdir -p "$STATE"
+  if command -v flock > /dev/null; then
+    exec 9> "$STATE/lock"
+    flock -n 9 || { echo "Another deploy is already running." >&2; exit 1; }
+  fi
+}
+
+# Restarts and waits until /healthz reports $1. Returns non-zero if it never does.
+restart_and_check() {
+  restart
+  for _ in $(seq 1 "$TRIES"); do
+    local now
+    now=$(served || true)
+    [[ -n $now && $1 == "$now"* ]] && return 0
+    sleep "$WAIT"
+  done
+  return 1
+}
+
+# Points local main at a commit, installs what it needs, restarts and checks it.
+switch_to() {
+  git_app checkout --quiet -B main "$1"
+  install_deps || return 1
+  restart_and_check "$1"
+}
+
+ARG=${1:-}
+if [[ $ARG != rollback && ! $ARG =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Usage: quoterunner-deploy <full 40-character commit SHA from main> | rollback" >&2
+  exit 2
+fi
+lock
+
+# Never throw away edits someone made on the server by hand.
+if [[ -n $(git_app status --porcelain --untracked-files=no) ]]; then
+  echo "$APP_DIR has uncommitted changes to tracked files; commit or discard them first:" >&2
+  git_app status --short --untracked-files=no >&2
+  exit 1
+fi
+PREV=$(git_app rev-parse HEAD)
+
+if [[ $ARG == rollback ]]; then
+  SHA=$(cat "$STATE/previous" 2>/dev/null || true)
+  if [[ -z $SHA ]]; then
+    echo "There's no previous deploy to roll back to." >&2
+    exit 1
+  fi
+  echo "→ Rolling back: ${PREV:0:7} → ${SHA:0:7}"
+else
+  SHA=$ARG
+  echo "→ Fetching $SHA"
+  git_app fetch --quiet --prune origin main
+  if ! git_app cat-file -e "$SHA^{commit}" 2> /dev/null; then
+    echo "Commit $SHA isn't on GitHub." >&2
+    exit 1
+  fi
+  if ! git_app merge-base --is-ancestor "$SHA" origin/main; then
+    echo "Commit $SHA isn't on main, so it can't be deployed." >&2
+    exit 1
+  fi
+  echo "→ Switching from ${PREV:0:7} to ${SHA:0:7}, installing and restarting"
+fi
+
+if ! switch_to "$SHA"; then
+  echo "${SHA:0:7} didn't install or didn't pass its health check. The service's last log lines:" >&2
+  logs
+  echo "→ Going back to ${PREV:0:7}" >&2
+  switch_to "$PREV" || echo "${PREV:0:7} didn't come back either: check journalctl -u quoterunner." >&2
+  exit 1
+fi
+
+[[ $PREV != "$SHA" ]] && echo "$PREV" > "$STATE/previous"
+if [[ $ARG == rollback ]]; then WHAT="rollback to"; else WHAT=deploy; fi
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $WHAT $SHA" >> "$STATE/history"
+echo "✓ Deployed $SHA"
