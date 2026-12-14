@@ -121,7 +121,7 @@ def test_recommends_the_cheapest_clean_quote_with_the_requested_limits():
     assert rec.carrier == "prairie"
     assert "Requested limits $2,000,000 / $4,000,000." in rec.reasons
     assert "Quote valid past the 01/24/2027 start." in rec.reasons
-    assert "Excludes liquor liability." in rec.reasons
+    assert "Excludes: Liquor liability." in rec.reasons
 
 
 def test_a_dismissed_check_no_longer_counts_against_a_quote():

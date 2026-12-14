@@ -394,8 +394,8 @@ def recommend(state: SubmissionState, flags: list[Flag]) -> MemoRecommendation:
     elif best.premium == cheapest:
         reasons.append(f"Lowest premium of {len(options)} quotes: {money(best.premium)}.")
     else:
-        reasons.append(f"{money(best.premium)}, not the cheapest ({money(cheapest)}), but the cheaper "
-                       f"quotes have problems below.")
+        reasons.append(f"{money(best.premium)}, not the cheapest ({money(cheapest)}): the cheaper quotes "
+                       f"failed a quote check.")
     if None not in requested:
         reasons.append(f"Requested limits {money(requested[0])} / {money(requested[1])}." if has_limits(best)
                        else f"Limits {money(best.limit_per_occurrence)} / {money(best.limit_aggregate)}, "
@@ -404,7 +404,7 @@ def recommend(state: SubmissionState, flags: list[Flag]) -> MemoRecommendation:
     expires = parse_date(best.expires_on)
     if effective and expires and expires >= effective:
         reasons.append(f"Quote valid past the {us_date(effective)} start.")
-    reasons.append(f"Excludes {', '.join(best.exclusions).lower()}." if best.exclusions else "No exclusions listed.")
+    reasons.append(f"Excludes: {'; '.join(best.exclusions)}." if best.exclusions else "No exclusions listed.")
     for f in high(best):
         reasons.append(f"Check first: {f.title}")
     return MemoRecommendation(carrier=best.carrier, carrier_name=best.carrier_name, reasons=reasons)
