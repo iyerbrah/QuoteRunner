@@ -52,3 +52,16 @@ def test_a_failed_extraction_is_explained_and_saves_nothing(monkeypatch, failure
     assert res.status_code == status and res.json()["error"]
     with Session(db.get_engine()) as s:
         assert s.exec(select(db.BrokerSubmission)).all() == []
+
+
+def test_every_static_script_and_stylesheet_carries_the_commit():
+    """Cloudflare caches /static for hours: without ?v=<commit>, a deploy would serve new pages
+    with the previous deploy's CSS and JS."""
+    import re
+    from pathlib import Path
+    from app.version import COMMIT
+    from app.web import templates
+    for page in Path("app/templates").rglob("*.html"):
+        for ref in re.findall(r'/static/[\w\-/]+\.(?:css|js)[^"\']*', page.read_text()):
+            assert "?v={{ asset_v }}" in ref, f"{page}: {ref}"
+    assert templates.env.globals["asset_v"] == COMMIT

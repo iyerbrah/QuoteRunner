@@ -48,8 +48,8 @@ def test_the_replay_page_loads_and_says_where_the_recording_came_from():
     assert res.status_code == 200
     page = html.unescape(res.text)
     assert "Watch it work" in page and "Golden Kitchen" in page
-    assert 'src="/static/replay.js"' in page and 'src="/static/run.js"' in page
-    assert 'data-src="/static/replay/golden-kitchen.json"' in page
+    assert 'src="/static/replay.js?v=' in page and 'src="/static/run.js?v=' in page
+    assert 'data-src="/static/replay/golden-kitchen.json?v=' in page
     assert "Reconstructed, not a live recording." not in page          # it is a real run now
     assert "Recorded</span> from a local run on 2026-12-14, gpt-6-luna." in page
     for control in ("replay-play", "replay-back", "replay-next", "replay-restart"):

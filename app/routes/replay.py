@@ -20,6 +20,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
+from app.version import COMMIT
 from app.web import templates
 
 router = APIRouter()
@@ -78,4 +79,4 @@ def load(recording_id: str = DEFAULT) -> Recording:
 def replay(request: Request):
     rec = load()
     return templates.TemplateResponse(request, "replay.html", {
-        "active": "how", "rec": rec, "src": f"/static/replay/{rec.id}.json"})
+        "active": "how", "rec": rec, "src": f"/static/replay/{rec.id}.json?v={COMMIT}"})
