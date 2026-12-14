@@ -81,6 +81,7 @@ class ClaimRow(BaseModel):
 class DocExtraction(BaseModel):
     facts: list[Fact] = []
     claims: list[ClaimRow] = []
+    unreadable: bool = False     # set in code when the model's output couldn't be read at all
 
 
 def field_list() -> str:
@@ -130,7 +131,8 @@ def ask_model(doc: ParsedDocument, session_id: Optional[str]) -> DocExtraction:
     try:
         return DocExtraction.model_validate(json.loads(message.tool_calls[0].function.arguments))
     except (TypeError, IndexError, AttributeError, json.JSONDecodeError, ValidationError):
-        return DocExtraction()   # unreadable output: nothing from this document, all of it becomes gaps
+        # Unreadable output: nothing from this document (its facts become gaps), and the broker is told.
+        return DocExtraction(unreadable=True)
 
 
 # ---------------------------------------------------------------------------
@@ -309,4 +311,13 @@ def extract_packet(documents: list[tuple[str, ParsedDocument]], session_id: Opti
     names = {str(f.value) for ext in extractions for f in ext.facts if f.field == "business_name" and f.value}
     checked = [(doc, check(doc_id, doc, ext, sorted(names))) for (doc_id, doc), ext in zip(documents, extractions)]
     merge(state, checked, today=today)
+    state.document_errors += [{"document": doc.filename, "message": unreadable_message(doc)}
+                              for doc, ext in zip(docs, extractions) if ext.unreadable]
     return state
+
+
+def unreadable_message(doc: ParsedDocument) -> str:
+    """What the broker sees when a document's extraction failed: what happened and what to do."""
+    what = "the claims" if doc.kind == "loss_run" else "its values"
+    return (f"Couldn't read {doc.filename}. No facts were taken from it; "
+            f"upload it again or enter {what} by hand.")

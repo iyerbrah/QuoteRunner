@@ -297,7 +297,10 @@ async def read_uploads(files: list[UploadFile]) -> list[tuple[str, bytes]]:
 
 
 def record_extraction(db: Session, submission_id: str, state: SubmissionState) -> None:
-    """The audit trail of what the agent did: one event per value, conflict and dropped fact."""
+    """The audit trail of what the agent did: one event per value, conflict and dropped fact,
+    and one per document it couldn't read."""
+    for failed in state.document_errors:
+        log_event(db, submission_id, "agent", "couldn't read", detail=failed["message"])
     for field, value in state.answers.items():
         sources = state.sources.get(field, [])
         log_event(db, submission_id, "agent", "extracted", field, new=value,
