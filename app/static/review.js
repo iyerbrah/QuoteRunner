@@ -64,7 +64,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      failed.textContent = data.error || "Something went wrong. Please try again.";
+      failed.textContent = (window.qrFriendly || String)(data.error || "That didn't save. Try again.");
       failed.hidden = false;
       failed.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
@@ -97,35 +97,34 @@
 
   document.getElementById("approve")?.addEventListener("click", () => post("/approve"));
 
-  // Carriers: save the broker's picks and retry limit, then submit. While the agent
-  // works, refresh every few seconds until the run finishes.
+  // Carriers: save the broker's picks and retry limit, submit, then go and watch the run
+  // (the run theatre at /submissions/{id}/run shows every carrier's portal as the agent works it).
   const carrierForm = document.getElementById("carrier-form");
+  const submitButton = document.getElementById("submit-carriers");
+  function fail(message) {
+    failed.textContent = (window.qrFriendly || String)(message);
+    failed.hidden = false;
+    submitButton.disabled = false;
+    failed.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   carrierForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    failed.hidden = true;
     const carriers = [...carrierForm.querySelectorAll("input[name=carrier]:checked")].map((c) => c.value);
     const raw = carrierForm.elements.retry_deductible_max.value.replace(/[$,\s]/g, "");
     const body = { carriers, retry_deductible_max: raw === "" ? null : Number(raw) };
-    document.getElementById("submit-carriers").disabled = true;
-    const res = await fetch(`/api/submissions/${id}/carriers`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
-    if (!res.ok) {
+    submitButton.disabled = true;
+    try {
+      const saved = await fetch(`/api/submissions/${id}/carriers`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (!saved.ok) { fail((await saved.json().catch(() => ({}))).error || "Couldn't save the carriers. Try again."); return; }
+      const res = await fetch(`/api/submissions/${id}/submit`, { method: "POST" });
       const data = await res.json().catch(() => ({}));
-      failed.textContent = data.error || "Couldn't save the carriers.";
-      failed.hidden = false;
-      document.getElementById("submit-carriers").disabled = false;
-      return;
+      if (!res.ok) { fail(data.error || "The submission didn't start. Try again."); return; }
+      location.href = data.run_url || `/submissions/${id}/run`;
+    } catch {
+      fail("Couldn't reach the server. Check your connection and try again.");
     }
-    post("/submit");
   });
-  if (document.getElementById("carriers")?.dataset.status === "submitting") {
-    const shown = document.querySelectorAll("#carriers td.result .badge:not([data-s=submitting])").length;
-    const timer = setInterval(async () => {
-      const res = await fetch(`/api/submissions/${id}`);
-      const data = await res.json().catch(() => ({}));
-      const done = (data.carriers || []).filter((c) => c.result).length;
-      // Show each carrier's result as it arrives, and stop when the run is over.
-      if ((data.status && data.status !== "submitting") || done > shown) { clearInterval(timer); location.reload(); }
-    }, 2500);
-  }
 })();

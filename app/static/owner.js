@@ -37,12 +37,12 @@
       });
       const data = await res.json().catch(() => ({}));
       typing.remove();
-      if (!res.ok) { add("error", data.error || "Something went wrong. Please send that again."); return; }
+      if (!res.ok) { add("error", (window.qrFriendly || String)(data.error || "That didn't go through. Please send it again.")); return; }
       add("agent", data.reply);
-      if (data.done) form.hidden = true;
+      if (data.done) { form.hidden = true; document.getElementById("owner-done").hidden = false; }
     } catch {
       typing.remove();
-      add("error", "Couldn't reach the server. Please send that again.");
+      add("error", "Couldn't reach your broker's desk. Check your connection and send it again.");
     } finally {
       button.disabled = false;
       box.focus();

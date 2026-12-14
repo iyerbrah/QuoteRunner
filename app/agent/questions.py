@@ -111,10 +111,59 @@ INDUSTRY_QUESTIONS: dict[str, list[Question]] = {
                  only_if=lambda a: a.get("serves_alcohol") is True),
         Question(field="has_deep_fryers", label="Deep fryers", type="bool",
                  ask="Do you use deep fryers?"),
+        # Any delivery counts, own drivers or apps: asking only about "your own drivers"
+        # turned "yes, through Swiggy-type apps, not our own drivers" into a No.
         Question(field="offers_delivery", label="Offers delivery", type="bool",
-                 ask="Do you deliver food with your own drivers?"),
+                 ask="Do you offer delivery, with your own drivers or through apps like DoorDash or Uber Eats?"),
     ],
 }
+
+# ---------------------------------------------------------------------------
+# Details: recorded only when the owner volunteers them, never asked, never
+# required. Each belongs to a yes/no answer and is kept only while that is yes.
+# A value counts only if the owner's own words contain one of its words, so
+# the model can't pick "own drivers" for a plain "yes, we deliver".
+# ---------------------------------------------------------------------------
+class Detail(BaseModel):
+    field: str
+    label: str
+    parent: str                        # the yes/no field it explains
+    describe: str                      # how the extraction tool describes it
+    choices: dict[str, list[str]]      # value -> words the owner must have used for it
+
+
+DETAILS = {d.field: d for d in [
+    Detail(field="delivery_method", label="Who delivers", parent="offers_delivery",
+           describe="(restaurant only) Who makes the deliveries, only if the customer said so: their own "
+                    "drivers, third-party apps (DoorDash, Uber Eats, Grubhub...), or both.",
+           choices={"own drivers": ["own driver", "our driver", "our drivers", "my driver", "our staff",
+                                    "ourselves", "we drive", "in-house", "in house"],
+                    "third-party apps": ["apps", "an app", "the app", "app-based", "doordash", "door dash", "uber", "swiggy", "zomato", "grubhub",
+                                         "postmates", "deliveroo", "third party", "third-party", "3rd party"],
+                    "both": []}),
+]}
+
+
+def validate_detail(detail: Detail, value, message: str) -> str:
+    """A detail's value, checked against the owner's own words. Raises ValueError if it isn't supported."""
+    text = TypeAdapter(str).validate_python(value).strip().lower()
+    if text not in detail.choices:
+        raise ValueError(f"{value!r} is not one of {list(detail.choices)}")
+    needed = [c for c in detail.choices if c != "both"] if text == "both" else [text]
+    for choice in needed:
+        if not any(said_plainly(word, message) for word in detail.choices[choice]):
+            raise ValueError(f"the owner didn't say {choice!r}")
+    return text
+
+
+def said_plainly(word: str, message: str) -> bool:
+    """The word is in the message and not just after a "not" ("not our own drivers" doesn't say own drivers)."""
+    text = message.lower()
+    for match in re.finditer(r"\b" + re.escape(word), text):
+        before = text[max(0, match.start() - 12):match.start()]
+        if not re.search(r"\b(not|no|never)\b|n't", before):
+            return True
+    return False
 
 
 def industry_categories() -> list[str]:

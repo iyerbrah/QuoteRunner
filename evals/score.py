@@ -104,3 +104,28 @@ def summarize(results: list[dict]) -> dict:
         "by_style": {k: accuracy([r for r in results if r["style"] == k])
                      for k in sorted({r["style"] for r in results})},
     }
+
+
+def score_case(case, state: IntakeState) -> dict:
+    """One owner-chat case: was the expected value recorded, or (FOLLOW_UP) did the agent ask again
+    instead of recording anything?"""
+    from evals.personas import FOLLOW_UP
+
+    got = state.answers.get(case.field)
+    details = {k: state.details.get(k) for k in case.expect_details}
+    if case.expect == FOLLOW_UP:
+        asked_again = case.field in state.pending or state.follow_up == case.field
+        passed = got is None and asked_again and state.status == "collecting"
+        problem = "" if passed else (f"recorded {got!r} instead of asking" if got is not None
+                                     else "didn't ask a follow-up")
+    else:
+        value_ok = got is not None and same(case.field, got, case.expect)
+        details_ok = details == case.expect_details
+        passed = value_ok and details_ok
+        problem = "" if passed else "; ".join(filter(None, [
+            "" if value_ok else (f"recorded {got!r}" if got is not None else "recorded nothing")
+            + f", expected {case.expect!r}",
+            "" if details_ok else f"details {details}, expected {case.expect_details}"]))
+    return {"case": case.id, "field": case.field, "says": case.says, "expect": case.expect,
+            "expect_details": case.expect_details, "got": got, "got_details": dict(state.details),
+            "pending": dict(state.pending), "passed": passed, "problem": problem}

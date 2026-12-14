@@ -199,6 +199,23 @@ class Event(SQLModel, table=True):
     trace_id: Optional[str] = None
 
 
+class RunStep(SQLModel, table=True):
+    """One line of the live run feed: what the submission agent is doing on a portal right now.
+    In the database, not in memory, because the server runs two workers and the page that
+    watches the run may be served by the other one. Display only: the audit trail is events."""
+
+    __tablename__ = "run_steps"
+
+    id: Optional[int] = Field(default=None, primary_key=True)   # the step's seq, in order
+    created_at: datetime = Field(default_factory=utc_now)
+    submission_id: str = Field(index=True)
+    carrier: Optional[str] = None  # a carrier slug, or None for the whole run
+    kind: str                      # start, login, page, map, fill, recover, retry, fallback, question, result, done
+    text: str
+    shot: Optional[str] = None     # a screenshot's file name under data/shots/<submission_id>/
+    status: Optional[str] = None   # on a result: quoted, declined, needs_info, not_offered, error
+
+
 _engine = None
 _engine_lock = threading.Lock()
 

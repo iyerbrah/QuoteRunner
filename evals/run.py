@@ -6,6 +6,8 @@ every conversation is scored against ground truth.
   .venv/bin/python -m evals.run --limit 5            the first 5
   .venv/bin/python -m evals.run --persona 7          just persona 7
   .venv/bin/python -m evals.run --note "before fix"  label the run
+  .venv/bin/python -m evals.run --cases              only the owner-chat cases (one tricky answer each)
+  .venv/bin/python -m evals.run --cases --case delivery-swiggy   just one of them
 
 The agent side is handle_message(), exactly what the website calls, so the
 numbers measure what's deployed. Each run is saved to SQLite and to
@@ -21,11 +23,12 @@ from pathlib import Path
 from sqlmodel import Session
 
 from app import config, llm
-from app.agent.intake import handle_message, new_state
-from app.db import EvalConversation, EvalRun, get_engine
+from app.agent.intake import IntakeState, find_question, handle_message, new_state
+from app.agent.questions import PRIORITY, applicable_industry_questions
+from app.db import EvalConversation, EvalRun, get_engine, utc_now
 from evals.customer_sim import next_customer_message
-from evals.personas import SEED, Persona, build_personas
-from evals.score import score_conversation, summarize
+from evals.personas import CASE_RESTAURANT, CHAT_CASES, SEED, ChatCase, Persona, build_personas
+from evals.score import score_case, score_conversation, summarize
 
 MAX_CUSTOMER_MESSAGES = 25
 REPORTS_DIR = Path(__file__).parent / "reports"
@@ -131,13 +134,72 @@ def print_report(report: dict) -> None:
     print(f"\n  Full report: {report['path']}")
 
 
+# ---------------------------------------------------------------------------
+# Owner-chat cases: one question, one tricky answer, no simulated customer
+# ---------------------------------------------------------------------------
+def case_state(case: ChatCase) -> IntakeState:
+    """The chat just as the agent asks case.field: every earlier answer in, nothing after it."""
+    order = PRIORITY + [q.field for q in applicable_industry_questions(CASE_RESTAURANT)]
+    before = order[:order.index(case.field)]
+    question = find_question(case.field)
+    return IntakeState(answers={f: CASE_RESTAURANT[f] for f in before if f in CASE_RESTAURANT},
+                       last_asked=case.field, messages=[{"role": "assistant", "content": question.ask}])
+
+
+def run_case(case: ChatCase, run_name: str) -> dict:
+    session = f"eval-{run_name}-{case.id}"   # "eval" sessions use the eval spending cap
+    state, error = case_state(case), None
+    try:
+        reply = handle_message(state, case.says, session_id=session)
+    except Exception as e:  # scored as it stands, like a conversation
+        reply, error = "", f"{type(e).__name__}: {e}"
+    result = score_case(case, state)
+    result.update(reply=reply, error=error, cost_agent_usd=llm.session_cost(session))
+    return result
+
+
+def next_cases_report() -> Path:
+    numbers = [int(p.stem.rsplit("-", 1)[1]) for p in REPORTS_DIR.glob("owner-cases-*.json")
+               if p.stem.rsplit("-", 1)[1].isdigit()]
+    return REPORTS_DIR / f"owner-cases-{max(numbers, default=0) + 1}.json"
+
+
+def run_cases(cases: list[ChatCase], workers: int, note: str | None = None) -> dict:
+    path = next_cases_report()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(lambda c: run_case(c, path.stem), cases))
+    for r in results:
+        print(f"  {'pass' if r['passed'] else 'FAIL'}  {r['case']:<26}{r['problem']}"
+              + (f"  ERROR {r['error']}" if r["error"] else ""))
+    passed = sum(r["passed"] for r in results)
+    summary = {"cases": len(results), "passed": passed, "pass_rate": passed / len(results),
+               "failed": [r["case"] for r in results if not r["passed"]],
+               "cost_agent_usd": sum(r["cost_agent_usd"] or 0 for r in results)}
+    report = {"created_at": utc_now().isoformat(timespec="seconds"),
+              "config": {"models": dict(config.MODELS), "git_commit": git_commit(), "note": note},
+              "summary": summary, "results": results}
+    REPORTS_DIR.mkdir(exist_ok=True)
+    path.write_text(json.dumps(report, indent=2))
+    report["path"] = str(path)
+    print(f"\n{passed}/{len(results)} cases passed · ${summary['cost_agent_usd']:.4f} · {path}")
+    return report
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run simulated customers against the intake agent.")
     parser.add_argument("--limit", type=int, help="run only the first N personas")
     parser.add_argument("--persona", type=int, action="append", help="run only this persona id (repeatable)")
     parser.add_argument("--workers", type=int, default=8, help="conversations run in parallel (default 8)")
     parser.add_argument("--note", help="a label for this run, e.g. 'before prompt fix'")
+    parser.add_argument("--cases", action="store_true", help="run only the owner-chat cases")
+    parser.add_argument("--case", action="append", help="with --cases: only this case id (repeatable)")
     args = parser.parse_args(argv)
+
+    if args.cases:
+        cases = [c for c in CHAT_CASES if not args.case or c.id in args.case]
+        if not cases:
+            parser.error("no cases selected")
+        return run_cases(cases, workers=args.workers, note=args.note)
 
     personas = build_personas()
     if args.persona:

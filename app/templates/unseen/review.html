@@ -1,0 +1,16 @@
+{% extends "unseen/base.html" %}
+{% block title %}Review{% endblock %}
+{% block body %}
+<p class="crumbs">1 Eligibility · 2 Risk details · <em>3 Review</em> · 4 Indication</p>
+<h2>Review before requesting</h2>
+{% if message %}<div class="bc-msg">{{ message }}</div>{% endif %}
+<table class="bc">
+  <tr><th scope="row">Line</th><td>{{ line }}</td></tr>
+  {% for label, value in shown %}<tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+</table>
+<form method="post" action="/bramblecote/ind/{{ ref }}/review">
+  <label class="tick"><input type="checkbox" name="ind_only" value="Y"> Bind request? No, indication only</label>
+  <label class="tick"><input type="checkbox" name="bind_req" value="Y"> Request binding on acceptance (binding authority required)</label>
+  <p><button class="go" type="submit">Request indication</button></p>
+</form>
+{% endblock %}

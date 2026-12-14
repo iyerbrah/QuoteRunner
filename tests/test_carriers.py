@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app import config, db, main
-from app.carriers import CARRIERS, validate_form, validate_page
+from app.carriers import CARRIERS, UNSEEN, validate_form, validate_page
 
 GRANITE = CARRIERS["granite"]
 ROOFER = {"business_class": "Roofing contractor", "risk_state": "TX", "full_time_employees": 8,
@@ -111,7 +111,8 @@ def test_every_carriers_private_rules_are_at_least_as_strict_as_its_guide(slug):
     """Each published rule names a fact some field carries; checked end to end in evals/appetite_eval.py."""
     carrier = CARRIERS[slug]
     assert carrier.appetite and carrier.appetite_summary
-    assert len(carrier.pages) == 3 and all(carrier.page_fields(p.number) for p in carrier.pages)
+    # The unseen portal keeps its facts on one page; its gate and review steps carry none.
+    assert len(carrier.pages) == (1 if slug in UNSEEN else 3) and all(carrier.page_fields(p.number) for p in carrier.pages)
 
 
 # --- Forms ----------------------------------------------------------------------

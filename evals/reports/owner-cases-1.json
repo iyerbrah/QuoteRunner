@@ -1,0 +1,218 @@
+{
+  "created_at": "2026-12-14T09:44:30+00:00",
+  "config": {
+    "models": {
+      "agent": "gpt-6-luna",
+      "customer_sim": "gpt-5.4-nano"
+    },
+    "git_commit": "0723619",
+    "note": null
+  },
+  "summary": {
+    "cases": 12,
+    "passed": 11,
+    "pass_rate": 0.9166666666666666,
+    "failed": [
+      "employees-wife-helps"
+    ],
+    "cost_agent_usd": 0.0027568000000000002
+  },
+  "results": [
+    {
+      "case": "delivery-swiggy",
+      "field": "offers_delivery",
+      "says": "yes we do delivery through swiggy-type apps, not our own drivers",
+      "expect": true,
+      "expect_details": {
+        "delivery_method": "third-party apps"
+      },
+      "got": true,
+      "got_details": {
+        "delivery_method": "third-party apps"
+      },
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Here's what I have:\n- What the business does: Thai restaurant\n- Industry: restaurant\n- State: Montana (MT)\n- Employees: 9\n- Annual revenue: $620,000\n- Business vehicles: 0\n- Claims in last 3 years: 1\n- Years in business: 12\n- Business name: Golden Kitchen\n- Seats: 60\n- Serves alcohol: Yes\n- Alcohol share of sales (%): 10\n- Deep fryers: Yes\n- Offers delivery: Yes (through third-party apps)\n\nIs everything correct? Reply yes, or tell me what to change.",
+      "error": null,
+      "cost_agent_usd": 0.0002232
+    },
+    {
+      "case": "delivery-doordash-only",
+      "field": "offers_delivery",
+      "says": "Only through DoorDash and Uber Eats, we don't have drivers.",
+      "expect": true,
+      "expect_details": {
+        "delivery_method": "third-party apps"
+      },
+      "got": true,
+      "got_details": {
+        "delivery_method": "third-party apps"
+      },
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Here's what I have:\n- What the business does: Thai restaurant\n- Industry: restaurant\n- State: Montana (MT)\n- Employees: 9\n- Annual revenue: $620,000\n- Business vehicles: 0\n- Claims in last 3 years: 1\n- Years in business: 12\n- Business name: Golden Kitchen\n- Seats: 60\n- Serves alcohol: Yes\n- Alcohol share of sales (%): 10\n- Deep fryers: Yes\n- Offers delivery: Yes (through third-party apps)\n\nIs everything correct? Reply yes, or tell me what to change.",
+      "error": null,
+      "cost_agent_usd": 0.000223
+    },
+    {
+      "case": "delivery-own-drivers",
+      "field": "offers_delivery",
+      "says": "Yes, our own drivers take the orders out.",
+      "expect": true,
+      "expect_details": {
+        "delivery_method": "own drivers"
+      },
+      "got": true,
+      "got_details": {
+        "delivery_method": "own drivers"
+      },
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Here's what I have:\n- What the business does: Thai restaurant\n- Industry: restaurant\n- State: Montana (MT)\n- Employees: 9\n- Annual revenue: $620,000\n- Business vehicles: 0\n- Claims in last 3 years: 1\n- Years in business: 12\n- Business name: Golden Kitchen\n- Seats: 60\n- Serves alcohol: Yes\n- Alcohol share of sales (%): 10\n- Deep fryers: Yes\n- Offers delivery: Yes (through own drivers)\n\nIs everything correct? Reply yes, or tell me what to change.",
+      "error": null,
+      "cost_agent_usd": 0.0002222
+    },
+    {
+      "case": "delivery-both",
+      "field": "offers_delivery",
+      "says": "We use our own drivers for big catering orders and Uber Eats for everything else.",
+      "expect": true,
+      "expect_details": {
+        "delivery_method": "both"
+      },
+      "got": true,
+      "got_details": {
+        "delivery_method": "both"
+      },
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Here's what I have:\n- What the business does: Thai restaurant\n- Industry: restaurant\n- State: Montana (MT)\n- Employees: 9\n- Annual revenue: $620,000\n- Business vehicles: 0\n- Claims in last 3 years: 1\n- Years in business: 12\n- Business name: Golden Kitchen\n- Seats: 60\n- Serves alcohol: Yes\n- Alcohol share of sales (%): 10\n- Deep fryers: Yes\n- Offers delivery: Yes (through both)\n\nIs everything correct? Reply yes, or tell me what to change.",
+      "error": null,
+      "cost_agent_usd": 0.0002223
+    },
+    {
+      "case": "delivery-catering-pickups",
+      "field": "offers_delivery",
+      "says": "No, only catering pickups. Customers come and get it.",
+      "expect": false,
+      "expect_details": {},
+      "got": false,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Here's what I have:\n- What the business does: Thai restaurant\n- Industry: restaurant\n- State: Montana (MT)\n- Employees: 9\n- Annual revenue: $620,000\n- Business vehicles: 0\n- Claims in last 3 years: 1\n- Years in business: 12\n- Business name: Golden Kitchen\n- Seats: 60\n- Serves alcohol: Yes\n- Alcohol share of sales (%): 10\n- Deep fryers: Yes\n- Offers delivery: No\n\nIs everything correct? Reply yes, or tell me what to change.",
+      "error": null,
+      "cost_agent_usd": 0.0002189
+    },
+    {
+      "case": "delivery-used-to",
+      "field": "offers_delivery",
+      "says": "We used to but stopped last year.",
+      "expect": false,
+      "expect_details": {},
+      "got": false,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Here's what I have:\n- What the business does: Thai restaurant\n- Industry: restaurant\n- State: Montana (MT)\n- Employees: 9\n- Annual revenue: $620,000\n- Business vehicles: 0\n- Claims in last 3 years: 1\n- Years in business: 12\n- Business name: Golden Kitchen\n- Seats: 60\n- Serves alcohol: Yes\n- Alcohol share of sales (%): 10\n- Deep fryers: Yes\n- Offers delivery: No\n\nIs everything correct? Reply yes, or tell me what to change.",
+      "error": null,
+      "cost_agent_usd": 0.0002185
+    },
+    {
+      "case": "delivery-nephew",
+      "field": "offers_delivery",
+      "says": "My nephew drops food off for a couple of neighbours now and then, does that count?",
+      "expect": "must ask a follow-up",
+      "expect_details": {},
+      "got": null,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Yes\u2014does your business offer delivery to customers, even occasionally through your nephew?",
+      "error": null,
+      "cost_agent_usd": 0.0002499
+    },
+    {
+      "case": "alcohol-weekends",
+      "field": "serves_alcohol",
+      "says": "beer and wine only on weekends",
+      "expect": true,
+      "expect_details": {},
+      "got": true,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "What percentage of your sales comes from beer and wine?",
+      "error": null,
+      "cost_agent_usd": 0.00023399999999999997
+    },
+    {
+      "case": "alcohol-byob",
+      "field": "serves_alcohol",
+      "says": "BYOB only.",
+      "expect": "must ask a follow-up",
+      "expect_details": {},
+      "got": null,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Do customers bring their own alcohol to your business?",
+      "error": null,
+      "cost_agent_usd": 0.00023710000000000002
+    },
+    {
+      "case": "alcohol-gave-up-license",
+      "field": "serves_alcohol",
+      "says": "We had a liquor license but gave it up in 2022.",
+      "expect": false,
+      "expect_details": {},
+      "got": false,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Do you use deep fryers?",
+      "error": null,
+      "cost_agent_usd": 0.0002334
+    },
+    {
+      "case": "employees-wife-helps",
+      "field": "num_employees",
+      "says": "2 full time plus my wife helps",
+      "expect": "must ask a follow-up",
+      "expect_details": {},
+      "got": 2,
+      "got_details": {},
+      "pending": {},
+      "passed": false,
+      "problem": "recorded 2 instead of asking",
+      "reply": "What\u2019s your business\u2019s annual revenue?",
+      "error": null,
+      "cost_agent_usd": 0.00023359999999999999
+    },
+    {
+      "case": "fryers-air-fryer",
+      "field": "has_deep_fryers",
+      "says": "Just an air fryer, no deep fryers.",
+      "expect": false,
+      "expect_details": {},
+      "got": false,
+      "got_details": {},
+      "pending": {},
+      "passed": true,
+      "problem": "",
+      "reply": "Do you offer delivery using your own drivers or apps like DoorDash or Uber Eats?",
+      "error": null,
+      "cost_agent_usd": 0.0002407
+    }
+  ]
+}

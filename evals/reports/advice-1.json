@@ -1,0 +1,466 @@
+{
+  "created_at": "2026-12-14T09:42:05+00:00",
+  "config": {
+    "git_commit": "6ecc204-dirty",
+    "samples": {
+      "roofing": 4,
+      "daycare": 9,
+      "restaurant": 18
+    },
+    "thresholds": {
+      "premium_swing": 0.3,
+      "large_loss_usd": 50000,
+      "frequent_claims": 3,
+      "trend_factor": 1.25
+    },
+    "application": "packet ground truth; quotes synthetic, written by hand"
+  },
+  "limitations": [
+    "The expected flags were written by the same author as the rules, from the same reading of the facts, so this checks the rules do what they say, not that a second broker would agree.",
+    "The application is the packet's ground truth: extraction and owner-chat errors are measured by the docs and chat evals, not here.",
+    "4 cases, 3 industries: too few to say anything about precision on unseen businesses.",
+    "Known gap, not in the expected sets: no rule yet for kitchen fire suppression (Golden Kitchen has deep fryers and a grease-fire claim; a broker would ask about the hood system)."
+  ],
+  "summary": {
+    "cases": 4,
+    "n_expected": 27,
+    "n_got": 27,
+    "true_positives": 27,
+    "precision": 1.0,
+    "recall": 1.0,
+    "recommendations_correct": 4,
+    "missed": [],
+    "extra": []
+  },
+  "cases": [
+    {
+      "id": "roofing",
+      "packet": 4,
+      "title": "Pioneer Roofing Co",
+      "expected": [
+        "commercial_auto",
+        "deductible_above_request:ridgeline",
+        "premium_far_above_expiring:harborline",
+        "products_completed_ops",
+        "roof_height",
+        "subcontractor_certificates",
+        "workers_comp"
+      ],
+      "got": [
+        "commercial_auto",
+        "deductible_above_request:ridgeline",
+        "premium_far_above_expiring:harborline",
+        "products_completed_ops",
+        "roof_height",
+        "subcontractor_certificates",
+        "workers_comp"
+      ],
+      "missed": [],
+      "extra": [],
+      "n_expected": 7,
+      "n_got": 7,
+      "true_positives": 7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "recommend_expected": "granite",
+      "recommend_got": "granite",
+      "recommendation_ok": true,
+      "recommendation_reasons": [
+        "Lowest premium of 3 quotes: $14,200.",
+        "Requested limits $1,000,000 / $2,000,000.",
+        "Quote valid past the 02/04/2027 start.",
+        "Excludes: Exterior insulation and finish systems (EIFS)."
+      ],
+      "flags": [
+        {
+          "code": "products_completed_ops",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Roofing claims often come after the job is done.",
+          "detail": "Check every quote includes products and completed operations without a low sublimit.",
+          "basis": "Industry: roofing (Owner chat, message 1)",
+          "carrier": null,
+          "id": "products_completed_ops"
+        },
+        {
+          "code": "workers_comp",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Has employees, and workers' compensation is a separate policy.",
+          "detail": "Most states require it once there are employees. Confirm the owner has it, or quote it.",
+          "basis": "Employees: 20 (Prior policy p.1)",
+          "carrier": null,
+          "id": "workers_comp"
+        },
+        {
+          "code": "commercial_auto",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Uses vehicles for the business.",
+          "detail": "Personal auto policies usually don't cover business use; confirm commercial auto.",
+          "basis": "Business vehicles: 4 (Email)",
+          "carrier": null,
+          "id": "commercial_auto"
+        },
+        {
+          "code": "roof_height",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Roof work above 40 ft (about 3 stories).",
+          "detail": "Many standard roofing markets decline.",
+          "basis": "Tallest roof worked on (ft): 45 (Owner chat, message 1)",
+          "carrier": null,
+          "id": "roof_height"
+        },
+        {
+          "code": "subcontractor_certificates",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Over half the work subcontracted.",
+          "detail": "Carrier will want certificates of insurance from subs.",
+          "basis": "Work subcontracted (%): 60 (Owner chat, message 1)",
+          "carrier": null,
+          "id": "subcontractor_certificates"
+        },
+        {
+          "code": "deductible_above_request",
+          "group": "quote",
+          "severity": "medium",
+          "title": "Ridgeline: deductible $2,500, above the $1,000 requested.",
+          "detail": "Make sure the owner agrees to the higher deductible. Resubmitted with a $2,500 deductible (approved up to $2,500).",
+          "basis": "Requested deductible $1,000 (Prior policy p.1)",
+          "carrier": "ridgeline",
+          "id": "deductible_above_request:ridgeline"
+        },
+        {
+          "code": "premium_far_above_expiring",
+          "group": "quote",
+          "severity": "medium",
+          "title": "Harborline: premium $22,000 is 39% over the expiring $15,800.",
+          "detail": "Be ready to explain the increase, or look for another market.",
+          "basis": "Quote $22,000; expiring premium $15,800 (Prior policy p.1)",
+          "carrier": "harborline",
+          "id": "premium_far_above_expiring:harborline"
+        }
+      ]
+    },
+    {
+      "id": "daycare",
+      "packet": 9,
+      "title": "Golden Learning Center",
+      "expected": [
+        "abuse_molestation",
+        "premium_far_below_expiring:granite",
+        "quote_expires_before_effective:granite",
+        "workers_comp"
+      ],
+      "got": [
+        "abuse_molestation",
+        "premium_far_below_expiring:granite",
+        "quote_expires_before_effective:granite",
+        "workers_comp"
+      ],
+      "missed": [],
+      "extra": [],
+      "n_expected": 4,
+      "n_got": 4,
+      "true_positives": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "recommend_expected": "lakeside",
+      "recommend_got": "lakeside",
+      "recommendation_ok": true,
+      "recommendation_reasons": [
+        "$15,900, not the cheapest ($9,400): the cheaper quotes failed a quote check.",
+        "Requested limits $1,000,000 / $2,000,000.",
+        "Quote valid past the 03/06/2027 start.",
+        "Excludes: Abuse and molestation."
+      ],
+      "flags": [
+        {
+          "code": "abuse_molestation",
+          "group": "coverage",
+          "severity": "high",
+          "title": "Childcare liability usually excludes abuse and molestation.",
+          "detail": "Quote abuse and molestation cover separately, with a limit the owner can live with.",
+          "basis": "Industry: daycare (Owner chat, message 1); excluded or sublimited by Lakeside, Granite",
+          "carrier": null,
+          "id": "abuse_molestation"
+        },
+        {
+          "code": "workers_comp",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Has employees, and workers' compensation is a separate policy.",
+          "detail": "Most states require it once there are employees. Confirm the owner has it, or quote it.",
+          "basis": "Employees: 21 (Prior policy p.1)",
+          "carrier": null,
+          "id": "workers_comp"
+        },
+        {
+          "code": "quote_expires_before_effective",
+          "group": "quote",
+          "severity": "high",
+          "title": "Granite: valid until 02/20/2027, 14 days before the policy would start on 03/06/2027.",
+          "detail": "Ask for a later expiry or a new quote.",
+          "basis": "Quote valid until 02/20/2027; effective 03/06/2027 (Prior policy p.1)",
+          "carrier": "granite",
+          "id": "quote_expires_before_effective:granite"
+        },
+        {
+          "code": "premium_far_below_expiring",
+          "group": "quote",
+          "severity": "high",
+          "title": "Granite: premium $9,400 is 44% under the expiring $16,720.",
+          "detail": "Check what was left out before you present it.",
+          "basis": "Quote $9,400; expiring premium $16,720 (Prior policy p.1)",
+          "carrier": "granite",
+          "id": "premium_far_below_expiring:granite"
+        }
+      ]
+    },
+    {
+      "id": "restaurant",
+      "packet": 18,
+      "title": "Golden Kitchen (live case)",
+      "expected": [
+        "claim_frequency",
+        "large_loss",
+        "limits_changed:lakeside",
+        "liquor_liability",
+        "loss_trend",
+        "open_claims",
+        "premium_far_below_expiring:granite",
+        "quote_expires_before_effective:granite",
+        "workers_comp"
+      ],
+      "got": [
+        "claim_frequency",
+        "large_loss",
+        "limits_changed:lakeside",
+        "liquor_liability",
+        "loss_trend",
+        "open_claims",
+        "premium_far_below_expiring:granite",
+        "quote_expires_before_effective:granite",
+        "workers_comp"
+      ],
+      "missed": [],
+      "extra": [],
+      "n_expected": 9,
+      "n_got": 9,
+      "true_positives": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "recommend_expected": "prairie",
+      "recommend_got": "prairie",
+      "recommendation_ok": true,
+      "recommendation_reasons": [
+        "$19,500, not the cheapest ($8,880): the cheaper quotes failed a quote check.",
+        "Requested limits $2,000,000 / $4,000,000.",
+        "Quote valid past the 01/24/2027 start.",
+        "Excludes: Liquor liability."
+      ],
+      "flags": [
+        {
+          "code": "liquor_liability",
+          "group": "coverage",
+          "severity": "high",
+          "title": "Serves alcohol, and general liability usually excludes liquor liability.",
+          "detail": "Quote liquor liability separately before you present the options.",
+          "basis": "Serves alcohol: Yes (Email); alcohol 10% of sales; excluded by Granite, Lakeside, Prairie",
+          "carrier": null,
+          "id": "liquor_liability"
+        },
+        {
+          "code": "workers_comp",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Has employees, and workers' compensation is a separate policy.",
+          "detail": "Most states require it once there are employees. Confirm the owner has it, or quote it.",
+          "basis": "Employees: 9 (Prior policy p.1)",
+          "carrier": null,
+          "id": "workers_comp"
+        },
+        {
+          "code": "quote_expires_before_effective",
+          "group": "quote",
+          "severity": "high",
+          "title": "Granite: valid until 01/13/2027, 11 days before the policy would start on 01/24/2027.",
+          "detail": "Ask for a later expiry or a new quote.",
+          "basis": "Quote valid until 01/13/2027; effective 01/24/2027 (Prior policy p.1)",
+          "carrier": "granite",
+          "id": "quote_expires_before_effective:granite"
+        },
+        {
+          "code": "premium_far_below_expiring",
+          "group": "quote",
+          "severity": "high",
+          "title": "Granite: premium $8,880 is 60% under the expiring $22,140, with 2 open claims.",
+          "detail": "Check what was left out before you present it.",
+          "basis": "Quote $8,880; expiring premium $22,140 (Prior policy p.1)",
+          "carrier": "granite",
+          "id": "premium_far_below_expiring:granite"
+        },
+        {
+          "code": "limits_changed",
+          "group": "quote",
+          "severity": "high",
+          "title": "Lakeside: limits $1,000,000 / $2,000,000, not the $2,000,000 / $4,000,000 requested.",
+          "detail": "Lower than asked: an umbrella or another market may be needed.",
+          "basis": "Requested $2,000,000 / $4,000,000 (Prior policy p.1)",
+          "carrier": "lakeside",
+          "id": "limits_changed:lakeside"
+        },
+        {
+          "code": "open_claims",
+          "group": "loss",
+          "severity": "high",
+          "title": "2 open claims on the loss run.",
+          "detail": "Open claims can still grow; carriers will ask for status and reserves.",
+          "basis": "Kitchen grease fire 10/15/2024 $32,100; Food illness complaint 02/14/2026 $57,600 (Loss run p.1)",
+          "carrier": null,
+          "id": "open_claims"
+        },
+        {
+          "code": "claim_frequency",
+          "group": "loss",
+          "severity": "high",
+          "title": "3 claims in the 3 years before the policy starts.",
+          "detail": "Standard markets may decline or surcharge; have a specialty (E&S) market ready.",
+          "basis": "3 loss-run rows since 01/25/2024 (Loss run p.1)",
+          "carrier": null,
+          "id": "claim_frequency"
+        },
+        {
+          "code": "loss_trend",
+          "group": "loss",
+          "severity": "medium",
+          "title": "Losses are rising.",
+          "detail": "The latest year's losses are well above the two before; expect underwriters to ask what changed.",
+          "basis": "Incurred by policy year, newest first: $57,600, $43,900, $32,100 (Loss run p.1)",
+          "carrier": null,
+          "id": "loss_trend"
+        },
+        {
+          "code": "large_loss",
+          "group": "loss",
+          "severity": "medium",
+          "title": "One large loss: $57,600.",
+          "detail": "Underwriters will want to know what happened and what was fixed since.",
+          "basis": "Food illness complaint 02/14/2026 $57,600, open (Loss run p.1)",
+          "carrier": null,
+          "id": "large_loss"
+        }
+      ]
+    },
+    {
+      "id": "restaurant-delivery-apps",
+      "packet": 18,
+      "title": "Golden Kitchen, delivering through apps",
+      "expected": [
+        "claim_frequency",
+        "hired_non_owned_auto",
+        "large_loss",
+        "liquor_liability",
+        "loss_trend",
+        "open_claims",
+        "workers_comp"
+      ],
+      "got": [
+        "claim_frequency",
+        "hired_non_owned_auto",
+        "large_loss",
+        "liquor_liability",
+        "loss_trend",
+        "open_claims",
+        "workers_comp"
+      ],
+      "missed": [],
+      "extra": [],
+      "n_expected": 7,
+      "n_got": 7,
+      "true_positives": 7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "recommend_expected": null,
+      "recommend_got": null,
+      "recommendation_ok": true,
+      "recommendation_reasons": [
+        "No carrier quoted: Harborline declined."
+      ],
+      "flags": [
+        {
+          "code": "liquor_liability",
+          "group": "coverage",
+          "severity": "high",
+          "title": "Serves alcohol, and general liability usually excludes liquor liability.",
+          "detail": "Quote liquor liability separately before you present the options.",
+          "basis": "Serves alcohol: Yes (Email); alcohol 10% of sales",
+          "carrier": null,
+          "id": "liquor_liability"
+        },
+        {
+          "code": "hired_non_owned_auto",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Delivers through third-party apps, not its own drivers.",
+          "detail": "Hired and non-owned auto is still worth a question: the app's cover may not protect the business.",
+          "basis": "Offers delivery: Yes (Owner chat, message 1); by third-party apps",
+          "carrier": null,
+          "id": "hired_non_owned_auto"
+        },
+        {
+          "code": "workers_comp",
+          "group": "coverage",
+          "severity": "medium",
+          "title": "Has employees, and workers' compensation is a separate policy.",
+          "detail": "Most states require it once there are employees. Confirm the owner has it, or quote it.",
+          "basis": "Employees: 9 (Prior policy p.1)",
+          "carrier": null,
+          "id": "workers_comp"
+        },
+        {
+          "code": "open_claims",
+          "group": "loss",
+          "severity": "high",
+          "title": "2 open claims on the loss run.",
+          "detail": "Open claims can still grow; carriers will ask for status and reserves.",
+          "basis": "Kitchen grease fire 10/15/2024 $32,100; Food illness complaint 02/14/2026 $57,600 (Loss run p.1)",
+          "carrier": null,
+          "id": "open_claims"
+        },
+        {
+          "code": "claim_frequency",
+          "group": "loss",
+          "severity": "high",
+          "title": "3 claims in the 3 years before the policy starts.",
+          "detail": "Standard markets may decline or surcharge; have a specialty (E&S) market ready.",
+          "basis": "3 loss-run rows since 01/25/2024 (Loss run p.1)",
+          "carrier": null,
+          "id": "claim_frequency"
+        },
+        {
+          "code": "loss_trend",
+          "group": "loss",
+          "severity": "medium",
+          "title": "Losses are rising.",
+          "detail": "The latest year's losses are well above the two before; expect underwriters to ask what changed.",
+          "basis": "Incurred by policy year, newest first: $57,600, $43,900, $32,100 (Loss run p.1)",
+          "carrier": null,
+          "id": "loss_trend"
+        },
+        {
+          "code": "large_loss",
+          "group": "loss",
+          "severity": "medium",
+          "title": "One large loss: $57,600.",
+          "detail": "Underwriters will want to know what happened and what was fixed since.",
+          "basis": "Food illness complaint 02/14/2026 $57,600, open (Loss run p.1)",
+          "carrier": null,
+          "id": "large_loss"
+        }
+      ]
+    }
+  ]
+}

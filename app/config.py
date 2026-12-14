@@ -26,8 +26,11 @@ PRODUCTION_MODEL = "gpt-6-luna"
 PRODUCTION_REASONING = "none"
 
 # "agent" serves brokers and owners; "customer_sim" plays an owner in the evals.
-# Only the eval runners change these (their --model flag), for the bake-off.
-MODELS = {"agent": PRODUCTION_MODEL, "customer_sim": PRODUCTION_MODEL}
+# The simulated owner runs on a different model from the agent, so the evals don't
+# grade a model against its own phrasing habits. Only the eval runners change these
+# (their --model flag), for the bake-off.
+SIM_MODEL = "gpt-5.4-nano"
+MODELS = {"agent": PRODUCTION_MODEL, "customer_sim": SIM_MODEL}
 REASONING_EFFORT = PRODUCTION_REASONING
 # Only the model bake-off sets this: one role on a different setting, e.g. {"agent": "low"}.
 REASONING_BY_ROLE: dict[str, str] = {}

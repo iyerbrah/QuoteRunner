@@ -54,12 +54,12 @@ class _Doc(FPDF):
         self.set_y(-12)
         self.set_font(FONT, "", 7)
         self.set_text_color(120, 120, 120)
-        self.cell(0, 5, latin("QuoteRunner portfolio demo. Fictional businesses and carriers; not an ACORD form; "
+        self.cell(0, 5, latin("QuoteRunner demo. Fictional businesses and carriers; not an ACORD form; nothing is bound; "
                               f"not an offer of insurance. Page {self.page_no()}"), align="C")
 
     def section(self, title: str):
         self.ln(2)
-        self.set_fill_color(226, 239, 232)
+        self.set_fill_color(230, 234, 246)   # Carbon tint (docs/DESIGN.md)
         self.set_font(FONT, "B", 10)
         self.cell(0, 6, latin(title), fill=True, new_x="LMARGIN", new_y="NEXT")
         self.ln(1)

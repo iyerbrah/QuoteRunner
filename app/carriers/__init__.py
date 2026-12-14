@@ -1,11 +1,15 @@
 """
-Five FICTIONAL insurance carriers, each with its own quote portal.
+Six FICTIONAL insurance carriers, each with its own quote portal.
 
 Real carriers only give portal access to licensed, appointed brokers, so these
 stand in for them. They differ the way real portals do: field names and labels,
 revenue in dollars on one and in thousands on another, dates as MM/DD/YYYY or
 YYYY-MM-DD, their own class names, pages that show fields only for some
 classes, and their own appetite and pricing rules.
+
+The sixth, Bramblecote Mutual, doesn't use the shared portal at all: its own
+markup, labels and flow (app/routes/unseen_portal.py), to show the agent copes
+with a portal it has never seen.
 
 The submission agent (app/agent/submit_browser.py) knows none of this: it
 drives each portal in a browser like any other website. The appetite matcher
@@ -14,12 +18,17 @@ drives each portal in a browser like any other website. The appetite matcher
 
 import re
 
-from app.carriers import granite, harborline, lakeside, prairie, ridgeline
+from app.carriers import bramblecote, granite, harborline, lakeside, prairie, ridgeline
 from app.carriers.base import (AppetiteRule, Carrier, Decision, Page, PortalField,  # noqa: F401 (re-exported)
                                to_int)
 
 CARRIERS: dict[str, Carrier] = {c.slug: c for c in [
-    granite.CARRIER, harborline.CARRIER, lakeside.CARRIER, ridgeline.CARRIER, prairie.CARRIER]}
+    granite.CARRIER, harborline.CARRIER, lakeside.CARRIER, ridgeline.CARRIER, prairie.CARRIER, bramblecote.CARRIER]}
+
+# Carriers whose portal the agent was never shown (it gets through with app/agent/fallback.py).
+# The quotes and appetite evals cover the five shared-template portals; these are measured
+# on their own by evals/unseen_eval.py, so their numbers never mix with the others.
+UNSEEN = {"bramblecote"}
 
 
 def visible(field: PortalField, values: dict) -> bool:

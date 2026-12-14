@@ -27,3 +27,6 @@ data/
 build/
 dist/
 *.egg-info/
+
+# Sprint status notes (local only)
+.sprint/

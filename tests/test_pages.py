@@ -15,9 +15,13 @@ PAGES = ["/", "/queue", "/how-it-works", "/evals", "/evals/runs/4/1", "/evals?ru
 def test_every_page_has_the_shared_header_and_footer(path):
     page = client.get(path).text
     assert 'href="/queue"' in page and 'href="/how-it-works"' in page and 'href="/evals"' in page
+    assert "Broker desk" in page and "How it's built" in html.unescape(page)
+    assert 'class="docket"' in page and "brand-mark" not in page       # our own mark, no "QR" pill
+    assert "Demo · fictional businesses and carriers · nothing is bound" in page
+    assert 'id="hood-toggle"' in page
     assert 'Built by <a href="https://ramiyer.tech">Ram Iyer</a>' in page
     assert 'href="https://github.com/iyerbrah/QuoteRunner"' in page
-    assert "portfolio demo" in page and "please don't upload real documents" in html.unescape(page)
+    assert "please don't upload real documents" in html.unescape(page).lower()
 
 
 def test_the_home_page_is_the_broker_desk():

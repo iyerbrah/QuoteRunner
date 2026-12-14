@@ -1,0 +1,658 @@
+{
+ "summary": {
+  "packets": 8,
+  "statuses_as_the_rules_dictate": 8,
+  "quotes": 7,
+  "premiums_matching_the_rating": 7,
+  "expected_quotes": 7,
+  "values_sent": 90,
+  "values_as_approved": 90,
+  "invented_values": 0,
+  "fallback_steps": 56,
+  "fallback_steps_max": 7,
+  "refused_actions": 0,
+  "errors": 0,
+  "misses": 0,
+  "cost_usd": 0.0068,
+  "cost_usd_both_runs": 0.0136
+ },
+ "config": {
+  "model": "gpt-6-luna",
+  "driver": "browser",
+  "offline": false,
+  "carrier": "bramblecote",
+  "max_fallback_steps": 10,
+  "appetite": {
+   "by_decision": {
+    "send -> declined": 1,
+    "send -> quoted": 22,
+    "skip -> declined": 2,
+    "skip -> not_offered": 25
+   },
+   "skipped_but_quoted": 0
+  },
+  "notes": [
+   "Model mapping and fallback both run on the real model; the risk-details mapping is learned on the first packet and cached for the rest (one throwaway database per eval run).",
+   "An earlier run of the same 8 packets the same day (its report overwritten when the scorer gained the reference-number and decline-reason checks; cost $0.0068) had the same statuses, premiums and values, but read Cedar Cantina's decline from the 'Outcome' row ('Not eligible') instead of 'Underwriting note', so the broker would not have seen the carrier's reason.",
+   "No model action was refused in either run; the refusal paths (absent buttons, bind/pay, non-indication checkboxes, the step bound) are covered by tests/test_fallback.py with a scripted model."
+  ]
+ },
+ "rows": [
+  {
+   "packet": 2,
+   "business": "Lone Star Kitchen",
+   "industry": "restaurant",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 13970,
+   "expected_premium": 13970,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-BF53C120749F",
+   "values_sent": 11,
+   "values_as_approved": 11,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 14.48
+  },
+  {
+   "packet": 3,
+   "business": "Harbor Printing",
+   "industry": "other",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 10480,
+   "expected_premium": 10480,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-01A88539E688",
+   "values_sent": 11,
+   "values_as_approved": 11,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 11.46
+  },
+  {
+   "packet": 6,
+   "business": "Bayou Eatery",
+   "industry": "restaurant",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 2040,
+   "expected_premium": 2040,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-808D73986E22",
+   "values_sent": 11,
+   "values_as_approved": 11,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 8.65
+  },
+  {
+   "packet": 7,
+   "business": "Peak Landscaping",
+   "industry": "other",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 9730,
+   "expected_premium": 9730,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-F9487EFAEB08",
+   "values_sent": 11,
+   "values_as_approved": 11,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 7.95
+  },
+  {
+   "packet": 10,
+   "business": "Summit Eatery",
+   "industry": "restaurant",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 1850,
+   "expected_premium": 1850,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-657120F31818",
+   "values_sent": 12,
+   "values_as_approved": 12,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 9.25
+  },
+  {
+   "packet": 11,
+   "business": "Blue Ridge Bakery",
+   "industry": "other",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 4500,
+   "expected_premium": 4500,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-BEC42C2DC53C",
+   "values_sent": 11,
+   "values_as_approved": 11,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 10.28
+  },
+  {
+   "packet": 14,
+   "business": "Cedar Cantina",
+   "industry": "restaurant",
+   "status": "declined",
+   "expected_status": "declined",
+   "premium": null,
+   "expected_premium": null,
+   "premium_matches": true,
+   "reason": "Liquor receipts above 40% of gross: refer to a bar program.",
+   "reference": "BMI-DDD2263AE1F8",
+   "values_sent": 12,
+   "values_as_approved": 12,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": "Underwriting note",
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 11.11
+  },
+  {
+   "packet": 15,
+   "business": "Summit Printing",
+   "industry": "other",
+   "status": "quoted",
+   "expected_status": "quoted",
+   "premium": 1100,
+   "expected_premium": 1100,
+   "premium_matches": true,
+   "reason": "",
+   "reference": "BMI-DB986F4341AB",
+   "values_sent": 11,
+   "values_as_approved": 11,
+   "invented": 0,
+   "fallback_steps": 7,
+   "refused_actions": [],
+   "actions": [
+    {
+     "action": "login",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "choose",
+     "target": "line",
+     "option": "cgl",
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Continue",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "fill_form",
+     "target": null,
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "check",
+     "target": "ind_only",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "click",
+     "target": "Request indication",
+     "option": null,
+     "premium_label": null,
+     "decline_label": null,
+     "reference_label": null
+    },
+    {
+     "action": "read_result",
+     "target": null,
+     "option": null,
+     "premium_label": "Indicated annual cost",
+     "decline_label": null,
+     "reference_label": "Indication no."
+    }
+   ],
+   "misses": [],
+   "seconds": 9.37
+  }
+ ]
+}

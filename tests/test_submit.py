@@ -194,3 +194,8 @@ def test_consensus_keeps_only_what_most_samples_agree_on():
 def test_consensus_drops_a_field_the_samples_disagree_on():
     samples = [{"x": submit.FieldMap(portal_field="x", source=src)} for src in ("num_employees", "num_vehicles", None)]
     assert submit.consensus(samples) == {}
+
+
+def test_the_mapping_call_says_what_it_is_for_so_ops_can_attribute_its_cost(wiring):
+    submit.get_mapping("granite", CARRIERS["granite"].page_fields(1))
+    assert wiring.calls and all(c["purpose"] == "map_fields" for c in wiring.calls)

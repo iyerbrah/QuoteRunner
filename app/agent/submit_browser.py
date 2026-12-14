@@ -19,6 +19,10 @@ Per carrier (in parallel, at most config.PORTAL_PARALLEL browsers at once):
 The loop doesn't care how pages are fetched: PlaywrightDriver drives headless
 Chromium (production and the evals); HttpDriver posts the same forms over
 HTTP (unit tests, where a browser would only make them slow).
+
+Every step can also be reported to a live feed (feed=, see app/agent/run_feed.py)
+so the broker can watch the run: sign-ins, pages (with a screenshot), the field
+mapping's decisions (names only), recoveries, retries, questions and results.
 """
 
 import re
@@ -32,6 +36,7 @@ from typing import Callable, Optional
 from app import config, llm, tracing
 from app.agent.submit import (FieldMap, Payload, QuoteResult, apply_transform, build_payload, date_format,
                               get_mapping, read_form)
+from app.agent import fallback
 from app.carriers import CARRIERS
 
 MAX_LOGINS = 3
@@ -53,6 +58,49 @@ class Driver:
     def goto(self, path: str) -> PageState: ...
     def submit(self, values: dict[str, str]) -> PageState: ...
     def close(self) -> None: ...
+
+    def screenshot(self) -> Optional[bytes]:
+        """A JPEG of the page as the agent sees it, for the live feed. None: this driver can't."""
+        return None
+
+
+# The live feed: feed(carrier, kind, text, status=None, shot_bytes=None). app.agent.run_feed.Feed is one.
+Feed = Callable[..., None]
+
+
+def say(feed: Optional[Feed], slug: str, kind: str, text: str, status: Optional[str] = None,
+        driver: Optional[Driver] = None) -> None:
+    """Report one step to the live feed, with a screenshot of the page when a driver is given."""
+    if feed is None:
+        return
+    shot = None
+    if driver is not None:
+        try:
+            shot = driver.screenshot()
+        except Exception:       # a missing picture never stops a run
+            shot = None
+    feed(slug, kind, text, status=status, shot_bytes=shot)
+
+
+def page_label(page: PageState) -> str:
+    """'Page 2 of 3', from the page's address and its list of steps (the last step is Review)."""
+    number = page.url.split("?")[0].rsplit("/", 1)[-1]
+    steps = re.search(r'<ol class="steps".*?</ol>', page.html, re.S)
+    total = steps.group(0).count("<li") - 1 if steps else 0
+    if number.isdigit() and total >= int(number):
+        return f"Page {number} of {total}"
+    return f"Page {number}" if number.isdigit() else "A form page"
+
+
+def result_text(result: QuoteResult) -> str:
+    """One line for the feed: what the carrier answered."""
+    if result.status == "quoted":
+        premium = f"${result.premium:,} a year" if result.premium else "a premium"
+        deductible = f", ${result.deductible:,} deductible" if result.deductible else ""
+        return f"Quoted {premium}{deductible}."
+    if result.status == "declined":
+        return f"Declined: {result.reason}" if result.reason else "Declined."
+    return result.reason or result.status.replace("_", " ").capitalize() + "."
 
 
 # ---------------------------------------------------------------------------
@@ -159,17 +207,21 @@ def deductible_retry(result: QuoteResult, answers: dict, allowed_max: Optional[i
 
 
 def submit_to_carrier(slug: str, answers: dict, driver: Driver, retry_deductible_max: Optional[int] = None,
-                      session_id: Optional[str] = None) -> QuoteResult:
+                      session_id: Optional[str] = None, feed: Optional[Feed] = None) -> QuoteResult:
     carrier, start = CARRIERS[slug], time.perf_counter()
     result = QuoteResult(carrier=slug, carrier_name=carrier.name, status="error")
+    say(feed, slug, "start", f"Opening {carrier.name}'s portal.")
     try:
-        run(slug, dict(answers), driver, result, session_id)
+        run(slug, dict(answers), driver, result, session_id, feed)
         retry_with = deductible_retry(result, answers, retry_deductible_max) if result.status == "declined" else None
         if retry_with:
             first = result.model_copy()
+            say(feed, slug, "retry", f"Declined at a ${first.deductible or answers.get('deductible', 0):,} "
+                                     f"deductible. Trying again with ${retry_with:,}, within the "
+                                     f"${retry_deductible_max:,} you approved.")
             result = QuoteResult(carrier=slug, carrier_name=carrier.name, status="error")
             started = time.perf_counter()
-            run(slug, {**answers, "deductible": retry_with}, driver, result, session_id)
+            run(slug, {**answers, "deductible": retry_with}, driver, result, session_id, feed)
             result.retried = (f"Declined at a ${first.deductible or answers.get('deductible', 0):,} deductible "
                               f"({first.reason}); resubmitted with ${retry_with:,}, within the approved "
                               f"${retry_deductible_max:,}.")
@@ -179,17 +231,21 @@ def submit_to_carrier(slug: str, answers: dict, driver: Driver, retry_deductible
         raise
     except Exception as e:  # one broken portal must not stop the others
         result.status = "error"
-        result.reason = f"The portal didn't respond as expected ({type(e).__name__})."
+        result.reason = "The portal didn't respond as expected, so the agent stopped on this carrier."
         tracing.log_portal_step(slug, "error", start, ok=False, error=f"{type(e).__name__}: {e}")
     result.seconds = round(time.perf_counter() - start, 2)
+    say(feed, slug, "result", result_text(result), status=result.status,
+        driver=driver if result.status in ("quoted", "declined") else None)
     return result
 
 
-def run(slug: str, answers: dict, driver: Driver, result: QuoteResult, session_id: Optional[str]) -> None:
+def run(slug: str, answers: dict, driver: Driver, result: QuoteResult, session_id: Optional[str],
+        feed: Optional[Feed] = None) -> None:
     started = time.perf_counter()
     page = driver.goto(f"/portals/{slug}/quote/new")
     logins = unavailable = 0
     fixed: set[str] = set()
+    shown: set[str] = set()         # form pages already reported to the feed
     for _ in range(MAX_STEPS):
         kind = page_kind(page)
         if kind == "login":
@@ -198,6 +254,9 @@ def run(slug: str, answers: dict, driver: Driver, result: QuoteResult, session_i
                 raise RuntimeError("could not stay signed in")
             if logins > 1:
                 result.recovered.append("Signed in again after the portal ended the session")
+                say(feed, slug, "recover", "The portal ended the session. Signed in again.")
+            else:
+                say(feed, slug, "login", "Signed in with the agency's portal login.")
             page = driver.submit({"agency_code": config.PORTAL_AGENCY_CODE, "password": config.PORTAL_PASSWORD})
             tracing.log_portal_step(slug, "login", started, attempts=logins)
         elif kind == "unavailable":
@@ -205,12 +264,21 @@ def run(slug: str, answers: dict, driver: Driver, result: QuoteResult, session_i
             if unavailable > MAX_UNAVAILABLE_RETRIES:
                 raise RuntimeError("the portal kept failing (503)")
             result.recovered.append("Submitted a page again after a temporary error (503)")
+            say(feed, slug, "recover", "The portal returned an error (503). Tried again.")
             tracing.log_portal_step(slug, "503", started, ok=False, error="503 Service Unavailable")
             page = driver.goto(page.url)
         elif kind == "form":
             page_started = time.perf_counter()
             fields = read_form(page.html)
+            first_look = page.url not in shown
+            if first_look:
+                shown.add(page.url)
+                say(feed, slug, "page", page_label(page), driver=driver)
             mapping = get_mapping(slug, fields, session_id)
+            if first_look:
+                for f in fields:      # the mapping's decisions: names only, never values
+                    if mapping.get(f.name) and mapping[f.name].source:
+                        say(feed, slug, "map", f"{f.label} → {mapping[f.name].source}")
             payload = build_payload(mapping, fields, answers, earlier=result.sent)
             if payload.unmatched:
                 result.status = "not_offered"
@@ -221,23 +289,33 @@ def run(slug: str, answers: dict, driver: Driver, result: QuoteResult, session_i
                 result.missing = [text for _, text in payload.missing]
                 result.missing_fields = [ours for ours, _ in payload.missing if ours]
                 result.reason = f"{CARRIERS[slug].name} needs: {', '.join(result.missing)}."
+                say(feed, slug, "question", result.reason, status="needs_info")
                 return
             errors = read_pairs(page.html).errors
             if errors and page.status == 422:
                 payload = fix_formats(errors, fields, mapping, payload, answers, fixed)
+                names = {f.name: f.label for f in fields}
+                say(feed, slug, "recover", "The portal didn't accept the format of "
+                    f"{', '.join(names.get(n, n) for n in errors)}. Sent the same value written another way.")
+            else:
+                say(feed, slug, "fill", f"Filled {len(payload.values)} fields from the approved application.")
             result.sent.update(payload.values)
             result.sources.update(payload.sources)
             here = page.url
             page = driver.submit(payload.values)
             tracing.log_portal_step(slug, f"page {here.rsplit('/', 1)[-1]}", page_started, ok=page.status != 422)
         elif kind == "confirm":
+            say(feed, slug, "page", "Review page: ticked the confirmation and submitted.", driver=driver)
             page = driver.submit({"attest": "yes"})
         elif kind == "result":
             read_result(page.html, result)
             tracing.log_portal_step(slug, "submit", started, ok=True)
             return
-        else:
-            raise RuntimeError(f"unexpected page at {page.url}")
+        else:   # a page this loop doesn't recognise: the bounded model fallback picks one checked action
+            page = fallback.step(slug, page, driver, answers, result, session_id,
+                                 report=lambda text: say(feed, slug, "fallback", text, driver=driver))
+            if page is None:      # finished there: a result read, info needed, or a broker needed
+                return
     raise RuntimeError("too many steps")
 
 
@@ -259,12 +337,13 @@ def fix_formats(errors: dict, fields, mapping, payload: Payload, answers: dict, 
 
 def submit_all(slugs: list[str], answers: dict, make_driver: Callable[[], Driver],
                retry_deductible_max: Optional[int] = None, session_id: Optional[str] = None,
-               on_result: Optional[Callable[[QuoteResult], None]] = None) -> list[QuoteResult]:
+               on_result: Optional[Callable[[QuoteResult], None]] = None,
+               feed: Optional[Feed] = None) -> list[QuoteResult]:
     """Submit to each carrier, a few at once, each in its own browser context."""
     def one(slug):
         driver = make_driver()
         try:
-            r = submit_to_carrier(slug, answers, driver, retry_deductible_max, session_id)
+            r = submit_to_carrier(slug, answers, driver, retry_deductible_max, session_id, feed)
         finally:
             driver.close()
         if on_result:
@@ -316,7 +395,8 @@ class PlaywrightDriver(Driver):
         from playwright.sync_api import sync_playwright
         self.playwright = sync_playwright().start()
         self.browser = self.playwright.chromium.launch(headless=True, executable_path=config.CHROMIUM_PATH)
-        self.context = self.browser.new_context(base_url=base_url or config.PORTAL_BASE_URL)
+        self.context = self.browser.new_context(base_url=base_url or config.PORTAL_BASE_URL,
+                                                viewport={"width": 1024, "height": 768})
         self.context.set_default_timeout(config.PORTAL_TIMEOUT_MS)
         self.page = self.context.new_page()
         self.last_status = 200
@@ -357,6 +437,9 @@ class PlaywrightDriver(Driver):
             # The page's own checks stopped the submit: its inline errors are on the page now.
             self.last_status = 422
         return self._state()
+
+    def screenshot(self) -> Optional[bytes]:
+        return self.page.screenshot(type="jpeg", quality=50)
 
     def close(self) -> None:
         self.context.close()

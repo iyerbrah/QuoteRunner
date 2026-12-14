@@ -81,6 +81,69 @@
   </section>
   {% endif %}
 
+  {% set u = h.unseen.summary if h.unseen else none %}
+  {% if u %}
+  <section class="block" aria-labelledby="unseen-h">
+    <h2 id="unseen-h">A portal the agent has never seen (E6)</h2>
+    <p class="sub">{{ u.packets }} packets through {{ h.unseen.config.carrier | title }}, a sixth carrier whose portal has no
+      field map and no page handler: the model reads each page and proposes the next step, code checks it, and the
+      fallback stops after {{ h.unseen.config.max_fallback_steps }} steps. Model <span class="mono">{{ h.unseen.config.model }}</span>.</p>
+    <div class="grid c4">
+      <div class="card stat {% if u.invented_values %}bad{% endif %}"><div class="n">{{ u.invented_values }}</div><div class="d">invented values sent</div>
+        <div class="s">{{ u.values_as_approved }} of {{ u.values_sent }} values reached the portal as approved</div></div>
+      <div class="card stat"><div class="n">{{ u.statuses_as_the_rules_dictate }}/{{ u.packets }}</div><div class="d">outcomes as the carrier's rules dictate</div>
+        <div class="s">{{ u.quotes }} of {{ u.expected_quotes }} expected quotes · {{ u.premiums_matching_the_rating }} premiums match the rating</div></div>
+      <div class="card stat {% if u.misses or u.errors %}warn{% endif %}"><div class="n">{{ u.misses }}</div><div class="d">misses</div>
+        <div class="s">{{ u.errors }} errors · {{ u.refused_actions }} model actions refused by code</div></div>
+      <div class="card stat"><div class="n">{{ u.fallback_steps_max }}</div><div class="d">most fallback steps on one packet</div>
+        <div class="s">{{ u.fallback_steps }} in all · ${{ "%.4f" | format(u.cost_usd) }} for the run</div></div>
+    </div>
+    {% if h.unseen.config.notes %}<ul class="eval-notes">{% for n in h.unseen.config.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% endif %}
+
+  {% set adv = latest_report("advice") %}
+  {% if adv %}
+  {% set av = adv.summary %}
+  <section class="block" aria-labelledby="advice-h">
+    <h2 id="advice-h">The broker memo (advice eval)</h2>
+    <p class="sub">The memo's flags and recommendation are plain Python rules. {{ av.cases }} cases with the flags a broker
+      would expect written down first; {{ av.n_expected }} expected flags in all. No model involved.</p>
+    <div class="grid c4">
+      <div class="card stat"><div class="n">{{ av.true_positives }}/{{ av.n_expected }}</div><div class="d">expected flags raised</div>
+        <div class="s">recall {{ av.recall | pct }} · {{ av.missed | length }} missed</div></div>
+      <div class="card stat"><div class="n">{{ av.precision | pct }}</div><div class="d">of raised flags expected</div>
+        <div class="s">{{ av.n_got }} raised · {{ av.extra | length }} extra</div></div>
+      <div class="card stat"><div class="n">{{ av.recommendations_correct }}/{{ av.cases }}</div><div class="d">recommendations as expected</div>
+        <div class="s">{{ adv.cases | map(attribute="title") | join(", ") }}</div></div>
+    </div>
+    {% if adv.limitations %}<p class="sub" style="margin-top:12px">What this doesn't show:</p>
+    <ul class="eval-notes">{% for n in adv.limitations %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% endif %}
+
+  {% set oc = latest_report("owner-cases") %}
+  {% if oc %}
+  <section class="block" aria-labelledby="owner-cases-h">
+    <h2 id="owner-cases-h">Tricky owner answers</h2>
+    <p class="sub">{{ oc.summary.cases }} hand-written owner answers that are easy to get wrong (a yes that is really a no, a
+      number with a catch), each with the value to record or the follow-up to ask. Agent model
+      <span class="mono">{{ oc.config.models.agent }}</span>.</p>
+    <div class="grid c4">
+      <div class="card stat {% if oc.summary.failed %}warn{% endif %}"><div class="n">{{ oc.summary.passed }}/{{ oc.summary.cases }}</div><div class="d">handled as expected</div>
+        <div class="s">{{ oc.summary.pass_rate | pct }} · ${{ "%.4f" | format(oc.summary.cost_agent_usd) }} for the run</div></div>
+    </div>
+    {% set misses = oc.results | rejectattr("passed") | list %}
+    {% if misses %}
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th>Missed case</th><th>The owner said</th><th>Field</th><th>What went wrong</th></tr></thead>
+      <tbody>{% for r in misses %}<tr><td class="mono">{{ r.case }}</td><td>“{{ r.says }}”</td><td>{{ r.field | label }}</td>
+        <td>{{ r.problem or r.error }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
   {% if h.selection %}
   <section class="block" aria-labelledby="model-h">
     <h2 id="model-h">Which model, and why</h2>

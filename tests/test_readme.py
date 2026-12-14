@@ -109,3 +109,45 @@ def test_test_count_in_the_readme_is_current():
                          capture_output=True, text=True).stdout
     count = int(re.search(r"(\d+) tests? collected", out).group(1))
     assert f"{count} tests" in README
+
+
+def test_the_architecture_diagram_is_the_one_the_site_shows():
+    assert "](docs/architecture.svg)" in README
+    from app.routes import pages
+    assert pages.ARCHITECTURE == ROOT / "docs" / "architecture.svg"
+
+
+def sprint_row(report: str) -> str:
+    section = README.split("### New this sprint", 1)[1].split("\n### ", 1)[0]
+    return next(line for line in section.splitlines() if f"(evals/reports/{report})" in line)
+
+
+def test_owner_chat_cases_match_the_report():
+    s = load("owner-cases-1.json")["summary"]
+    line = sprint_row("owner-cases-1.json")
+    assert f"**{s['passed']} of {s['cases']}** passed" in line
+    assert f"**${s['cost_agent_usd']:.4f}**" in line
+    for case in s["failed"]:          # every miss is quoted in the README, in the owner's words
+        says = next(r["says"] for r in load("owner-cases-1.json")["results"] if r["case"] == case)
+        assert f'"{says}"' in README, case
+    from app import config
+    assert load("owner-cases-1.json")["config"]["models"]["customer_sim"] == config.SIM_MODEL
+    assert f"`{config.SIM_MODEL}`" in README and config.SIM_MODEL != config.PRODUCTION_MODEL
+
+
+def test_advice_memo_matches_the_report():
+    s = load("advice-1.json")["summary"]
+    line = sprint_row("advice-1.json")
+    assert f"**{s['true_positives']} of {s['n_expected']}** expected flags raised" in line
+    assert f"**{len(s['extra'])}** extra" in line
+    assert f"**{s['recommendations_correct']} of {s['cases']}** cases" in line
+
+
+def test_unseen_portal_matches_the_report():
+    s = load("unseen-1.json")["summary"]
+    line = sprint_row("unseen-1.json")
+    assert f"**{s['statuses_as_the_rules_dictate']} of {s['packets']}** outcomes" in line
+    assert f"**{s['premiums_matching_the_rating']} of {s['expected_quotes']}** premiums" in line
+    assert f"**{s['values_as_approved']} of {s['values_sent']}** values as approved" in line
+    assert f"**{s['invented_values']}** invented" in line and f"**{s['refused_actions']}** steps refused" in line
+    assert f"**${s['cost_usd']:.4f}**" in line

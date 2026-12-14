@@ -10,21 +10,26 @@
   {%- endif %}
 {% endfor %}</div>{% endif %}
 {%- endmacro %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
+{% set memo = memo_for(s.id) %}
 {% set can_edit = s.status not in ("submitting", "quoted", "declined", "partial", "error") %}
 <div class="wrap" id="submission" data-id="{{ s.id }}">
   <div class="page-head">
     <div>
       <p class="eyebrow"><a href="/queue">Broker desk</a> / submission</p>
       <h1>{{ s.name }}</h1>
-      <p><span class="badge" data-s="{{ s.status }}">{{ s.status | replace("_", " ") }}</span>
+      <p><span class="badge" data-s="{{ s.status }}">{{ s.status | status }}</span>
         <span class="muted">{{ s.counts.cited }} values with a source · {{ s.counts.conflicts }} conflict{{ "s" if s.counts.conflicts != 1 }} · {{ s.counts.gaps }} gap{{ "s" if s.counts.gaps != 1 }}</span></p>
     </div>
     <div class="actions">
       <a class="btn ghost sm" href="/submissions/{{ s.id }}/application.pdf">Application PDF</a>
       {% if s.quoted %}<a class="btn ghost sm" href="/submissions/{{ s.id }}/compare">Compare {{ s.quoted }} quote{{ "s" if s.quoted != 1 }}</a>{% endif %}
+      {% if memo %}<a class="btn ghost sm" href="/submissions/{{ s.id }}/proposal.pdf" data-proposal-link {% if not memo.approved %}hidden{% endif %}>Client proposal</a>{% endif %}
       {% if s.approved %}
-      <span class="notice ok">Approved by the broker.</span>
+      {% set approval = s.events | selectattr("action", "equalto", "approved") | first %}
+      {% set approved_at = approval.at | hhmm if approval else "" %}
+      <span class="notice ok">Approved by you{% if approved_at %} at <time class="mono" datetime="{{ approval.at | iso_utc }}">{{ approved_at }}</time> UTC{% endif %}. Nothing goes to a carrier before this.</span>
       {% else %}
       <button class="btn go" id="approve" type="button" {% if s.blockers %}disabled{% endif %}>Approve application</button>
       {% endif %}
@@ -32,6 +37,12 @@
   </div>
 
   <p id="failed" class="notice bad" role="alert" hidden></p>
+
+  {% if s.document_errors %}
+  <div class="notice warn" role="status">
+    {% for d in s.document_errors %}<p><strong>Couldn't read {{ d.document }}.</strong> {{ d.message | friendly }}</p>{% endfor %}
+  </div>
+  {% endif %}
 
   {% if s.blockers and not s.approved %}
   <div class="notice warn">
@@ -45,17 +56,23 @@
     {% if s.owner.done %}
     The owner answered the follow-up questions. <a href="{{ s.owner.url }}">See the conversation</a>.
     {% else %}
-    <strong>Ask the owner</strong> for {{ s.owner.questions | join(", ") | lower }}. Send them this link:
+    <strong>Ask the owner</strong> for {{ s.owner.questions | join(", ") | lower }}. Send them this link; their answers come back here with a source:
     <a class="mono" style="overflow-wrap:anywhere" href="{{ s.owner.url }}" target="_blank" rel="noopener">{{ request.url.scheme }}://{{ request.url.netloc }}{{ s.owner.url }}</a>
-    <span class="muted">(open it to play the owner)</span>
     {% endif %}
   </div>
   {% endif %}
 
+  <div class="desk-grid{% if memo %} has-memo{% endif %}">
+  <div class="desk-main">
   {% if s.approved %}
   <section class="card block" id="carriers" aria-labelledby="carriers-title" data-status="{{ s.status }}">
     <div class="section-title"><h3 id="carriers-title">Carriers</h3>
-      <span class="muted" style="font-size:13px">Appetite is checked against each carrier's published guide. Change the picks if you know better.</span></div>
+      <span class="muted" style="font-size:13px">Picked by each carrier's published appetite. Add or drop any before you submit.</span></div>
+    {% if s.status == "submitting" %}
+    <p class="notice" style="margin-bottom:12px">The agent is working the carrier portals now. <a href="/submissions/{{ s.id }}/run">Watch the run</a>.</p>
+    {% elif s.status in ("quoted", "declined", "partial", "error") %}
+    <p class="muted" style="font-size:13.5px;margin-bottom:10px"><a href="/submissions/{{ s.id }}/run">See how the last run went</a>, portal by portal.</p>
+    {% endif %}
     <form id="carrier-form">
       <div class="table-wrap">
         <table class="carriers">
@@ -66,20 +83,20 @@
               <td><input type="checkbox" name="carrier" value="{{ c.slug }}" aria-label="Send to {{ c.name }}"
                          {% if c.chosen %}checked{% endif %} {% if not s.can_submit %}disabled{% endif %}></td>
               <td><strong>{{ c.name }}</strong><div class="muted" style="font-size:13px">{{ c.kind }}</div></td>
-              <td>{% if c.decision %}<span class="badge" data-s="{{ c.decision }}">{{ c.decision }}</span>{% endif %}
+              <td>{% if c.decision %}<span class="badge" data-s="{{ c.decision }}">{{ c.decision | status }}</span>{% endif %}
                 {% for r in c.reasons %}<div class="muted" style="font-size:13px">{{ r }}</div>{% endfor %}</td>
               <td class="result">
                 {% set q = c.result %}
                 {% if q %}
-                  <span class="badge" data-s="{{ q.status }}">{{ q.status | replace("_", " ") }}</span>
+                  <span class="badge" data-s="{{ q.status }}">{{ q.status | status }}</span>
                   {% if q.status == "quoted" %}
                     <div><strong>${{ "{:,}".format(q.premium) }}</strong> a year · {{ q.reference }}</div>
                     <div class="muted" style="font-size:13px">${{ "{:,}".format(q.limit_per_occurrence or 0) }} / ${{ "{:,}".format(q.limit_aggregate or 0) }} · ${{ "{:,}".format(q.deductible or 0) }} deductible · valid until {{ q.expires_on }}</div>
                     {% for n in q.notes %}<div class="muted" style="font-size:13px">{{ n }}</div>{% endfor %}
-                  {% elif q.reason %}<div style="font-size:14px">{{ q.reason }}</div>{% endif %}
-                  {% if q.retried %}<div class="muted" style="font-size:13px">{{ q.retried }}</div>{% endif %}
+                  {% elif q.reason %}<div style="font-size:14px">{{ q.reason | friendly }}</div>{% endif %}
+                  {% if q.retried %}<div class="muted" style="font-size:13px">{{ q.retried | friendly }}</div>{% endif %}
                   {% for r in q.recovered %}<div class="muted" style="font-size:13px">↺ {{ r }}</div>{% endfor %}
-                {% elif s.status == "submitting" and c.chosen %}<span class="badge" data-s="submitting">working…</span>
+                {% elif s.status == "submitting" and c.chosen %}<span class="badge" data-s="working">Working</span>
                 {% endif %}
               </td>
             </tr>
@@ -87,13 +104,14 @@
           </tbody>
         </table>
       </div>
+      {% include "_followup.html" ignore missing %}
       {% set m = s.metrics %}
       {% if m.end_to_end_minutes is not none %}
       <div class="metrics" style="margin-top:12px">
         <div class="stat"><div class="n">{{ m.end_to_end_minutes }}</div><div class="s">minutes, documents in to quotes back</div></div>
         <div class="stat"><div class="n">{{ m.agent_minutes }}</div><div class="s">of them the agent working</div></div>
         <div class="stat"><div class="n">{{ m.quotes }}/{{ m.carriers_sent }}</div><div class="s">carriers that received it quoted</div></div>
-        <div class="stat"><div class="n">${{ "%.4f" | format(m.cost_usd) }}</div><div class="s">model cost for this submission</div></div>
+        <div class="stat hood"><div class="n">${{ "%.4f" | format(m.cost_usd) }}</div><div class="s">model cost for this submission</div></div>
       </div>
       {% endif %}
       <div class="carrier-actions">
@@ -130,7 +148,7 @@
               </form>
               {% else %}
               <div class="valrow">
-                <span class="val">{{ f.value }}</span>
+                <span class="val">{% if f.field == "industry_category" and f.raw %}{{ f.raw | industry }}{% else %}{{ f.value }}{% endif %}</span>
                 {% if can_edit %}<span class="links">
                   <button class="link edit-btn" type="button" aria-label="{{ 'Set' if f.status in ('gap', 'unknown') else 'Edit' }} {{ f.label }}">{{ "Set" if f.status in ("gap", "unknown") else "Edit" }}</button>
                   {% if f.status == "gap" %}<button class="link unknown-btn" type="button">Mark unknown</button>{% endif %}
@@ -167,7 +185,7 @@
             <thead><tr><th>Date of loss</th><th>Claim</th><th>Status</th><th class="num">Incurred</th><th>Source</th></tr></thead>
             <tbody>
               {% for c in s.claims %}
-              <tr><td class="mono">{{ c.date_of_loss }}</td><td>{{ c.description }}</td><td>{{ c.status }}</td>
+              <tr><td class="mono">{{ c.date_of_loss }}</td><td>{{ c.description }}</td><td>{{ c.status | status }}</td>
                 <td class="num">{{ c.incurred }}</td><td>{{ chips([c.source]) }}</td></tr>
               {% endfor %}
             </tbody>
@@ -179,7 +197,7 @@
 
       {% if s.dropped %}
       <details class="card">
-        <summary>{{ s.dropped | length }} values the agent offered were dropped by the citation check</summary>
+        <summary>{{ s.dropped | length }} value{{ "s" if s.dropped | length != 1 }} left out: the quoted words weren't in the document, or didn't say it</summary>
         <ul style="margin-top:10px">
           {% for d in s.dropped %}
           <li><strong>{{ label(d.field) }}</strong>{% if d.value is not none %} = {{ d.value }}{% endif %}: {{ d.reason }}
@@ -202,14 +220,19 @@
       </div>
     </aside>
   </div>
+  </div>
+  {% if memo %}
+  <aside class="memo-col" aria-label="Broker memo">{% include "_memo.html" ignore missing %}</aside>
+  {% endif %}
+  </div>
   <section class="card block" aria-label="Audit trail">
     <div class="section-title"><h3>Audit trail</h3><span class="muted mono" style="font-size:12px">{{ s.events | length }} events</span></div>
     <ul class="timeline">
       {% for e in s.events %}
-      <li><time datetime="{{ e.at }}Z">{{ e.at[11:16] }}</time>
-        <div><span class="who">{{ e.actor }}</span>{{ e.action }}{% if e.field %} <strong>{{ e.field }}</strong>{% endif %}
+      <li><time datetime="{{ e.at | iso_utc }}">{{ e.at[11:16] }}</time>
+        <div><span class="who">{{ e.actor | actor }}</span>{{ e.action }}{% if e.field %} <strong>{{ e.field }}</strong>{% endif %}
           {% if e.old or e.new %}<span class="mono">{% if e.old %}{{ e.old }} → {% endif %}{{ e.new or "" }}</span>{% endif %}
-          {% if e.detail %}<div class="muted" style="font-size:13px">{{ e.detail }}</div>{% endif %}</div></li>
+          {% if e.detail %}<div class="muted" style="font-size:13px">{{ e.detail | friendly }}</div>{% endif %}</div></li>
       {% endfor %}
     </ul>
   </section>

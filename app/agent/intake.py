@@ -26,21 +26,24 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ValidationError
 
 from app import llm
-from app.agent.questions import (ACORD_QUESTIONS, BASE_QUESTIONS, INDUSTRY_QUESTIONS, MONEY_FIELDS, PRIORITY,
-                                 Question, applicable_industry_questions,
-                                 industry_categories, next_question, validate_answer)
+from app.agent.questions import (ACORD_QUESTIONS, BASE_QUESTIONS, DETAILS, INDUSTRY_QUESTIONS, MONEY_FIELDS,
+                                 PRIORITY, Question, applicable_industry_questions,
+                                 industry_categories, next_question, validate_answer, validate_detail)
 from app.agent.rules import recommend_coverage, risk_flags
 from app.agent.schema import BASE_FIELD_GROUP, GROUPS, US_STATES, Submission, validate_base_field
 
 GREETING = ("Hi! I'll help you put together a business insurance application. "
             "Tell me about your business in a sentence or two: what you do, where, and how big.")
-DONE_MESSAGE = ("Thanks, your application is complete. Press “Get quotes from 3 carriers” and "
-                "I'll send it to each carrier's portal.")
+OWNER_DONE = ("Thanks, that's everything. I've sent your answers to your broker, who will review the "
+              "application before it goes to any insurer.")
 # How many recent chat messages each LLM call sees. Extraction sees only the
 # last question and the customer's answer: with more, the model re-extracts
 # the whole conversation and can resurrect or overwrite old answers.
 EXTRACT_CONTEXT = 2
 REPLY_CONTEXT = 4
+# A yes/no or choice answer that stays unclear after this many tries is marked
+# unknown for the broker to settle: the agent asks again, it never guesses.
+MAX_UNCLEAR = 2
 
 
 # ---------------------------------------------------------------------------
@@ -57,8 +60,11 @@ class IntakeState(BaseModel):
     questions_asked: int = 0
     messages: list[dict] = []         # [{"role": "user" | "assistant", "content": ...}]
     quotes: list[dict] = []           # carrier results, once the customer asks for quotes
-    done_message: str = DONE_MESSAGE  # what we say once they confirm the summary
+    done_message: str = OWNER_DONE  # what we say once they confirm the summary
     not_in_summary: list[str] = []    # fields someone else confirms (e.g. the documents' values)
+    details: dict[str, str] = {}      # volunteered details, e.g. {"delivery_method": "third-party apps"}
+    unclear: dict[str, int] = {}      # yes/no or choice fields -> how many answers were unclear
+    follow_up: Optional[str] = None   # the field whose answer was unclear this turn: ask again
 
 
 def new_state() -> IntakeState:
@@ -129,6 +135,17 @@ Rules:
   "my accountant would know"), list the field in unknown_fields and leave it
   out of values.
 - A plain "no", "none" or "zero" IS an answer (false or 0), not unknown.
+- Yes/no questions: record true or false only when the reply clearly answers
+  the question as asked. If it is mixed, conditional, or leaves it open
+  ("kind of", "depends what you mean", "does that count?"), record your best
+  reading in values AND list the field in uncertain_fields; the agent will
+  ask again rather than guess.
+- Something they used to do but stopped is false. Something they do on only
+  some days is still true.
+- offers_delivery means any delivery to customers: their own drivers OR
+  delivery apps (DoorDash, Uber Eats, Grubhub and the like). Customers
+  collecting orders themselves is not delivery. If they say who delivers,
+  also record delivery_method.
 - If the customer corrects an earlier answer, record the new value.
 - Numbers are plain integers: "1.2M" -> 1200000, "a dozen" -> 12.
 - industry_category: the closest category for what the business does, or
@@ -154,6 +171,8 @@ def extraction_tool() -> dict:
         for q in questions:
             schema = q.json_schema()
             properties[q.field] = {**schema, "description": f"({category} only) {schema['description']}"}
+    for detail in DETAILS.values():
+        properties[detail.field] = {"type": "string", "enum": list(detail.choices), "description": detail.describe}
 
     field_list = {"type": "array", "items": {"type": "string", "enum": all_fields()}}
     return {"type": "function", "function": {
@@ -224,8 +243,11 @@ def apply_extraction(state: IntakeState, ext: Extraction) -> list[str]:
     can_change = set(all_fields()) if state.last_asked == "summary" else just_asked(state)
     latest_message = state.messages[-1]["content"]
     rejected = []
+    state.follow_up = None
     for field in sorted(ext.values, key=lambda f: f != "industry_category"):
         value = ext.values[field]
+        if field in DETAILS:
+            continue   # recorded below, once we know the yes/no it belongs to
         if value is None or field in ext.unknown_fields or not belongs_to_business(field, state.answers):
             continue
         try:
@@ -250,12 +272,48 @@ def apply_extraction(state: IntakeState, ext: Extraction) -> list[str]:
         repeated = state.last_asked == "pending" and state.pending.get(field) == value
         if field in ext.uncertain_fields and is_number and not repeated:
             state.pending[field] = value       # held back until the customer confirms
+        elif field in ext.uncertain_fields and is_yes_no_or_choice(field):
+            mark_unclear(state, field)
         else:
             state.answers[field] = value
             state.pending.pop(field, None)
 
+    for field in ext.uncertain_fields:   # unclear, and the model offered no reading at all
+        if field not in ext.values and is_yes_no_or_choice(field):
+            mark_unclear(state, field)
+    record_details(state, ext, latest_message)
     drop_inapplicable(state)
     return rejected
+
+
+def mark_unclear(state: IntakeState, field: str) -> None:
+    """ "BYOB only" to "Do you serve alcohol?": not a clear yes or no. Never pick one: ask
+    again, and after MAX_UNCLEAR unclear answers leave it unknown for the broker."""
+    if field not in just_asked(state) or field in state.answers or field in state.unknown:
+        return
+    state.unclear[field] = state.unclear.get(field, 0) + 1
+    if state.unclear[field] >= MAX_UNCLEAR:
+        state.unknown.append(field)
+        state.follow_up = None
+    else:
+        state.follow_up = field
+
+
+def is_yes_no_or_choice(field: str) -> bool:
+    question = find_question(field)
+    return question is not None and question.type in ("bool", "choice")
+
+
+def record_details(state: IntakeState, ext: Extraction, message: str) -> None:
+    """Volunteered details ("through Swiggy-type apps"), kept only if the owner's own words support them."""
+    for field, detail in DETAILS.items():
+        value = ext.values.get(field)
+        if value is None or state.answers.get(detail.parent) is not True:
+            continue
+        try:
+            state.details[field] = validate_detail(detail, value, message)
+        except ValueError:
+            continue
 
 
 TEXT_FIELDS = {"description", "business_name"}
@@ -284,6 +342,7 @@ def drop_inapplicable(state: IntakeState) -> None:
         for field in [f for f in store if f not in allowed]:
             del store[field]
     state.unknown = [f for f in state.unknown if f in allowed]
+    state.details = {f: v for f, v in state.details.items() if state.answers.get(DETAILS[f].parent) is True}
 
 
 # ---------------------------------------------------------------------------
@@ -332,8 +391,15 @@ def next_reply(state: IntakeState, ext: Extraction, rejected: list[str], changed
         return summary_message(state, rejected)
 
     state.status, state.last_asked = "collecting", question.field
-    goal = f'Ask this question in your own words: "{question.ask}"'
-    return write_question(state, goal, rejected, question.ask, session_id)
+    if state.follow_up == question.field:
+        # Their answer didn't settle it: a follow-up, never a guess.
+        goal = (f'The customer\'s last answer to "{question.ask}" wasn\'t a clear yes or no. Ask one short '
+                f'follow-up that settles exactly that, without assuming either answer.')
+        fallback = f"Just so I get this right: {question.ask}"
+    else:
+        goal = f'Ask this question in your own words: "{question.ask}"'
+        fallback = question.ask
+    return write_question(state, goal, rejected, fallback, session_id)
 
 
 REPLY_PROMPT = """You are a friendly intake assistant for a US commercial insurance
@@ -359,6 +425,8 @@ def write_question(state: IntakeState, goal: str, rejected: list[str], fallback:
 
 def label(field: str) -> str:
     question = find_question(field)
+    if question is None and field in DETAILS:
+        return DETAILS[field].label
     return question.label if question else field
 
 
@@ -386,7 +454,10 @@ def summary_message(state: IntakeState, rejected: list[str]) -> str:
         if field == "industry_category" and state.answers.get(field) == "other":
             continue  # an internal label; "Industry: other" just confuses a bakery owner
         if field in state.answers:
-            lines.append(f"- {label(field)}: {format_value(field, state.answers[field])}")
+            extra = "; ".join(f"through {v}" if f == "delivery_method" else v
+                              for f, v in state.details.items() if DETAILS[f].parent == field)
+            lines.append(f"- {label(field)}: {format_value(field, state.answers[field])}"
+                         + (f" ({extra})" if extra else ""))
         elif field in state.unknown:
             lines.append(f"- {label(field)}: not known (a broker will follow up)")
     lines.append("")

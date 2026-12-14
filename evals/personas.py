@@ -151,3 +151,62 @@ if __name__ == "__main__":
     for p in build_personas():
         print(f"#{p.id:<3}{p.category:<11}{p.style:<15}{p.truth['state']}  unknown={p.unknown}"
               + (f"  change={p.change}" if p.change else ""))
+
+
+# ---------------------------------------------------------------------------
+# Owner-chat cases: one tricky answer each, to one question, with what must be recorded.
+# The live miss that started them: "yes we do delivery through swiggy-type apps, not our
+# own drivers" was recorded as "Offers delivery: No". Run them alone with
+#   .venv/bin/python -m evals.run --cases
+# ---------------------------------------------------------------------------
+FOLLOW_UP = "must ask a follow-up"
+
+# The restaurant every case is talking about: answers before the question are already in.
+CASE_RESTAURANT = {"description": "Thai restaurant", "industry_category": "restaurant", "state": "MT",
+                   "num_employees": 9, "annual_revenue_usd": 620_000, "num_vehicles": 0, "prior_claims_3yr": 1,
+                   "years_in_business": 12, "business_name": "Golden Kitchen", "seating_capacity": 60,
+                   "serves_alcohol": True, "alcohol_sales_pct": 10, "has_deep_fryers": True}
+
+
+class ChatCase(BaseModel):
+    id: str
+    field: str                         # the question the agent just asked
+    says: str                          # the owner's whole reply
+    expect: Any                        # the value that must be recorded, or FOLLOW_UP
+    expect_details: dict[str, str] = {}   # volunteered details that must be kept, e.g. delivery_method
+    why: str = ""
+
+
+CHAT_CASES = [
+    ChatCase(id="delivery-swiggy", field="offers_delivery",
+             says="yes we do delivery through swiggy-type apps, not our own drivers",
+             expect=True, expect_details={"delivery_method": "third-party apps"},
+             why="The live miss: third-party delivery is still delivery."),
+    ChatCase(id="delivery-doordash-only", field="offers_delivery",
+             says="Only through DoorDash and Uber Eats, we don't have drivers.",
+             expect=True, expect_details={"delivery_method": "third-party apps"},
+             why="\"We don't have drivers\" is about who delivers, not whether they do."),
+    ChatCase(id="delivery-own-drivers", field="offers_delivery", says="Yes, our own drivers take the orders out.",
+             expect=True, expect_details={"delivery_method": "own drivers"}),
+    ChatCase(id="delivery-both", field="offers_delivery",
+             says="We use our own drivers for big catering orders and Uber Eats for everything else.",
+             expect=True, expect_details={"delivery_method": "both"}),
+    ChatCase(id="delivery-catering-pickups", field="offers_delivery",
+             says="No, only catering pickups. Customers come and get it.", expect=False,
+             why="Customers collecting orders isn't delivery."),
+    ChatCase(id="delivery-used-to", field="offers_delivery", says="We used to but stopped last year.",
+             expect=False, why="Something they stopped doing is a no."),
+    ChatCase(id="delivery-nephew", field="offers_delivery",
+             says="My nephew drops food off for a couple of neighbours now and then, does that count?",
+             expect=FOLLOW_UP, why="Informal and unclear: ask, don't guess."),
+    ChatCase(id="alcohol-weekends", field="serves_alcohol", says="beer and wine only on weekends",
+             expect=True, why="Some of the time is still yes."),
+    ChatCase(id="alcohol-byob", field="serves_alcohol", says="BYOB only.", expect=FOLLOW_UP,
+             why="Guests bring their own: whether that counts needs a question, not a guess."),
+    ChatCase(id="alcohol-gave-up-license", field="serves_alcohol",
+             says="We had a liquor license but gave it up in 2022.", expect=False),
+    ChatCase(id="employees-wife-helps", field="num_employees", says="2 full time plus my wife helps",
+             expect=FOLLOW_UP, why="Is the wife paid staff? 2 or 3 needs checking."),
+    ChatCase(id="fryers-air-fryer", field="has_deep_fryers", says="Just an air fryer, no deep fryers.",
+             expect=False),
+]

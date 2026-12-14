@@ -14,12 +14,10 @@ headcount better than last year's dec page. The broker still approves it.
 
 from typing import Optional
 
-from app.agent.intake import IntakeState, handle_message
+from app.agent.intake import OWNER_DONE, IntakeState, handle_message
 from app.agent.questions import PRIORITY, applicable_industry_questions, next_question
 from app.agent.workflow import Source, SubmissionState, owner_gaps, set_answer
 
-OWNER_DONE = ("Thanks, that's everything. I've sent your answers to your broker, who will review the "
-              "application before it goes to any insurer.")
 
 
 def owner_fields(answers: dict) -> list[str]:
@@ -62,6 +60,11 @@ def reply(state: SubmissionState, text: str, session_id: Optional[str]) -> tuple
         current = state.answers.get(field)
         if field in state.conflicts or current != value or type(current) is not type(value):
             old = current if field in state.answers else None
+            set_answer(state, field, value, Source(kind="owner", message=message_number, quote=text[:300]))
+            changes.append((field, old, value))
+    for field, value in chat.details.items():   # e.g. delivery_method: "third-party apps"
+        if state.answers.get(field) != value:
+            old = state.answers.get(field)
             set_answer(state, field, value, Source(kind="owner", message=message_number, quote=text[:300]))
             changes.append((field, old, value))
     for field in chat.unknown:

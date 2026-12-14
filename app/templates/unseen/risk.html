@@ -1,0 +1,29 @@
+{% extends "unseen/base.html" %}
+{% block title %}Risk details{% endblock %}
+{% block body %}
+<p class="crumbs">1 Eligibility · <em>2 Risk details</em> · 3 Review · 4 Indication</p>
+<h2>Risk details</h2>
+{% if errors %}<div class="bc-msg">Some entries need another look.</div>{% endif %}
+<form method="post" action="/bramblecote/ind/{{ ref }}/risk">
+  {% for f in fields %}
+  <div class="ln">
+    <label for="r_{{ f.name }}">{{ f.label }}</label>
+    {% if f.type == "select" %}
+    <select id="r_{{ f.name }}" name="{{ f.name }}"{% if f.required %} required{% endif %}>
+      <option value="">(select)</option>
+      {% for o in f.options %}<option value="{{ o }}"{% if values.get(f.name) == o %} selected{% endif %}>{{ o }}</option>{% endfor %}
+    </select>
+    {% elif f.type == "number" %}
+    <input id="r_{{ f.name }}" name="{{ f.name }}" type="number" min="0" value="{{ values.get(f.name, '') }}"{% if f.required %} required{% endif %}>
+    {% elif f.type == "date" %}
+    <input id="r_{{ f.name }}" name="{{ f.name }}" type="text" placeholder="MM/DD/YYYY" value="{{ values.get(f.name, '') }}"{% if f.required %} required{% endif %}>
+    {% else %}
+    <input id="r_{{ f.name }}" name="{{ f.name }}" type="text"{% if f.type == "money" %} inputmode="numeric"{% endif %} value="{{ values.get(f.name, '') }}"{% if f.required %} required{% endif %}>
+    {% endif %}
+    {% if f.hint and f.type != "date" %}<span class="bc-tip">{{ f.hint }}</span>{% endif %}
+    {% if errors.get(f.name) %}<span class="bc-err">{{ errors[f.name] }}</span>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="ln"><span></span><div><button class="go" type="submit">Save and review</button></div></div>
+</form>
+{% endblock %}

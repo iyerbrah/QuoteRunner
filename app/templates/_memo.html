@@ -1,0 +1,80 @@
+{# The broker memo. Expects `memo` (an AdviceMemo as a dict) and `s.id`. memo.js makes it editable. #}
+{% if memo %}
+<section class="memo" id="memo" data-id="{{ s.id }}" data-approved="{{ 'true' if memo.approved else 'false' }}"
+         aria-labelledby="memo-title">
+  <h2 id="memo-title">Broker memo</h2>
+
+  <div class="memo-rec" aria-label="Recommendation">
+    {% if memo.recommendation and memo.recommendation.carrier %}
+      <p class="memo-rec-head">Recommend <strong>{{ memo.recommendation.carrier_name }}</strong></p>
+    {% else %}
+      <p class="memo-rec-head">No recommendation yet</p>
+    {% endif %}
+    {% if memo.recommendation %}
+      <ul class="memo-reasons">
+        {% for reason in memo.recommendation.reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {% set groups = [("coverage", "Coverage gaps"), ("quote", "Quote checks"), ("loss", "Loss history")] %}
+  {% for key, heading in groups %}
+    {% set flags = memo.flags | selectattr("group", "equalto", key) | list %}
+    {% if flags %}
+    <section class="memo-group" data-group="{{ key }}">
+      <h3>{{ heading }}</h3>
+      <ul class="memo-flags">
+        {% for f in flags %}
+        {% set dismissed = f.id in memo.dismissed %}
+        <li class="memo-flag{{ ' is-dismissed' if dismissed }}" data-sev="{{ f.severity }}" data-flag="{{ f.id }}"
+            {% if f.carrier %}data-carrier="{{ f.carrier }}"{% endif %}>
+          <p class="memo-flag-title"><span class="memo-sev">{{ f.severity }}</span> {{ f.title }}</p>
+          <p class="memo-flag-detail">{{ f.detail }}</p>
+          {% if f.basis %}<p class="memo-flag-basis mono">{{ f.basis }}</p>{% endif %}
+          <button type="button" class="memo-dismiss link" data-flag="{{ f.id }}"
+                  aria-pressed="{{ 'true' if dismissed else 'false' }}">{{ "Restore" if dismissed else "Dismiss" }}</button>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  {% endfor %}
+
+  {% if memo.exclusion_notes %}
+  <section class="memo-group memo-exclusions">
+    <h3>What the exclusions mean</h3>
+    <dl>
+      {% for text, meaning in memo.exclusion_notes.items() %}
+        <dt>{{ text }}</dt><dd>{{ meaning }}</dd>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+
+  {% if memo.coverage %}
+  <section class="memo-group memo-coverage">
+    <h3>Coverage to discuss</h3>
+    <ul>
+      {% for c in memo.coverage %}<li><strong>{{ c.policy }}</strong>: {{ c.why }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="memo-group memo-note">
+    <h3><label for="memo-note">Your note</label></h3>
+    <textarea id="memo-note" class="memo-note-input" rows="3" maxlength="2000"
+              placeholder="What you'd tell the owner about these options">{{ memo.note }}</textarea>
+    <button type="button" class="memo-save">Save note</button>
+  </section>
+
+  <div class="memo-signoff">
+    <p class="memo-status" role="status" aria-live="polite">
+      {% if memo.approved %}Signed off by you at <span class="mono" data-at="{{ memo.approved_at }}">{{ memo.approved_at[11:16] }}</span> UTC.
+      {% else %}Not signed off. The proposal needs your sign-off.{% endif %}
+    </p>
+    <button type="button" class="memo-approve primary" {% if memo.approved %}hidden{% endif %}>Sign off memo</button>
+    <p class="memo-error" role="alert" hidden></p>
+  </div>
+</section>
+<script src="/static/memo.js" defer></script>
+{% endif %}
