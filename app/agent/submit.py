@@ -215,7 +215,7 @@ def ask_for_mapping(fields: list[PortalField], session_id: Optional[str], note: 
                         {"role": "user", "content": f"Carrier form fields:\n{form}{note}"}],
                        tools=[_map_tool(fields)],
                        tool_choice={"type": "function", "function": {"name": "map_fields"}},
-                       model_role="agent", session_id=session_id)
+                       model_role="agent", session_id=session_id, purpose="map_fields")
     try:
         raw = json.loads(message.tool_calls[0].function.arguments)["fields"]
     except (TypeError, IndexError, AttributeError, KeyError, json.JSONDecodeError):

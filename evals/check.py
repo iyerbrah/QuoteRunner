@@ -33,7 +33,7 @@ COMPARED = ["businesses", "submissions", "values_checked", "values_correct", "in
             "businesses_with_a_quote_first", "businesses_with_a_quote"]
 
 
-def reference_llm(messages, tools=None, tool_choice=None, model_role="agent", session_id=None):
+def reference_llm(messages, tools=None, tool_choice=None, model_role="agent", session_id=None, purpose=""):
     """Answers the submission agent's map_fields tool with the reference mapping. Any other
     LLM call would mean the replay isn't offline, so it fails loudly."""
     if not tools or tools[0]["function"]["name"] != "map_fields":

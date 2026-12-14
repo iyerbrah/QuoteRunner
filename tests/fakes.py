@@ -18,8 +18,8 @@ class FakeLLM:
         # Answers the submission agent's map_fields tool. Default: the reference mapping.
         self.mapper = mapper or (lambda portal_fields: as_tool_answer(portal_fields))
 
-    def __call__(self, messages, tools=None, tool_choice=None, model_role="agent", session_id=None):
-        self.calls.append({"messages": messages, "tools": tools, "session_id": session_id})
+    def __call__(self, messages, tools=None, tool_choice=None, model_role="agent", session_id=None, purpose=""):
+        self.calls.append({"messages": messages, "tools": tools, "session_id": session_id, "purpose": purpose})
         if tools and tools[0]["function"]["name"] == "map_fields":
             portal_fields = tools[0]["function"]["parameters"]["properties"]["fields"]["items"][
                 "properties"]["portal_field"]["enum"]
