@@ -1,12 +1,11 @@
 # QuoteRunner: a walkthrough of the whole project
 
-For Ram, for "walk me through your project." It covers the problem, the
+A tour of the project: the problem, the
 pipeline, each module and why it exists, the data model, how the LLM is used,
 the evals, deploy and tests. Every number here comes from
 [README.md](../README.md) or a report in [evals/reports/](../evals/reports/).
 For the code path of one submission, step by step, see
-[INTAKE_FLOW.md](INTAKE_FLOW.md). For likely questions, see
-[INTERVIEW_PREP.md](INTERVIEW_PREP.md).
+[INTAKE_FLOW.md](INTAKE_FLOW.md).
 
 ## The 30-second version
 
@@ -221,18 +220,17 @@ every field has an exact known answer.
 
 | Eval | Command | What it measures | Latest result (README) |
 | --- | --- | --- | --- |
-| E1/E2 documents | `python -m evals.docs_eval` | extraction, invented values, citations, conflicts, loss totals, then a simulated owner fills the gaps | 99.1%–99.2% of 912 values right, 0 invented, 100.0% of citations supported |
-| E3 owner chat | `python -m evals.run` | 50 simulated owners in 7 speaking styles from an empty application | 100.0% field accuracy, 0 invented, 100% finished |
+| E1/E2 documents | `python -m evals.docs_eval` | extraction, invented values, citations, conflicts, loss totals, then a simulated owner fills the gaps | 99.8% of 912 values right, 0 invented, 100.0% of citations supported |
+| E3 owner chat | `python -m evals.run` | 50 simulated owners in 7 speaking styles from an empty application | 98.8% field accuracy, 0 invented, 98% finished |
 | E4 appetite | `python -m evals.appetite_eval` | appetite decisions against each carrier's private rules, no model | 0 quotes lost by a skip; hit ratio 75% against 55% sending to every carrier |
-| E5 quotes | `python -m evals.quotes` | the approved applications through all 5 portals in Chromium, hazards on, mappings learned fresh | 100.0% of 2,039 values as approved, 0 invented, 130 portal problems recovered |
+| E5 quotes | `python -m evals.quotes` | the approved applications through all 5 portals in Chromium, hazards on, mappings learned fresh | 100.0% of 2,081 values as approved, 0 invented, 126 portal problems recovered |
 | Bake-off | `python -m evals.bakeoff` | the smoke sets on each candidate model, cheapest first, against hard bars | `gpt-6-luna` cheapest to pass every bar |
 | PR check | `python -m evals.check` | E5 offline with hand-written reference mappings (`reference_mappings.py`), plus E4 | runs on every pull request, no API key |
 
-Every headline is two full runs of the same code, so results are ranges. The
+Every headline is the latest full run on the final code (14 Dec 2026). The
 history matters as much as the headline: docs runs 1 to 3 failed the citation
 bar (names as evidence of industry), and quotes runs 5 and 9 found mapping slips
 that consensus alone didn't stop; each became a rule in code.
-[INTERVIEW_PREP.md](INTERVIEW_PREP.md) tells those stories.
 
 ## Tests: `tests/`
 
