@@ -1,4 +1,4 @@
-# QuoteRunner: a broker's agent for small-business submissions
+# QuoteRunner: AI Insurance-Broker Agent
 
 A commercial insurance broker gets a new small-business account as an email, last year's declarations page and a few loss runs. Today someone re-keys all of it into an application, chases the owner for what's missing, then types it again into every carrier's portal and copies the premiums into a spreadsheet.
 
@@ -271,7 +271,7 @@ Every pull request runs `python -m evals.check` ([eval.yml](.github/workflows/ev
 | [`app/routes/`](app/routes/), [`app/templates/`](app/templates/), [`app/static/`](app/static/) | The desk, review page, run theatre, owner chat, portals, replay, /evals and /ops |
 | [`app/llm.py`](app/llm.py), [`app/config.py`](app/config.py) | The only LLM client (cost per call, spend caps) and the pinned model |
 | [`evals/`](evals/) | Packet generator, the evals, the bake-off, reference mappings, the PR check and every report |
-| [`docs/`](docs/) | [How one submission flows](docs/INTAKE_FLOW.md), [a tour of the project](docs/PROJECT_WALKTHROUGH.md), [interview questions with honest answers](docs/INTERVIEW_PREP.md), the [design spec](docs/DESIGN.md) |
+| [`docs/`](docs/) | [How one submission flows](docs/INTAKE_FLOW.md), [a tour of the project](docs/PROJECT_WALKTHROUGH.md), the [design spec](docs/DESIGN.md) |
 | [`tests/`](tests/) | 541 tests with a fake model |
 | [`deploy/`](deploy/) | systemd unit, nginx configs, deploy script and the server runbook |
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "quoterunner"
 version = "1.0.0"
-description = "AI insurance-broker agent: one sentence of chat becomes a verified commercial insurance application, submitted to 3 carrier portals for quotes."
+description = "AI insurance-broker agent: client documents in; a cited ACORD 125-style application, quotes from 6 simulated carrier portals and a signed-off advice memo out."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

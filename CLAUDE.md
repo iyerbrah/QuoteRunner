@@ -4,10 +4,8 @@ A broker-side submission agent for small-business commercial insurance. A broker
 drops in what arrives for a new account (the client's email, last year's
 declarations page, loss runs); the agent extracts a cited ACORD 125-style
 application, asks the owner only for the gaps, waits for the broker's approval,
-picks carriers by appetite, fills five (fictional) carrier portals in a headless
+picks carriers by appetite, fills six (fictional) carrier portals in a headless
 browser and lines up the quotes.
-Built as my portfolio project for AI-engineer / FDE internships at insurance AI
-companies. I must be able to explain every line in an interview without AI help.
 
 ## Scope
 One pipeline only: documents in, broker-approved application, carrier quotes out.
